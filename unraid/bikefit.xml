@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>bikefit</Name>
+  <Repository>ghcr.io/OWNER/bikefit-assistant:latest</Repository>
+  <Registry>https://github.com/OWNER/bikefit-assistant/pkgs/container/bikefit-assistant</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Overview>Bike-Fitting: Videoanalyse der Sitzposition mit Strichmännchen-Overlay, Vergleich von Anpassungen, SMARTfit-Vermessung und Abschlussbericht.</Overview>
+  <Category>Tools: Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:8000]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/OWNER/bikefit-assistant/main/frontend/assets/logo.svg</Icon>
+  <ExtraParams>--restart unless-stopped</ExtraParams>
+  <Config Name="WebUI Port" Target="8000" Default="8000" Mode="tcp" Description="Port der Weboberfläche" Type="Port" Display="always" Required="true" Mask="false">8000</Config>
+  <Config Name="Daten" Target="/data" Default="/mnt/user/appdata/bikefit/data" Mode="rw" Description="Datenbank und Videos (regelmäßig sichern!)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bikefit/data</Config>
+  <Config Name="Konfiguration" Target="/config" Default="/mnt/user/appdata/bikefit/config" Mode="rw" Description="settings.json, measurements.json, metrics.json, assets/ (Logo)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bikefit/config</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Description="Benutzer-ID für Dateirechte" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Description="Gruppen-ID für Dateirechte" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/Berlin" Description="Zeitzone" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Berlin</Config>
+  <Config Name="Admin-Benutzer" Target="BIKEFIT_ADMIN_USER" Default="admin" Description="Name des ersten Administrators (nur beim allerersten Start)" Type="Variable" Display="always" Required="false" Mask="false">admin</Config>
+  <Config Name="Admin-Passwort" Target="BIKEFIT_ADMIN_PASSWORD" Default="" Description="Passwort des ersten Administrators (mind. 8 Zeichen). Leer = Konto im Browser anlegen." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Vertrauenswürdige Proxys" Target="FORWARDED_ALLOW_IPS" Default="*" Description="IP(s) des Reverse-Proxys (Nginx Proxy Manager), kommagetrennt, oder *" Type="Variable" Display="advanced" Required="false" Mask="false">*</Config>
+</Container>

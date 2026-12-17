@@ -82,6 +82,89 @@ Dem PC im Router am besten eine feste IP-Adresse geben.
 HTTPS ist nicht nötig (die Aufnahme nutzt die Kamera-App des iPads). Optional: `pip install cryptography`,
 `python scripts/make_cert.py`, dann `python run.py --https`.
 
+## Benutzer & Anmeldung
+
+Alle Daten sind nur nach Anmeldung erreichbar (auch Videos und Bilder).
+
+- **Erster Start:** Ist noch kein Benutzer vorhanden, zeigt die App die Einrichtung des ersten Administrators.
+  Alternativ wird er über die Umgebungsvariablen `BIKEFIT_ADMIN_USER` / `BIKEFIT_ADMIN_PASSWORD` angelegt
+  (nur wenn es noch keinen Benutzer gibt). **Wenn die App aus dem Internet erreichbar ist, den Administrator vorher
+  anlegen**, damit niemand anderes die Einrichtung übernehmen kann.
+- **Rollen:** *Administrator* (alles, inkl. Menü „Benutzer“) und *Fitter* (Kunden, Fittings, Videos, Berichte).
+- **Benutzer** (nur Admin): anlegen, umbenennen, Rolle ändern, deaktivieren, Passwort zurücksetzen, löschen.
+  Es bleibt immer mindestens ein aktiver Administrator.
+- **Mein Konto** (Klick auf den eigenen Namen): Passwort ändern – andere Geräte werden dabei abgemeldet.
+- Anmeldung bleibt 30 Tage gültig (`BIKEFIT_SESSION_DAYS`), praktisch für das iPad.
+- Nach 5 Fehlversuchen wird die Anmeldung für 5 Minuten gesperrt.
+- Bei neuen Fittings wird der angemeldete Benutzer automatisch als Fitter eingetragen.
+
+## Betrieb im Container (Docker / Unraid)
+
+Das Image enthält alles inkl. Posen-Modelle (läuft offline). Daten und Konfiguration liegen in zwei Volumes:
+
+| Pfad im Container | Inhalt | Unraid-Vorschlag |
+|---|---|---|
+| `/data` | Datenbank und Videos – **regelmäßig sichern** | `/mnt/user/appdata/bikefit/data` |
+| `/config` | `settings.json`, `measurements.json`, `metrics.json`, `assets/` | `/mnt/user/appdata/bikefit/config` |
+
+Fehlende Konfigurationsdateien werden beim Start mit Standardwerten angelegt.
+Eigenes Logo: Datei nach `/config/assets/logo.png` legen und in `/config/settings.json` `"logo": "custom/logo.png"` eintragen.
+
+| Umgebungsvariable | Standard | Bedeutung |
+|---|---|---|
+| `PUID` / `PGID` | `99` / `100` | Dateirechte (Unraid: nobody/users) |
+| `BIKEFIT_ADMIN_USER` / `BIKEFIT_ADMIN_PASSWORD` | `admin` / – | erster Administrator (nur beim allerersten Start) |
+| `FORWARDED_ALLOW_IPS` | `*` | Proxys, deren `X-Forwarded-*`-Headern vertraut wird |
+| `BIKEFIT_SESSION_DAYS` | `30` | Gültigkeit der Anmeldung |
+| `TZ` | – | Zeitzone, z. B. `Europe/Berlin` |
+
+### Variante A – fertiges Image über GitHub (empfohlen für Unraid)
+
+1. Projekt in ein GitHub-Repository hochladen. Der Workflow `.github/workflows/docker.yml` baut bei jedem Push auf
+   `main` das Image `ghcr.io/<github-name>/bikefit-assistant:latest`.
+   Bei einem privaten Repository das Paket unter *GitHub → Packages → Package settings* auf „Public“ stellen
+   oder in Unraid die Registry-Anmeldung hinterlegen.
+2. In `unraid/bikefit.xml` `OWNER` durch den GitHub-Namen ersetzen und die Datei nach
+   `/boot/config/plugins/dockerMan/templates-user/my-bikefit.xml` kopieren.
+3. Unraid → *Docker → Add Container* → Template „bikefit“ wählen, Admin-Passwort setzen, *Apply*.
+
+### Variante B – direkt auf dem Unraid-Server bauen
+
+Projektordner z. B. nach `/mnt/user/appdata/bikefit/src` kopieren, dann im Unraid-Terminal:
+
+```bash
+cd /mnt/user/appdata/bikefit/src
+docker compose up -d --build      # oder mit dem Plugin "Compose Manager"
+```
+
+Vorher in `docker-compose.yml` `BIKEFIT_ADMIN_PASSWORD` setzen. Updates: neuen Code kopieren und den Befehl wiederholen.
+
+### Nginx Proxy Manager (SSL)
+
+1. *Proxy Hosts → Add Proxy Host*: Domain z. B. `bikefit.example.de`, Scheme `http`,
+   Forward Hostname/IP = IP des Unraid-Servers, Forward Port `8000`. „Block Common Exploits“ an.
+2. Reiter *SSL*: Let's-Encrypt-Zertifikat anfordern, „Force SSL“ und „HTTP/2“ an.
+3. Reiter *Advanced* – wichtig für große Video-Uploads vom iPad:
+
+   ```nginx
+   client_max_body_size 2G;
+   proxy_request_buffering off;
+   proxy_read_timeout 600s;
+   proxy_send_timeout 600s;
+   ```
+
+Hinweise:
+
+- Liegt NPM im selben Docker-Netzwerk, kann statt der IP auch der Containername `bikefit` verwendet werden.
+- Ist Port 8000 nur im LAN erreichbar, kann `FORWARDED_ALLOW_IPS=*` bleiben. Sonst die IP des NPM-Containers
+  eintragen (sonst könnten Clients ihre IP für die Fehlversuch-Sperre fälschen).
+- Das iPad kann wahlweise über die Domain (HTTPS) oder direkt im LAN über `http://<unraid-ip>:8000` zugreifen.
+  Für die Domain im LAN ggf. im Router/DNS (z. B. Pi-hole, AdGuard) die Domain auf den NPM zeigen lassen.
+- Der Server antwortet nicht auf Anfragen aus dem Internet, solange NPM nicht entsprechend freigegeben ist.
+  Wer die App nur im Laden nutzt, sollte sie nicht öffentlich erreichbar machen (oder per NPM-Access-List auf das
+  LAN beschränken).
+- Leistung: Die Analyse nutzt die CPU (ca. 2–4 Kerne). Wer sie begrenzen möchte: Unraid → Container → *CPU Pinning*.
+
 ## Anpassen
 
 | Was | Wo |
@@ -107,6 +190,8 @@ backend/app/            Python-Server (FastAPI)
   main.py               App, liefert frontend/ aus
   api/routes.py         REST-API unter /api
   db.py                 SQLite (data/bikefit.sqlite3)
+  auth.py               Benutzer, Passwörter, Sitzungen
+  api/auth_routes.py    Anmeldung und Benutzerverwaltung
   worker.py             Hintergrund-Analyse (Warteschlange)
   pose/                 Posen-Erkennung (MediaPipe; austauschbar über PoseEstimator)
   analysis/
@@ -115,7 +200,10 @@ backend/app/            Python-Server (FastAPI)
     pipeline.py         Ablauf je Video, Standbilder für den Bericht
     render.py           Overlay für Berichtsbilder
 frontend/               Web-Oberfläche (HTML/CSS/JS ohne Build-Schritt)
-config/                 Einstellungen (JSON)
+config/                 Einstellungen (JSON, Standardwerte)
+Dockerfile, docker/     Container-Image
+docker-compose.yml      Beispiel für Docker Compose
+unraid/bikefit.xml      Unraid-Template
 data/                   Datenbank und Videos (nicht im Git, regelmäßig sichern!)
 tests/                  python -m unittest discover tests
 ```

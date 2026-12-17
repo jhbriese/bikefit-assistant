@@ -31,7 +31,24 @@ p { margin: .3rem 0; }
 .brand span { display: flex; flex-direction: column; line-height: 1.15; }
 .brand small { opacity: .7; }
 .topbar nav a { color: inherit; opacity: .85; padding: .5rem .8rem; border-radius: 8px; }
-.topbar nav a:hover { background: rgba(255,255,255,.1); }
+.topbar nav { display: flex; align-items: center; gap: .2rem; }
+.topbar nav a:hover, .linklike:hover { background: rgba(255,255,255,.1); }
+.topbar nav a.user { display: inline-flex; align-items: center; gap: .45rem; }
+.linklike { font: inherit; color: inherit; opacity: .85; background: none; border: 0; padding: .5rem .8rem; border-radius: 8px; cursor: pointer; }
+.avatar.small { width: 28px; height: 28px; font-size: .75rem; }
+@media (max-width: 700px) { .topbar .uname { display: none; } }
+
+/* Anmeldung */
+.login-wrap { min-height: 70vh; display: grid; place-items: center; }
+.login { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: .9rem; padding: 1.8rem; }
+.login-brand { display: flex; align-items: center; gap: .9rem; margin-bottom: .4rem; }
+.login-brand img { width: 52px; height: 52px; border-radius: 12px; }
+.login .btn { width: 100%; }
+.form-error { color: var(--danger); font-weight: 600; margin: 0; }
+.list-item.inactive { opacity: .55; }
+.modal.wide { max-width: 620px; }
+.actions .grow { flex: 1; }
+body[data-route="login"] .topbar nav { display: none; }
 
 main { max-width: 1400px; margin: 0 auto; padding: 1.2rem 1.2rem 4rem; }
 section { margin-bottom: 1.4rem; }

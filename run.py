@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import socket
 import sys
 from pathlib import Path
@@ -32,8 +33,8 @@ def local_ip() -> str:
 def main() -> None:
     srv = config.settings().get("server", {})
     ap = argparse.ArgumentParser()
-    ap.add_argument("--host", default=srv.get("host", "0.0.0.0"))
-    ap.add_argument("--port", type=int, default=srv.get("port", 8000))
+    ap.add_argument("--host", default=os.environ.get("BIKEFIT_HOST", srv.get("host", "0.0.0.0")))
+    ap.add_argument("--port", type=int, default=int(os.environ.get("BIKEFIT_PORT", srv.get("port", 8000))))
     ap.add_argument("--https", action="store_true", help="HTTPS mit Zertifikat aus certs/ (siehe scripts/make_cert.py)")
     ap.add_argument("--reload", action="store_true", help="Entwicklungsmodus: Neustart bei Codeänderungen")
     args = ap.parse_args()
@@ -49,8 +50,11 @@ def main() -> None:
 
     print(f"\n  BikeFit Assistant läuft:\n    am PC:      {scheme}://localhost:{args.port}\n"
           f"    am iPad:    {scheme}://{local_ip()}:{args.port}\n")
+    # Hinter einem Reverse-Proxy (z. B. Nginx Proxy Manager): Adressen der Proxys, deren
+    # X-Forwarded-*-Header vertraut wird. "*" = allen (nur wenn der Port nicht direkt erreichbar ist).
+    proxies = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")
     uvicorn.run("app.main:app", host=args.host, port=args.port, reload=args.reload,
-                app_dir=str(ROOT / "backend"), **ssl)
+                app_dir=str(ROOT / "backend"), proxy_headers=True, forwarded_allow_ips=proxies, **ssl)
 
 
 if __name__ == "__main__":

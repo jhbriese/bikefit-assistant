@@ -4,11 +4,12 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import config, db, worker
-from .api.routes import router
+from . import auth, config, db, worker
+from .api.auth_routes import router as auth_router
+from .api.routes import router as data_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -16,12 +17,20 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init()
+    auth.bootstrap_admin()
     worker.start()
     yield
 
 
-app = FastAPI(title="BikeFit Assistant", lifespan=lifespan)
-app.include_router(router)
+app = FastAPI(title="BikeFit Assistant", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(auth_router)
+# alle fachlichen Endpunkte nur mit Anmeldung
+app.include_router(data_router, dependencies=[Depends(auth.require_user)])
+
+
+@app.get("/healthz", include_in_schema=False)
+def healthz():
+    return {"ok": True}
 
 
 class NoCacheStatic(StaticFiles):
@@ -33,4 +42,6 @@ class NoCacheStatic(StaticFiles):
         return resp
 
 
+# eigene Dateien (z. B. Logo) aus dem Konfigurationsordner: <config>/assets/logo.png -> /custom/logo.png
+app.mount("/custom", NoCacheStatic(directory=config.ASSETS_DIR, check_dir=False), name="custom")
 app.mount("/", NoCacheStatic(directory=config.FRONTEND_DIR, html=True), name="frontend")

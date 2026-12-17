@@ -6,11 +6,11 @@ from datetime import date
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from .. import config, db, worker
+from .. import auth, config, db, worker
 from ..analysis import pipeline
 
 router = APIRouter(prefix="/api")
@@ -109,10 +109,11 @@ class FittingIn(BaseModel):
 
 
 @router.post("/customers/{cid}/fittings")
-def create_fitting(cid: int, data: FittingIn):
+def create_fitting(cid: int, data: FittingIn, user=Depends(auth.require_user)):
     _get("customers", cid)
     values = data.model_dump()
     values["date"] = values["date"] or date.today().isoformat()
+    values["fitter"] = values["fitter"] or user["display_name"]
     fid = db.insert("fittings", {**values, "customer_id": cid, "created_at": db.now()})
     return get_fitting(fid)
 
