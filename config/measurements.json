@@ -1,0 +1,37 @@
+{
+  "_hinweis": "Felder der SMARTfit-Vermessung. Felder können ergänzt, umbenannt oder entfernt werden. 'key' nach dem ersten Einsatz nicht mehr ändern, sonst gehen gespeicherte Werte verloren.",
+  "groups": [
+    {
+      "label": "Sattel",
+      "fields": [
+        {"key": "saddle_height", "label": "Sattelhöhe (Tretlager – Satteloberkante)", "unit": "mm"},
+        {"key": "saddle_setback", "label": "Sattelversatz (Setback)", "unit": "mm"},
+        {"key": "saddle_tilt", "label": "Sattelneigung", "unit": "°"},
+        {"key": "saddle_model", "label": "Sattelmodell", "unit": "", "type": "text"}
+      ]
+    },
+    {
+      "label": "Cockpit",
+      "fields": [
+        {"key": "saddle_bar_reach", "label": "Sattelspitze – Lenkermitte", "unit": "mm"},
+        {"key": "saddle_bar_drop", "label": "Überhöhung Sattel – Lenker", "unit": "mm"},
+        {"key": "bar_reach", "label": "Lenker Reach (Tretlager – Lenker horizontal)", "unit": "mm"},
+        {"key": "bar_stack", "label": "Lenker Stack (Tretlager – Lenker vertikal)", "unit": "mm"},
+        {"key": "hood_reach", "label": "Sattelspitze – Bremsgriff", "unit": "mm"},
+        {"key": "stem_length", "label": "Vorbaulänge", "unit": "mm"},
+        {"key": "stem_angle", "label": "Vorbauwinkel", "unit": "°"},
+        {"key": "spacer", "label": "Spacer unter Vorbau", "unit": "mm"},
+        {"key": "bar_width", "label": "Lenkerbreite", "unit": "mm"}
+      ]
+    },
+    {
+      "label": "Antrieb & Schuhe",
+      "fields": [
+        {"key": "crank_length", "label": "Kurbellänge", "unit": "mm"},
+        {"key": "cleat_left", "label": "Cleat-Position links", "unit": "", "type": "text"},
+        {"key": "cleat_right", "label": "Cleat-Position rechts", "unit": "", "type": "text"},
+        {"key": "insoles_wedges", "label": "Einlagen / Keile", "unit": "", "type": "text"}
+      ]
+    }
+  ]
+}

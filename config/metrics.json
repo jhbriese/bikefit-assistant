@@ -1,0 +1,24 @@
+{
+  "_hinweis": "Kennwerte der Videoanalyse. 'target' = Zielbereich [min, max] in Grad, null = kein Zielbereich. Die Werte sind übliche Richtwerte für Rennrad/Straße und sollten an Ihre Fitting-Philosophie und den Radtyp angepasst werden.",
+  "metrics": [
+    {"key": "knee_ext",    "label": "Kniewinkel gestreckt (unten)",   "unit": "°", "target": [140, 150], "help": "Maximaler Kniewinkel je Kurbelumdrehung (Innenwinkel Hüfte–Knie–Knöchel)"},
+    {"key": "knee_flex",   "label": "Kniewinkel gebeugt (oben)",      "unit": "°", "target": [65, 75],   "help": "Minimaler Kniewinkel je Kurbelumdrehung"},
+    {"key": "hip_closed",  "label": "Hüftwinkel geschlossen (oben)",  "unit": "°", "target": [45, 60],   "help": "Minimaler Winkel Schulter–Hüfte–Knie"},
+    {"key": "hip_open",    "label": "Hüftwinkel offen (unten)",       "unit": "°", "target": null},
+    {"key": "ankle_bdc",   "label": "Sprunggelenkwinkel unten",       "unit": "°", "target": [95, 115],  "help": "Winkel Knie–Knöchel–Fußspitze bei maximaler Kniestreckung"},
+    {"key": "ankle_range", "label": "Sprunggelenk Bewegungsumfang",   "unit": "°", "target": [10, 25]},
+    {"key": "foot_bdc",    "label": "Fußwinkel unten (zur Horizontalen)", "unit": "°", "target": [10, 25], "help": "Positiv = Fußspitze zeigt nach unten"},
+    {"key": "torso",       "label": "Oberkörperwinkel (zur Horizontalen)", "unit": "°", "target": [35, 50]},
+    {"key": "shoulder",    "label": "Schulterwinkel",                 "unit": "°", "target": [80, 95],   "help": "Winkel Hüfte–Schulter–Ellenbogen"},
+    {"key": "elbow",       "label": "Ellenbogenwinkel",               "unit": "°", "target": [150, 165], "help": "Winkel Schulter–Ellenbogen–Handgelenk"},
+    {"key": "cadence",     "label": "Trittfrequenz",                  "unit": "U/min", "target": null}
+  ],
+  "live_angles": [
+    {"key": "knee",     "label": "Knie"},
+    {"key": "hip",      "label": "Hüfte"},
+    {"key": "shoulder", "label": "Schulter"},
+    {"key": "elbow",    "label": "Ellenbogen"},
+    {"key": "ankle",    "label": "Fuß"},
+    {"key": "torso",    "label": "Rücken"}
+  ]
+}

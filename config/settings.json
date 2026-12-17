@@ -1,0 +1,22 @@
+{
+  "shop": {
+    "name": "Ihr Fahrradgeschäft",
+    "address": "Musterstraße 1 · 12345 Musterstadt",
+    "phone": "",
+    "email": "",
+    "website": "",
+    "logo": "assets/logo.svg"
+  },
+  "pose": {
+    "model": "full",
+    "min_visibility": 0.5
+  },
+  "video": {
+    "max_dimension": 1920,
+    "crf": 20
+  },
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8000
+  }
+}
