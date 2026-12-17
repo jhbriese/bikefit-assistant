@@ -124,7 +124,7 @@ Eigenes Logo: Datei nach `/config/assets/logo.png` legen und in `/config/setting
    `main` das Image `ghcr.io/<github-name>/bikefit-assistant:latest`.
    Bei einem privaten Repository das Paket unter *GitHub → Packages → Package settings* auf „Public“ stellen
    oder in Unraid die Registry-Anmeldung hinterlegen.
-2. In `unraid/bikefit.xml` `OWNER` durch den GitHub-Namen ersetzen und die Datei nach
+2. Die Datei `unraid/bikefit.xml` nach
    `/boot/config/plugins/dockerMan/templates-user/my-bikefit.xml` kopieren.
 3. Unraid → *Docker → Add Container* → Template „bikefit“ wählen, Admin-Passwort setzen, *Apply*.
 
