@@ -14,6 +14,16 @@ from .api.routes import router as data_router
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 
+class _SkipHealthz(logging.Filter):
+    """Healthcheck-Aufrufe (alle 30 s) nicht ins Zugriffsprotokoll schreiben."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "/healthz" not in record.getMessage()
+
+
+logging.getLogger("uvicorn.access").addFilter(_SkipHealthz())
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init()

@@ -48,8 +48,14 @@ def main() -> None:
         ssl = {"ssl_certfile": str(cert), "ssl_keyfile": str(key)}
         scheme = "https"
 
-    print(f"\n  BikeFit Assistant läuft:\n    am PC:      {scheme}://localhost:{args.port}\n"
-          f"    am iPad:    {scheme}://{local_ip()}:{args.port}\n")
+    if Path("/.dockerenv").exists() or os.environ.get("BIKEFIT_IN_CONTAINER"):
+        # Im Container ist die eigene IP die interne Docker-Adresse – für das iPad nutzlos.
+        host = os.environ.get("HOST_HOSTNAME") or "<IP-des-Servers>"
+        print(f"\n  BikeFit Assistant läuft im Container (interner Port {args.port}).\n"
+              f"    Aufruf im LAN:  {scheme}://{host}:<veröffentlichter Port>  bzw. über den Reverse-Proxy\n")
+    else:
+        print(f"\n  BikeFit Assistant läuft:\n    am PC:      {scheme}://localhost:{args.port}\n"
+              f"    am iPad:    {scheme}://{local_ip()}:{args.port}\n")
     # Hinter einem Reverse-Proxy (z. B. Nginx Proxy Manager): Adressen der Proxys, deren
     # X-Forwarded-*-Header vertraut wird. "*" = allen (nur wenn der Port nicht direkt erreichbar ist).
     proxies = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")
