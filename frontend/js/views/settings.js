@@ -5,7 +5,7 @@ import { api } from "../api.js";
 import { LANGUAGES, t, tl } from "../i18n/index.js";
 import { resetThemeColors } from "../overlay.js";
 import { session } from "../session.js";
-import { applyShop, reloadStylesheet } from "../shell.js";
+import { applyShop, logoSrc, reloadStylesheet } from "../shell.js";
 import { clear, confirmDialog, fmt, h, parseNum, toast } from "../ui.js";
 
 const LANG_CODES = Object.keys(LANGUAGES);
@@ -60,7 +60,7 @@ function generalTab(root, s) {
   }
 
   // ------------------------------------------------------------ Logo
-  const preview = h("img.logo-preview", { src: s.shop.logo, alt: "" });
+  const preview = h("img.logo-preview", { src: logoSrc(s.shop), alt: "" });
   const fileIn = h("input", { type: "file", accept: ".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml", hidden: true,
     onchange: async () => {
       const file = fileIn.files[0];
@@ -68,7 +68,7 @@ function generalTab(root, s) {
       if (!file) return;
       try {
         const res = await api.uploadFile("/api/admin/logo", file);
-        preview.src = res.shop.logo;
+        preview.src = logoSrc(res.shop);
         applyShop(res.shop);
         changed();
         toast(t("settings.logoSaved"));
@@ -76,7 +76,7 @@ function generalTab(root, s) {
     } });
   async function resetLogo() {
     const res = await api.del("/api/admin/logo");
-    preview.src = res.shop.logo;
+    preview.src = logoSrc(res.shop);
     applyShop(res.shop);
     changed();
     toast(t("settings.logoReset"));

@@ -8,7 +8,7 @@
   <Overview>Bike-Fitting: Videoanalyse der Sitzposition mit Strichmännchen-Overlay, Vergleich von Anpassungen, SMARTfit-Vermessung und Abschlussbericht.</Overview>
   <Category>Tools: Productivity:</Category>
   <WebUI>http://[IP]:[PORT:8000]/</WebUI>
-  <Icon>https://raw.githubusercontent.com/jhbriese/bikefit-assistant/main/frontend/assets/logo.svg</Icon>
+  <Icon>https://raw.githubusercontent.com/jhbriese/bikefit-assistant/main/frontend/assets/icon-512.png</Icon>
   <ExtraParams>--restart unless-stopped</ExtraParams>
   <Config Name="WebUI Port" Target="8000" Default="8000" Mode="tcp" Description="Port der Weboberfläche" Type="Port" Display="always" Required="true" Mask="false">8000</Config>
   <Config Name="Daten" Target="/data" Default="/mnt/user/appdata/bikefit/data" Mode="rw" Description="Datenbank und Videos (regelmäßig sichern!)" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bikefit/data</Config>

@@ -2,6 +2,7 @@
 import { api } from "../api.js";
 import { LANGUAGES, getLang, setLang, t } from "../i18n/index.js";
 import { session } from "../session.js";
+import { APP_NAME, isDefaultLogo, logoSrc } from "../shell.js";
 import { clear, h } from "../ui.js";
 
 export function loginView(app, setup, onSuccess) {
@@ -36,8 +37,11 @@ export function loginView(app, setup, onSuccess) {
   clear(app, h("div.login-wrap",
     h("form.card.login", { onsubmit: submit },
       h("div.login-brand",
-        shop.logo ? h("img", { src: shop.logo, alt: "" }) : null,
-        h("div", h("h1", "Bike-Fitting"), shop.name ? h("p.muted", shop.name) : null)),
+        isDefaultLogo(shop)
+          ? h("img.wordmark", { src: logoSrc(shop), alt: APP_NAME })
+          : h("img", { src: logoSrc(shop), alt: "" }),
+        h("div", isDefaultLogo(shop) ? null : h("h1", shop.name || APP_NAME),
+          isDefaultLogo(shop) && shop.name ? h("p.muted", shop.name) : null)),
       setup && h("p.notice", t("login.setupHint")),
       h("label.field", h("span", t("login.username")), user),
       setup && h("label.field", h("span", t("login.displayName")), name),
