@@ -2,7 +2,7 @@
 import { api } from "../api.js";
 import { LANGUAGES, getLang, setLang, t } from "../i18n/index.js";
 import { session } from "../session.js";
-import { APP_NAME, isDefaultLogo, logoSrc } from "../shell.js";
+import { APP_NAME, fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
 import { clear, h } from "../ui.js";
 
 export function loginView(app, setup, onSuccess) {
@@ -39,7 +39,7 @@ export function loginView(app, setup, onSuccess) {
       h("div.login-brand",
         isDefaultLogo(shop)
           ? h("img.wordmark", { src: logoSrc(shop), alt: APP_NAME })
-          : h("img", { src: logoSrc(shop), alt: "" }),
+          : fitLogo(h("img", { src: logoSrc(shop), alt: "" }), "light"),
         h("div", isDefaultLogo(shop) ? null : h("h1", shop.name || APP_NAME),
           isDefaultLogo(shop) && shop.name ? h("p.muted", shop.name) : null)),
       setup && h("p.notice", t("login.setupHint")),
