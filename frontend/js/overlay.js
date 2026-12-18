@@ -17,6 +17,9 @@ export const ANGLE_JOINTS = {
 };
 
 let colors;
+/** Nach Änderung der Theme-Farben neu einlesen. */
+export function resetThemeColors() { colors = null; }
+
 export function themeColors() {
   if (colors) return colors;
   const cs = getComputedStyle(document.documentElement);

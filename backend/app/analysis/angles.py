@@ -23,6 +23,9 @@ from ..pose.base import KP_INDEX
 
 SIDE_POINTS = ["shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "foot_index"]
 ANGLE_KEYS = ["knee", "hip", "shoulder", "elbow", "ankle", "foot", "torso"]
+# Kennwerte, die summarize() liefert (Reihenfolge/Beschriftung: config/metrics.json)
+METRIC_KEYS = ["knee_ext", "knee_flex", "hip_closed", "hip_open", "ankle_bdc", "ankle_range",
+               "foot_bdc", "torso", "shoulder", "elbow", "cadence"]
 
 
 # --------------------------------------------------------------------------- Seite
@@ -192,10 +195,7 @@ def _nan(fn, arr):
 
 
 def summarize(angles: dict[str, np.ndarray], cycles: list[dict], fps: float) -> dict:
-    per: dict[str, list[float]] = {k: [] for k in
-                                   ["knee_ext", "knee_flex", "hip_closed", "hip_open",
-                                    "ankle_bdc", "ankle_range", "foot_bdc",
-                                    "torso", "shoulder", "elbow", "cadence"]}
+    per: dict[str, list[float]] = {k: [] for k in METRIC_KEYS}
     if cycles:
         for c in cycles:
             s, e, bdc = c["start"], c["end"], c["bdc"]

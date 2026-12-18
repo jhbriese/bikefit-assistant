@@ -1,38 +1,39 @@
 // Fitting-Arbeitsbereich: Fahrrad, SMARTfit-Vermessung, Videos, Ergebnis.
 import { api } from "../api.js";
+import { t, tl } from "../i18n/index.js";
+import { BIKE_TYPES, bikeTypeKey } from "../i18n/bike.js";
 import { clear, confirmDialog, debounce, fmt, formFields, h, parseNum, statusText, toast } from "../ui.js";
-
-const BIKE_TYPES = ["", "Rennrad", "Gravel", "Mountainbike", "Triathlon / Zeitfahren", "Trekking / City", "E-Bike", "Sonstiges"];
-
-const BIKE_FIELDS = [
-  { key: "date", label: "Datum", type: "date" },
-  { key: "fitter", label: "Fitter" },
-  { key: "bike_type", label: "Radtyp", type: "select", options: BIKE_TYPES },
-  { key: "bike_brand", label: "Marke" },
-  { key: "bike_model", label: "Modell" },
-  { key: "bike_size", label: "Rahmengröße" },
-  { key: "goals", label: "Ziele & Beschwerden des Kunden", type: "textarea", wide: true },
-];
 
 const PAYLOAD_KEYS = ["date", "fitter", "bike_brand", "bike_model", "bike_size", "bike_type",
   "goals", "notes", "recommendations", "measurements_before", "measurements_after"];
 
+const bikeFields = () => [
+  { key: "date", label: t("fitting.date"), type: "date" },
+  { key: "fitter", label: t("fitting.fitter") },
+  { key: "bike_type", label: t("fitting.bikeType"), type: "select", options: BIKE_TYPES.map((k) => [k, k ? t(`bike.${k}`) : ""]) },
+  { key: "bike_brand", label: t("fitting.brand") },
+  { key: "bike_model", label: t("fitting.model") },
+  { key: "bike_size", label: t("fitting.size") },
+  { key: "goals", label: t("fitting.goals"), type: "textarea", wide: true },
+];
+
 export async function fittingView(app, id) {
   const [f, cfg] = await Promise.all([api.get(`/api/fittings/${id}`), api.config()]);
   const state = Object.fromEntries(PAYLOAD_KEYS.map((k) => [k, f[k]]));
+  state.bike_type = bikeTypeKey(state.bike_type);
   const selected = new Set();
   let videos = f.videos;
 
   // ------------------------------------------------------------ Speichern
   const saveState = h("span.save-state", "");
   const save = debounce(async () => {
-    saveState.textContent = "Speichert …";
+    saveState.textContent = t("common.saving");
     try {
       await api.put(`/api/fittings/${id}`, state);
-      saveState.textContent = "✓ Gespeichert";
+      saveState.textContent = `✓ ${t("common.saved")}`;
     } catch (e) {
       saveState.textContent = "";
-      toast(`Speichern fehlgeschlagen: ${e.message}`, "error");
+      toast(t("common.saveFailed", { msg: e.message }), "error");
     }
   }, 700);
   const set = (k, v) => { state[k] = v; saveState.textContent = "…"; save(); };
@@ -57,11 +58,11 @@ export async function fittingView(app, id) {
       },
     });
     return h("table.measure",
-      h("thead", h("tr", h("th", "Maß"), h("th", "Vorher"), h("th", "Nachher"), h("th", "Δ"))),
+      h("thead", h("tr", h("th", t("measure.field")), h("th", t("common.before")), h("th", t("common.after")), h("th", "Δ"))),
       cfg.measurements.groups.map((g) => h("tbody",
-        h("tr.group", h("th", { colSpan: 4 }, g.label)),
+        h("tr.group", h("th", { colSpan: 4 }, tl(g.label))),
         g.fields.map((fl) => h("tr",
-          h("td", fl.label, fl.unit ? h("small", ` (${fl.unit})`) : ""),
+          h("td", tl(fl.label), fl.unit ? h("small", ` (${fl.unit})`) : ""),
           h("td", input("measurements_before", fl)),
           h("td", input("measurements_after", fl)),
           h("td.delta", (deltas[fl.key] = h("span", fl.type === "text" ? "" : delta(fl.key)))))))));
@@ -69,16 +70,16 @@ export async function fittingView(app, id) {
   const measureBox = h("div.table-scroll", measurementTable());
   const copyBefore = async () => {
     const hasAfter = Object.values(state.measurements_after || {}).some((v) => v);
-    if (hasAfter && !(await confirmDialog("Vorhandene Nachher-Werte überschreiben?", "Überschreiben"))) return;
+    if (hasAfter && !(await confirmDialog(t("measure.confirmOverwrite"), t("common.overwrite")))) return;
     set("measurements_after", { ...state.measurements_before });
     clear(measureBox, measurementTable());
   };
 
   // ------------------------------------------------------------ Videos
   const grid = h("div.video-grid");
-  const compareBtn = h("button.btn.primary", { onclick: () => compare([...selected]) }, "Vergleichen");
-  const labelIn = h("input", { placeholder: "Bezeichnung, z. B. „Sattel +5 mm“" });
-  const notesIn = h("input", { placeholder: "Was wurde geändert? (optional)" });
+  const compareBtn = h("button.btn.primary", { onclick: () => compare([...selected]) }, t("videos.compare"));
+  const labelIn = h("input", { placeholder: t("videos.labelPlaceholder") });
+  const notesIn = h("input", { placeholder: t("videos.changePlaceholder") });
   const progress = h("div.upload-progress", { hidden: true }, h("div.bar"), h("span"));
 
   const fileInput = (capture) => {
@@ -88,6 +89,7 @@ export async function fittingView(app, id) {
   };
   const camInput = fileInput(true);
   const libInput = fileInput(false);
+  const defaultLabel = () => (videos.length ? t("videos.adjustmentN", { n: videos.length }) : t("videos.baseline"));
 
   async function upload(inp) {
     const file = inp.files[0];
@@ -96,15 +98,15 @@ export async function fittingView(app, id) {
     progress.hidden = false;
     const bar = progress.querySelector(".bar"), txt = progress.querySelector("span");
     try {
-      await api.upload(id, file, { label: labelIn.value, notes: notesIn.value }, (p) => {
+      await api.upload(id, file, { label: labelIn.value.trim() || defaultLabel(), notes: notesIn.value }, (p) => {
         bar.style.width = `${p * 100}%`;
-        txt.textContent = `Hochladen … ${Math.round(p * 100)} %`;
+        txt.textContent = t("videos.uploading", { p: Math.round(p * 100) });
       });
       labelIn.value = notesIn.value = "";
-      toast("Video hochgeladen – Analyse läuft");
+      toast(t("videos.uploaded"));
       await refreshVideos();
     } catch (e) {
-      toast(`Upload fehlgeschlagen: ${e.message}`, "error");
+      toast(t("videos.uploadFailed", { msg: e.message }), "error");
     } finally {
       progress.hidden = true;
       bar.style.width = "0";
@@ -120,7 +122,7 @@ export async function fittingView(app, id) {
     return h(`div.video-card.${v.status}`,
       h(done ? "a.thumb" : "div.thumb", done ? { href: `#/videos/${v.id}` } : {},
         v.has_thumb ? h("img", { src: `/api/videos/${v.id}/thumb.jpg?${v.progress}`, alt: "", loading: "lazy" }) : h("div.thumb-ph", "🎥"),
-        h("span.step", v.step === 0 ? "Start" : `#${v.step}`),
+        h("span.step", v.step === 0 ? t("videos.start") : `#${v.step}`),
         v.status === "processing" || v.status === "queued"
           ? h("div.progress", h("div", { style: { width: `${(v.progress || 0) * 100}%` } })) : null),
       h("div.body",
@@ -128,28 +130,27 @@ export async function fittingView(app, id) {
         v.notes ? h("small", v.notes) : null,
         h(`small.status.${v.status}`, statusText(v), v.status === "error" ? `: ${v.error}` : ""),
         h("div.row",
-          h("label.check", check, " vergleichen"),
-          v.status === "error" && h("button.btn.small", { onclick: () => reanalyze(v.id) }, "Erneut analysieren"))));
+          h("label.check", check, ` ${t("videos.select")}`),
+          v.status === "error" && h("button.btn.small", { onclick: () => reanalyze(v.id) }, t("videos.reanalyze")))));
   }
 
   function renderVideos() {
-    clear(grid, videos.length ? videos.map(videoCard)
-      : h("div.empty", h("p", "Noch keine Videos. Nehmen Sie zuerst die Ausgangssituation auf.")));
+    clear(grid, videos.length ? videos.map(videoCard) : h("div.empty", h("p", t("videos.none"))));
     updateCompare();
-    labelIn.placeholder = videos.length ? `Anpassung ${videos.length}, z. B. „Sattel +5 mm“` : "Ausgangssituation";
+    labelIn.placeholder = videos.length ? t("videos.labelPlaceholderN", { n: videos.length }) : t("videos.baseline");
   }
   function updateCompare() {
     for (const vid of [...selected]) if (!videos.some((v) => v.id === vid && v.status === "done")) selected.delete(vid);
     compareBtn.disabled = selected.size < 2;
-    compareBtn.textContent = selected.size >= 2 ? `${selected.size} Videos vergleichen` : "Vergleichen (2–4 wählen)";
+    compareBtn.textContent = selected.size >= 2 ? t("videos.compareN", { n: selected.size }) : t("videos.compareHint");
   }
   function compare(ids) {
-    if (ids.length > 4) return toast("Bitte höchstens 4 Videos auswählen", "error");
+    if (ids.length > 4) return toast(t("videos.max4"), "error");
     location.hash = `#/compare/${ids.join(",")}`;
   }
   const compareFirstLast = () => {
     const done = videos.filter((v) => v.status === "done");
-    if (done.length < 2) return toast("Mindestens zwei analysierte Videos nötig", "error");
+    if (done.length < 2) return toast(t("videos.need2"), "error");
     compare([done[0].id, done.at(-1).id]);
   };
   async function reanalyze(vid) {
@@ -165,7 +166,7 @@ export async function fittingView(app, id) {
   }, 2000);
 
   async function removeFitting() {
-    if (!(await confirmDialog("Dieses Fitting mit allen Videos löschen?"))) return;
+    if (!(await confirmDialog(t("fitting.confirmDelete")))) return;
     await api.del(`/api/fittings/${id}`);
     location.hash = `#/customers/${f.customer_id}`;
   }
@@ -174,51 +175,51 @@ export async function fittingView(app, id) {
   const c = f.customer;
   clear(app,
     h("nav.crumbs",
-      h("a", { href: "#/" }, "Kunden"),
+      h("a", { href: "#/" }, t("nav.customers")),
       h("a", { href: `#/customers/${c.id}` }, fmt.name(c)),
-      h("span", `Fitting ${fmt.date(f.date)}`)),
+      h("span", t("fitting.crumb", { date: fmt.date(f.date) }))),
     h("div.page-head",
-      h("div", h("h1", fmt.name(c)), h("p.muted", `Fitting vom ${fmt.date(f.date)}`, " ", saveState)),
-      h("a.btn.primary", { href: `#/report/${id}` }, "Abschlussbericht")),
+      h("div", h("h1", fmt.name(c)), h("p.muted", t("fitting.of", { date: fmt.date(f.date) }), " ", saveState)),
+      h("a.btn.primary", { href: `#/report/${id}` }, t("fitting.report"))),
 
     h("section.card",
-      h("h2", h("span.sec-num", "1"), "Fahrrad & Ziele"),
-      h("div.form-grid", formFields(BIKE_FIELDS, state, set))),
+      h("h2", h("span.sec-num", "1"), t("fitting.secBike")),
+      h("div.form-grid", formFields(bikeFields(), state, set))),
 
     h("section.card",
       h("div.card-head",
-        h("h2", h("span.sec-num", "2"), "SMARTfit-Vermessung"),
-        h("button.btn.small", { onclick: copyBefore }, "Vorher → Nachher übernehmen")),
-      h("p.muted", "Vorher: Vermessung zu Beginn. Nachher: Vermessung nach dem Fitting. Δ wird automatisch berechnet."),
+        h("h2", h("span.sec-num", "2"), t("fitting.secMeasure")),
+        h("button.btn.small", { onclick: copyBefore }, t("measure.copy"))),
+      h("p.muted", t("measure.hint")),
       measureBox),
 
     h("section.card",
-      h("h2", h("span.sec-num", "3"), "Videos & Anpassungen"),
+      h("h2", h("span.sec-num", "3"), t("fitting.secVideos")),
       h("div.recorder",
         h("div.form-grid.tight",
-          h("label.field", h("span", "Bezeichnung"), labelIn),
-          h("label.field", h("span", "Änderung"), notesIn)),
+          h("label.field", h("span", t("videos.label")), labelIn),
+          h("label.field", h("span", t("videos.change")), notesIn)),
         h("div.actions",
-          h("button.btn.primary.big", { onclick: () => camInput.click() }, "● Video aufnehmen"),
-          h("button.btn.big", { onclick: () => libInput.click() }, "Video aus Mediathek"),
+          h("button.btn.primary.big", { onclick: () => camInput.click() }, t("videos.record")),
+          h("button.btn.big", { onclick: () => libInput.click() }, t("videos.library")),
           camInput, libInput),
-        h("p.hint", "Tipp: Kamera seitlich auf Höhe des Tretlagers, Rad komplett im Bild, 10–20 Sekunden bei gleichmäßiger Trittfrequenz, 60 fps."),
+        h("p.hint", t("videos.tip")),
         progress),
       grid,
       h("div.actions",
-        h("button.btn", { onclick: compareFirstLast }, "Ausgangssituation vs. letztes Video"),
+        h("button.btn", { onclick: compareFirstLast }, t("videos.firstVsLast")),
         compareBtn)),
 
     h("section.card",
-      h("h2", h("span.sec-num", "4"), "Ergebnis & Empfehlungen"),
+      h("h2", h("span.sec-num", "4"), t("fitting.secResult")),
       h("div.form-grid", formFields([
-        { key: "recommendations", label: "Zusammenfassung & Empfehlungen für den Kunden (erscheint im Bericht)", type: "textarea", rows: 6, wide: true },
-        { key: "notes", label: "Interne Notizen (nicht im Bericht)", type: "textarea", rows: 3, wide: true },
+        { key: "recommendations", label: t("fitting.recommendations"), type: "textarea", rows: 6, wide: true },
+        { key: "notes", label: t("fitting.internalNotes"), type: "textarea", rows: 3, wide: true },
       ], state, set))),
 
     h("div.actions.page-foot",
-      h("button.btn.danger.ghost", { onclick: removeFitting }, "Fitting löschen"),
-      h("a.btn.primary.big", { href: `#/report/${id}` }, "Abschlussbericht öffnen")),
+      h("button.btn.danger.ghost", { onclick: removeFitting }, t("fitting.delete")),
+      h("a.btn.primary.big", { href: `#/report/${id}` }, t("fitting.openReport"))),
   );
   renderVideos();
 

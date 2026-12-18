@@ -108,8 +108,8 @@ def init() -> None:
     config.ensure_dirs()
     _con = _connect()
     with _lock:
-        _con.executescript(SCHEMA)
-        _con.commit()
+        # eine Transaktion statt vieler einzelner Schreibvorgänge (schneller auf FUSE/Netzlaufwerken)
+        _con.executescript(f"BEGIN;\n{SCHEMA}\nCOMMIT;")
 
 
 @contextmanager

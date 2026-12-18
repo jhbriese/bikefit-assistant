@@ -1,6 +1,8 @@
-// Einstiegspunkt: Anmeldung prüfen, Hash-Router.
+// Einstiegspunkt: Sprache, Anmeldung prüfen, Hash-Router.
 import { api } from "./api.js";
+import { initLang, t } from "./i18n/index.js";
 import { session } from "./session.js";
+import { applyShop } from "./shell.js";
 import { clear, h, toast } from "./ui.js";
 import { customersView } from "./views/customers.js";
 import { customerView } from "./views/customer.js";
@@ -11,6 +13,7 @@ import { reportView } from "./views/report.js";
 import { loginView } from "./views/login.js";
 import { usersView } from "./views/users.js";
 import { accountView } from "./views/account.js";
+import { settingsView } from "./views/settings.js";
 
 const routes = [
   [/^#?\/?$/, customersView],
@@ -21,6 +24,7 @@ const routes = [
   [/^#\/report\/(\d+)$/, reportView],
   [/^#\/users$/, usersView],
   [/^#\/account$/, accountView],
+  [/^#\/settings(?:\/(general|fitting))?$/, settingsView],
 ];
 
 const app = document.getElementById("app");
@@ -38,13 +42,13 @@ async function render() {
   for (const [re, view] of routes) {
     const m = hash.match(re);
     if (!m) continue;
-    clear(app, h("div.loading", "Lädt …"));
+    clear(app, h("div.loading", t("common.loading")));
     try {
       cleanup = (await view(app, ...m.slice(1))) || null;
     } catch (err) {
       console.error(err);
       if (!session.user) return;
-      clear(app, h("div.empty", h("h2", "Fehler"), h("p", err.message), h("a.btn", { href: "#/" }, "Zur Übersicht")));
+      clear(app, h("div.empty", h("h2", t("common.error")), h("p", err.message), h("a.btn", { href: "#/" }, t("common.toOverview"))));
     }
     window.scrollTo(0, 0);
     return;
@@ -68,10 +72,11 @@ function renderUserMenu() {
   const u = session.user;
   if (!u) return clear(nav);
   clear(nav,
-    h("a", { href: "#/" }, "Kunden"),
-    u.role === "admin" && h("a", { href: "#/users" }, "Benutzer"),
-    h("a.user", { href: "#/account", title: "Mein Konto" }, h("span.avatar.small", initials(u)), h("span.uname", u.display_name)),
-    h("button.linklike", { onclick: logout }, "Abmelden"));
+    h("a", { href: "#/" }, t("nav.customers")),
+    u.role === "admin" && h("a", { href: "#/users" }, t("nav.users")),
+    u.role === "admin" && h("a", { href: "#/settings" }, t("nav.settings")),
+    h("a.user", { href: "#/account", title: t("account.title") }, h("span.avatar.small", initials(u)), h("span.uname", u.display_name)),
+    h("button.linklike", { onclick: logout }, t("nav.logout")));
 }
 
 const initials = (u) => (u.display_name || u.username).split(/\s+/).map((w) => w[0]).join("").slice(0, 2);
@@ -87,23 +92,23 @@ window.addEventListener("auth:required", () => {
   if (!session.user) return;
   session.user = null;
   runCleanup();
-  toast("Bitte erneut anmelden", "error");
+  toast(t("login.again"), "error");
   showLogin();
 });
 
 async function init() {
+  let st;
   try {
-    const st = await api.get("/api/auth/status");
-    session.user = st.user;
-    session.setupRequired = st.setup_required;
-    session.shop = st.shop;
-    document.getElementById("shop-name").textContent = st.shop.name || "";
-    if (st.shop.logo) document.getElementById("shop-logo").src = st.shop.logo;
-    document.title = `Bike-Fitting · ${st.shop.name || ""}`;
+    st = await api.get("/api/auth/status");
   } catch {
-    toast("Server nicht erreichbar", "error");
+    initLang();
+    toast(t("common.serverDown"), "error");
     return;
   }
+  initLang(st.language);
+  session.user = st.user;
+  session.setupRequired = st.setup_required;
+  applyShop(st.shop);
   renderUserMenu();
   window.addEventListener("hashchange", render);
   render();

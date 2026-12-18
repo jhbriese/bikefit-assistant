@@ -1,7 +1,8 @@
 // Dünne Hülle um die REST-API des Servers.
+import { getLang, t } from "./i18n/index.js";
 
 async function request(method, url, body) {
-  const opts = { method, headers: {} };
+  const opts = { method, headers: { "X-Lang": getLang() } };
   if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
@@ -26,8 +27,23 @@ export const api = {
 
   config: (() => {
     let p;
-    return () => (p ??= request("GET", "/api/config").catch((e) => { p = null; throw e; }));
+    const get = () => (p ??= request("GET", "/api/config").catch((e) => { p = null; throw e; }));
+    get.invalidate = () => { p = null; };
+    return get;
   })(),
+
+  /** Datei hochladen (multipart) ohne Fortschritt. */
+  async uploadFile(url, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await fetch(url, { method: "POST", body: fd, headers: { "X-Lang": getLang() } });
+    if (!res.ok) {
+      let msg = res.statusText;
+      try { msg = (await res.json()).detail || msg; } catch { /* ignore */ }
+      throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    }
+    return res.json();
+  },
 
   /** Video hochladen mit Fortschrittsanzeige (0..1). */
   upload(fittingId, file, { label = "", notes = "" } = {}, onProgress = () => {}) {
@@ -38,16 +54,17 @@ export const api = {
       fd.append("notes", notes);
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `/api/fittings/${fittingId}/videos`);
+      xhr.setRequestHeader("X-Lang", getLang());
       xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
       xhr.onload = () => {
         if (xhr.status < 300) return resolve(JSON.parse(xhr.responseText));
         if (xhr.status === 401) window.dispatchEvent(new CustomEvent("auth:required"));
-        if (xhr.status === 413) return reject(new Error("Datei zu groß – Upload-Limit des Proxys erhöhen (client_max_body_size)"));
-        let msg = xhr.statusText || `Fehler ${xhr.status}`;
+        if (xhr.status === 413) return reject(new Error(t("upload.tooLarge")));
+        let msg = xhr.statusText || t("common.errorCode", { code: xhr.status });
         try { msg = JSON.parse(xhr.responseText).detail || msg; } catch { /* z. B. HTML-Fehlerseite des Proxys */ }
         reject(new Error(msg));
       };
-      xhr.onerror = () => reject(new Error("Netzwerkfehler beim Hochladen"));
+      xhr.onerror = () => reject(new Error(t("upload.network")));
       xhr.send(fd);
     });
   },

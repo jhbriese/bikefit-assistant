@@ -32,6 +32,7 @@ def status(request: Request):
         "user": auth.public_user(u) if u else None,
         "setup_required": auth.user_count() == 0,
         "shop": {"name": shop.get("name", ""), "logo": shop.get("logo", "")},
+        "language": config.settings().get("language", "de"),
     }
 
 

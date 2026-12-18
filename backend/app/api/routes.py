@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from .. import auth, config, db, worker
+from ..i18n import tr
 from ..analysis import pipeline
 
 router = APIRouter(prefix="/api")
@@ -30,6 +31,8 @@ def get_config():
     s = config.settings()
     return {
         "shop": s.get("shop", {}),
+        "language": s.get("language", "de"),
+        "pose_model": s.get("pose", {}).get("model", "full"),
         "measurements": config.measurements_config(),
         "metrics": config.metrics_config(),
     }
@@ -166,7 +169,7 @@ def upload_video(fid: int, file: UploadFile = File(...), label: str = Form(""), 
     row = db.fetch_one("SELECT COALESCE(MAX(step), -1) AS s FROM videos WHERE fitting_id = ?", (fid,))
     step = int(row["s"]) + 1
     if not label.strip():
-        label = "Ausgangssituation" if step == 0 else f"Anpassung {step}"
+        label = tr("Ausgangssituation") if step == 0 else tr("Anpassung {n}", n=step)
     vid = db.insert("videos", {
         "fitting_id": fid, "step": step, "label": label.strip(), "notes": notes,
         "original_name": file.filename or "", "status": "queued", "created_at": db.now(),
