@@ -1,5 +1,6 @@
 // Anmeldung bzw. Ersteinrichtung (erster Administrator).
 import { api } from "../api.js";
+import { LANGUAGES, getLang, setLang, t } from "../i18n/index.js";
 import { session } from "../session.js";
 import { clear, h } from "../ui.js";
 
@@ -9,12 +10,12 @@ export function loginView(app, setup, onSuccess) {
   const name = h("input", { name: "display_name", autocomplete: "name" });
   const pw = h("input", { type: "password", name: "password", autocomplete: setup ? "new-password" : "current-password", required: true });
   const pw2 = h("input", { type: "password", autocomplete: "new-password" });
-  const btn = h("button.btn.primary.big", { type: "submit" }, setup ? "Administrator anlegen" : "Anmelden");
+  const btn = h("button.btn.primary.big", { type: "submit" }, setup ? t("login.createAdmin") : t("login.submit"));
 
   async function submit(e) {
     e.preventDefault();
     err.hidden = true;
-    if (setup && pw.value !== pw2.value) return showErr("Die Passwörter stimmen nicht überein");
+    if (setup && pw.value !== pw2.value) return showErr(t("account.mismatch"));
     btn.disabled = true;
     try {
       const u = setup
@@ -37,13 +38,15 @@ export function loginView(app, setup, onSuccess) {
       h("div.login-brand",
         shop.logo ? h("img", { src: shop.logo, alt: "" }) : null,
         h("div", h("h1", "Bike-Fitting"), shop.name ? h("p.muted", shop.name) : null)),
-      setup && h("p.notice", "Willkommen! Legen Sie zuerst ein Administrator-Konto an. Damit können Sie anschließend weitere Benutzer anlegen."),
-      h("label.field", h("span", "Benutzername"), user),
-      setup && h("label.field", h("span", "Anzeigename (z. B. Vor- und Nachname)"), name),
-      h("label.field", h("span", "Passwort"), pw),
-      setup && h("label.field", h("span", "Passwort wiederholen"), pw2),
-      setup && h("small.muted", "Mindestens 8 Zeichen."),
+      setup && h("p.notice", t("login.setupHint")),
+      h("label.field", h("span", t("login.username")), user),
+      setup && h("label.field", h("span", t("login.displayName")), name),
+      h("label.field", h("span", t("login.password")), pw),
+      setup && h("label.field", h("span", t("login.passwordRepeat")), pw2),
+      setup && h("small.muted", t("login.min8")),
       err,
-      btn)));
+      btn,
+      h("div.lang-switch", Object.entries(LANGUAGES).map(([code, label]) =>
+        h("button.linklike.small", { type: "button", class: code === getLang() ? "active" : "", onclick: () => setLang(code) }, label))))));
   user.focus();
 }

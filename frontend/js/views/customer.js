@@ -1,33 +1,35 @@
 // Kundendaten bearbeiten und Fittings des Kunden.
 import { api } from "../api.js";
+import { t } from "../i18n/index.js";
 import { clear, confirmDialog, fmt, formFields, h, toast } from "../ui.js";
 
-const FIELDS = [
-  { key: "first_name", label: "Vorname" },
-  { key: "last_name", label: "Nachname" },
-  { key: "email", label: "E-Mail", type: "email" },
-  { key: "phone", label: "Telefon", type: "tel" },
-  { key: "birth_year", label: "Geburtsjahr", type: "number" },
-  { key: "height_cm", label: "Körpergröße (cm)", type: "number" },
-  { key: "inseam_cm", label: "Schrittlänge (cm)", type: "number" },
-  { key: "weight_kg", label: "Gewicht (kg)", type: "number" },
-  { key: "notes", label: "Beschwerden, Verletzungen, Besonderheiten", type: "textarea", wide: true },
+const fields = () => [
+  { key: "first_name", label: t("customer.firstName") },
+  { key: "last_name", label: t("customer.lastName") },
+  { key: "email", label: t("customer.email"), type: "email" },
+  { key: "phone", label: t("customer.phone"), type: "tel" },
+  { key: "birth_year", label: t("customer.birthYear"), type: "number" },
+  { key: "height_cm", label: t("customer.height"), type: "number" },
+  { key: "inseam_cm", label: t("customer.inseam"), type: "number" },
+  { key: "weight_kg", label: t("customer.weight"), type: "number" },
+  { key: "notes", label: t("customer.notes"), type: "textarea", wide: true },
 ];
 
 export async function customerView(app, id) {
   const isNew = id === "new";
   const c = isNew ? {} : await api.get(`/api/customers/${id}`);
+  const FIELDS = fields();
   const data = Object.fromEntries(FIELDS.map((f) => [f.key, c[f.key] ?? (f.type === "number" ? null : "")]));
 
   async function save() {
     try {
       if (isNew) {
         const created = await api.post("/api/customers", data);
-        toast("Kunde angelegt");
+        toast(t("customer.created"));
         location.hash = `#/customers/${created.id}`;
       } else {
         await api.put(`/api/customers/${id}`, data);
-        toast("Gespeichert");
+        toast(t("common.saved"));
       }
     } catch (e) { toast(e.message, "error"); }
   }
@@ -38,7 +40,7 @@ export async function customerView(app, id) {
   }
 
   async function remove() {
-    if (!(await confirmDialog(`Kunde „${fmt.name(c)}“ mit allen Fittings und Videos löschen?`))) return;
+    if (!(await confirmDialog(t("customer.confirmDelete", { name: fmt.name(c) })))) return;
     await api.del(`/api/customers/${id}`);
     location.hash = "#/";
   }
@@ -46,24 +48,24 @@ export async function customerView(app, id) {
   const form = h("form.card.form-grid", { onsubmit: (e) => { e.preventDefault(); save(); } },
     formFields(FIELDS, data, (k, v) => (data[k] = v)),
     h("div.actions.wide",
-      !isNew && h("button.btn.danger.ghost", { type: "button", onclick: remove }, "Kunde löschen"),
-      h("button.btn.primary", { type: "submit" }, isNew ? "Kunde anlegen" : "Speichern")));
+      !isNew && h("button.btn.danger.ghost", { type: "button", onclick: remove }, t("customer.delete")),
+      h("button.btn.primary", { type: "submit" }, isNew ? t("customer.create") : t("common.save"))));
 
   clear(app,
-    h("nav.crumbs", h("a", { href: "#/" }, "Kunden"), h("span", isNew ? "Neuer Kunde" : fmt.name(c))),
+    h("nav.crumbs", h("a", { href: "#/" }, t("nav.customers")), h("span", isNew ? t("customer.newTitle") : fmt.name(c))),
     h("div.page-head",
-      h("h1", isNew ? "Neuer Kunde" : fmt.name(c)),
-      !isNew && h("button.btn.primary", { onclick: newFitting }, "+ Neues Fitting starten")),
+      h("h1", isNew ? t("customer.newTitle") : fmt.name(c)),
+      !isNew && h("button.btn.primary", { onclick: newFitting }, t("customer.startFitting"))),
     !isNew && h("section",
-      h("h2", "Fittings"),
+      h("h2", t("customer.fittings")),
       c.fittings.length
         ? h("div.list", c.fittings.map((f) => h("a.list-item", { href: `#/fittings/${f.id}` },
             h("div.grow",
-              h("strong", `Fitting vom ${fmt.date(f.date)}`),
-              h("small", [f.bike_brand, f.bike_model, f.bike_size].filter(Boolean).join(" ") || "Fahrrad noch nicht erfasst")),
-            h("span.badge", `${f.video_count} Videos`))))
-        : h("p.muted", "Noch kein Fitting.")),
-    h("section", h("h2", "Kundendaten"), form),
+              h("strong", t("fitting.of", { date: fmt.date(f.date) })),
+              h("small", [f.bike_brand, f.bike_model, f.bike_size].filter(Boolean).join(" ") || t("customer.noBike"))),
+            h("span.badge", t("customer.videos", { n: f.video_count })))))
+        : h("p.muted", t("customer.noFitting"))),
+    h("section", h("h2", t("customer.data")), form),
   );
   if (isNew) form.querySelector("input").focus();
 }

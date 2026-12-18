@@ -1,11 +1,12 @@
 """Zentrale Pfade und Einstellungen.
 
-Alle fachlichen Einstellungen (Messfelder, Zielbereiche, Shop-Daten) liegen als
-JSON im Konfigurationsordner und können ohne Programmierkenntnisse angepasst werden.
+Fachliche Einstellungen (Shop-Daten, Messfelder, Zielbereiche, Analyse) liegen als
+JSON im Konfigurationsordner. Sie werden über die Einstellungsseite der App
+(nur Administratoren) bearbeitet, können aber auch direkt geändert werden.
 
 Umgebungsvariablen (v. a. für den Docker-Betrieb):
   BIKEFIT_DATA_DIR     Datenbank und Videos            (Standard: ./data)
-  BIKEFIT_CONFIG_DIR   eigene Konfiguration            (Standard: ./config)
+  BIKEFIT_CONFIG_DIR   eigene Konfiguration            (Standard: ./data/config)
   BIKEFIT_MODELS_DIR   Posen-Modelle                   (Standard: ./models)
 Fehlende Dateien im Konfigurationsordner werden beim Start aus ``config/``
 (Standardwerte im Programm) ergänzt.
@@ -15,19 +16,26 @@ from __future__ import annotations
 import json
 import os
 import shutil
-from functools import lru_cache
+import threading
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = ROOT_DIR / "frontend"
 DEFAULT_CONFIG_DIR = ROOT_DIR / "config"
-CONFIG_DIR = Path(os.environ.get("BIKEFIT_CONFIG_DIR", DEFAULT_CONFIG_DIR))
-ASSETS_DIR = CONFIG_DIR / "assets"   # eigenes Logo etc., erreichbar unter /custom/
 DATA_DIR = Path(os.environ.get("BIKEFIT_DATA_DIR", ROOT_DIR / "data"))
+CONFIG_DIR = Path(os.environ.get("BIKEFIT_CONFIG_DIR", DATA_DIR / "config"))
+ASSETS_DIR = CONFIG_DIR / "assets"   # eigenes Logo, eigene CSS-Dateien; erreichbar unter /custom/
+CUSTOM_CSS_DIR = ASSETS_DIR / "css"
 MODELS_DIR = Path(os.environ.get("BIKEFIT_MODELS_DIR", ROOT_DIR / "models"))
 
 DB_PATH = DATA_DIR / "bikefit.sqlite3"
 VIDEOS_DIR = DATA_DIR / "videos"
+
+LANGUAGES = ("de", "en")
+POSE_MODELS = ("lite", "full", "heavy")
+
+_lock = threading.Lock()
+_settings_cache: dict | None = None
 
 
 def ensure_dirs() -> None:
@@ -40,23 +48,46 @@ def ensure_dirs() -> None:
                 shutil.copy(src, dst)
 
 
-def _load_json(name: str) -> dict:
+def _load_json(name: str, default: bool = False) -> dict:
     path = CONFIG_DIR / name
-    if not path.exists():
+    if default or not path.exists():
         path = DEFAULT_CONFIG_DIR / name
     with open(path, encoding="utf-8") as fh:
         return json.load(fh)
 
 
-@lru_cache
+def write_json(name: str, data: dict) -> None:
+    """Konfigurationsdatei atomar schreiben."""
+    global _settings_cache
+    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    path = CONFIG_DIR / name
+    tmp = path.with_suffix(".tmp")
+    with _lock:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(path)
+        if name == "settings.json":
+            _settings_cache = None
+
+
 def settings() -> dict:
-    return _load_json("settings.json")
+    global _settings_cache
+    with _lock:
+        if _settings_cache is None:
+            data = _load_json("settings.json")
+            # neue Standardwerte ergänzen, falls die eigene Datei älter ist
+            defaults = _load_json("settings.json", default=True)
+            for k, v in defaults.items():
+                if isinstance(v, dict):
+                    data[k] = {**v, **data.get(k, {})}
+                else:
+                    data.setdefault(k, v)
+            _settings_cache = data
+        return _settings_cache
 
 
-def measurements_config() -> dict:
-    # nicht gecacht: Änderungen an der Datei wirken ohne Neustart
-    return _load_json("measurements.json")
+def measurements_config(default: bool = False) -> dict:
+    return _load_json("measurements.json", default)
 
 
-def metrics_config() -> dict:
-    return _load_json("metrics.json")
+def metrics_config(default: bool = False) -> dict:
+    return _load_json("metrics.json", default)

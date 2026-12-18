@@ -1,13 +1,14 @@
 // Benutzerverwaltung (nur Administratoren).
 import { api } from "../api.js";
+import { t } from "../i18n/index.js";
 import { session } from "../session.js";
 import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
 
-const ROLE_LABEL = { admin: "Administrator", fitter: "Fitter" };
+const roleLabel = (r) => t(`role.${r}`);
 
 export async function usersView(app) {
   if (!session.isAdmin) {
-    clear(app, h("div.empty", h("p", "Nur für Administratoren.")));
+    clear(app, h("div.empty", h("p", t("common.adminOnly"))));
     return;
   }
   const list = h("div.list");
@@ -20,10 +21,10 @@ export async function usersView(app) {
   const row = (u) => h(`div.list-item${u.active ? "" : ".inactive"}`,
     h("div.avatar", (u.display_name || u.username).split(/\s+/).map((w) => w[0]).join("").slice(0, 2)),
     h("div.grow",
-      h("strong", u.display_name, u.id === session.user.id ? h("small.muted", " (Sie)") : ""),
-      h("small", `${u.username} · ${ROLE_LABEL[u.role]}${u.active ? "" : " · deaktiviert"}`,
-        u.last_login ? ` · zuletzt angemeldet ${fmt.date(u.last_login)}` : "")),
-    h("button.btn.small", { onclick: () => edit(u) }, "Bearbeiten"));
+      h("strong", u.display_name, u.id === session.user.id ? h("small.muted", ` (${t("users.you")})`) : ""),
+      h("small", `${u.username} · ${roleLabel(u.role)}${u.active ? "" : ` · ${t("users.inactive")}`}`,
+        u.last_login ? ` · ${t("users.lastLogin", { date: fmt.date(u.last_login) })}` : "")),
+    h("button.btn.small", { onclick: () => edit(u) }, t("common.edit")));
 
   function edit(u) {
     const isNew = !u;
@@ -31,9 +32,9 @@ export async function usersView(app) {
     const f = {
       username: h("input", { value: u.username, autocapitalize: "none", autocorrect: "off", autocomplete: "off" }),
       display_name: h("input", { value: u.display_name }),
-      role: h("select", Object.entries(ROLE_LABEL).map(([k, l]) => h("option", { value: k, selected: k === u.role }, l))),
+      role: h("select", ["admin", "fitter"].map((k) => h("option", { value: k, selected: k === u.role }, roleLabel(k)))),
       active: h("input", { type: "checkbox", checked: !!u.active }),
-      password: h("input", { type: "password", autocomplete: "new-password", placeholder: isNew ? "mind. 8 Zeichen" : "leer lassen = unverändert" }),
+      password: h("input", { type: "password", autocomplete: "new-password", placeholder: isNew ? t("login.min8") : t("users.pwUnchanged") }),
     };
     const err = h("p.form-error", { hidden: true });
     const close = () => dlg.remove();
@@ -50,12 +51,12 @@ export async function usersView(app) {
         else await api.put(`/api/users/${u.id}`, body);
         if (!isNew && u.id === session.user.id) Object.assign(session.user, { display_name: body.display_name, role: body.role });
         close();
-        toast(isNew ? "Benutzer angelegt" : "Gespeichert");
+        toast(isNew ? t("users.created") : t("common.saved"));
         load();
       } catch (ex) { err.textContent = ex.message; err.hidden = false; }
     }
     async function remove() {
-      if (!(await confirmDialog(`Benutzer „${u.display_name}“ löschen?`))) return;
+      if (!(await confirmDialog(t("users.confirmDelete", { name: u.display_name })))) return;
       try {
         await api.del(`/api/users/${u.id}`);
         close();
@@ -65,28 +66,28 @@ export async function usersView(app) {
 
     const dlg = h("div.modal-backdrop",
       h("form.modal.wide", { onsubmit: save },
-        h("h2", isNew ? "Neuer Benutzer" : "Benutzer bearbeiten"),
+        h("h2", isNew ? t("users.new") : t("users.edit")),
         h("div.form-grid",
-          h("label.field", h("span", "Benutzername"), f.username),
-          h("label.field", h("span", "Anzeigename"), f.display_name),
-          h("label.field", h("span", "Rolle"), f.role),
-          h("label.field", h("span", isNew ? "Passwort" : "Neues Passwort"), f.password),
-          !isNew && h("label.check.wide", f.active, " Aktiv (darf sich anmelden)")),
-        h("p.muted.small", "Administratoren dürfen zusätzlich Benutzer verwalten."),
+          h("label.field", h("span", t("login.username")), f.username),
+          h("label.field", h("span", t("users.displayName")), f.display_name),
+          h("label.field", h("span", t("users.role")), f.role),
+          h("label.field", h("span", isNew ? t("login.password") : t("users.newPassword")), f.password),
+          !isNew && h("label.check.wide", f.active, ` ${t("users.activeHint")}`)),
+        h("p.muted.small", t("users.roleHint")),
         err,
         h("div.actions",
-          !isNew && u.id !== session.user.id && h("button.btn.danger.ghost", { type: "button", onclick: remove }, "Löschen"),
+          !isNew && u.id !== session.user.id && h("button.btn.danger.ghost", { type: "button", onclick: remove }, t("common.delete")),
           h("span.grow"),
-          h("button.btn", { type: "button", onclick: close }, "Abbrechen"),
-          h("button.btn.primary", { type: "submit" }, "Speichern"))));
+          h("button.btn", { type: "button", onclick: close }, t("common.cancel")),
+          h("button.btn.primary", { type: "submit" }, t("common.save")))));
     document.body.append(dlg);
     (isNew ? f.username : f.display_name).focus();
   }
 
   clear(app,
     h("div.page-head",
-      h("h1", "Benutzer"),
-      h("button.btn.primary", { onclick: () => edit(null) }, "+ Neuer Benutzer")),
+      h("h1", t("users.title")),
+      h("button.btn.primary", { onclick: () => edit(null) }, t("users.add"))),
     list);
   await load();
 }

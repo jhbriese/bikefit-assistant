@@ -1,4 +1,5 @@
 // Kleine UI-Helfer ohne Framework.
+import { locale, t } from "./i18n/index.js";
 
 /** Element erzeugen: h("div.card#id", {onclick, ...}, ...kinder) */
 export function h(sel, attrs, ...children) {
@@ -51,14 +52,14 @@ export function toast(msg, type = "info") {
   setTimeout(() => t.remove(), type === "error" ? 6500 : 3000);
 }
 
-export function confirmDialog(text, okLabel = "Löschen") {
+export function confirmDialog(text, okLabel = t("common.delete")) {
   return new Promise((resolve) => {
     const close = (v) => { dlg.remove(); resolve(v); };
     const dlg = h("div.modal-backdrop",
       h("div.modal",
         h("p", text),
         h("div.actions",
-          h("button.btn", { onclick: () => close(false) }, "Abbrechen"),
+          h("button.btn", { onclick: () => close(false) }, t("common.cancel")),
           h("button.btn.danger", { onclick: () => close(true) }, okLabel))));
     document.body.append(dlg);
   });
@@ -80,9 +81,11 @@ export function debounce(fn, ms = 600) {
 }
 
 export const fmt = {
-  date: (s) => (s ? new Date(s).toLocaleDateString("de-DE") : "–"),
-  num: (v, d = 0) => (v == null || Number.isNaN(v) ? "–" : Number(v).toLocaleString("de-DE", { maximumFractionDigits: d, minimumFractionDigits: d })),
-  name: (c) => [c.first_name, c.last_name].filter(Boolean).join(" ") || "Ohne Namen",
+  date: (s) => (s ? new Date(s).toLocaleDateString(locale()) : "–"),
+  num: (v, d = 0) => (v == null || Number.isNaN(v) ? "–" : Number(v).toLocaleString(locale(), { maximumFractionDigits: d, minimumFractionDigits: d })),
+  /** Zahl für ein Eingabefeld (Dezimaltrennzeichen der Sprache) */
+  input: (v) => (locale().startsWith("de") ? String(v).replace(".", ",") : String(v)),
+  name: (c) => [c.first_name, c.last_name].filter(Boolean).join(" ") || t("customer.noName"),
 };
 
 /** "12,5" -> 12.5 ; nicht-numerisch -> null */
@@ -102,12 +105,15 @@ export function formFields(spec, values, onChange) {
     };
     let input;
     if (f.type === "textarea") input = h("textarea", { ...common, rows: f.rows || 3, value: val, placeholder: f.placeholder || "" });
-    else if (f.type === "select") input = h("select", common, f.options.map((o) => h("option", { value: o, selected: o === val }, o || "–")));
+    else if (f.type === "select") input = h("select", common, f.options.map((o) => {
+      const [v, l] = Array.isArray(o) ? o : [o, o];
+      return h("option", { value: v, selected: v === val }, l || "–");
+    }));
     else input = h("input", {
       ...common,
       type: f.type === "number" ? "text" : f.type || "text",
       inputmode: f.type === "number" ? "decimal" : undefined,
-      value: f.type === "number" && val !== "" ? String(val).replace(".", ",") : val,
+      value: f.type === "number" && val !== "" && val != null ? fmt.input(val) : val,
       placeholder: f.placeholder || "",
     });
     return h(`label.field${f.wide ? ".wide" : ""}`, h("span", f.label), input);
@@ -116,12 +122,8 @@ export function formFields(spec, values, onChange) {
 
 /** Status in Worten */
 export function statusText(v) {
-  return {
-    queued: "Wartet auf Analyse",
-    processing: `Analyse ${Math.round((v.progress || 0) * 100)} %`,
-    done: "Analysiert",
-    error: "Fehler",
-  }[v.status] || v.status;
+  if (v.status === "processing") return t("status.processing", { p: Math.round((v.progress || 0) * 100) });
+  return t(`status.${v.status}`);
 }
 
 /** Einordnung eines Werts relativ zum Zielbereich: "ok" | "low" | "high" | "" */

@@ -1,36 +1,35 @@
 {
-  "_hinweis": "Felder der SMARTfit-Vermessung. Felder können ergänzt, umbenannt oder entfernt werden. 'key' nach dem ersten Einsatz nicht mehr ändern, sonst gehen gespeicherte Werte verloren.",
   "groups": [
     {
-      "label": "Sattel",
+      "label": {"de": "Sattel", "en": "Saddle"},
       "fields": [
-        {"key": "saddle_height", "label": "Sattelhöhe (Tretlager – Satteloberkante)", "unit": "mm"},
-        {"key": "saddle_setback", "label": "Sattelversatz (Setback)", "unit": "mm"},
-        {"key": "saddle_tilt", "label": "Sattelneigung", "unit": "°"},
-        {"key": "saddle_model", "label": "Sattelmodell", "unit": "", "type": "text"}
+        {"key": "saddle_height", "label": {"de": "Sattelhöhe (Tretlager – Satteloberkante)", "en": "Saddle height (BB – top of saddle)"}, "unit": "mm"},
+        {"key": "saddle_setback", "label": {"de": "Sattelversatz (Setback)", "en": "Saddle setback"}, "unit": "mm"},
+        {"key": "saddle_tilt", "label": {"de": "Sattelneigung", "en": "Saddle tilt"}, "unit": "°"},
+        {"key": "saddle_model", "label": {"de": "Sattelmodell", "en": "Saddle model"}, "unit": "", "type": "text"}
       ]
     },
     {
-      "label": "Cockpit",
+      "label": {"de": "Cockpit", "en": "Cockpit"},
       "fields": [
-        {"key": "saddle_bar_reach", "label": "Sattelspitze – Lenkermitte", "unit": "mm"},
-        {"key": "saddle_bar_drop", "label": "Überhöhung Sattel – Lenker", "unit": "mm"},
-        {"key": "bar_reach", "label": "Lenker Reach (Tretlager – Lenker horizontal)", "unit": "mm"},
-        {"key": "bar_stack", "label": "Lenker Stack (Tretlager – Lenker vertikal)", "unit": "mm"},
-        {"key": "hood_reach", "label": "Sattelspitze – Bremsgriff", "unit": "mm"},
-        {"key": "stem_length", "label": "Vorbaulänge", "unit": "mm"},
-        {"key": "stem_angle", "label": "Vorbauwinkel", "unit": "°"},
-        {"key": "spacer", "label": "Spacer unter Vorbau", "unit": "mm"},
-        {"key": "bar_width", "label": "Lenkerbreite", "unit": "mm"}
+        {"key": "saddle_bar_reach", "label": {"de": "Sattelspitze – Lenkermitte", "en": "Saddle nose – handlebar centre"}, "unit": "mm"},
+        {"key": "saddle_bar_drop", "label": {"de": "Überhöhung Sattel – Lenker", "en": "Saddle-to-bar drop"}, "unit": "mm"},
+        {"key": "bar_reach", "label": {"de": "Lenker Reach (Tretlager – Lenker horizontal)", "en": "Handlebar reach (BB – bar, horizontal)"}, "unit": "mm"},
+        {"key": "bar_stack", "label": {"de": "Lenker Stack (Tretlager – Lenker vertikal)", "en": "Handlebar stack (BB – bar, vertical)"}, "unit": "mm"},
+        {"key": "hood_reach", "label": {"de": "Sattelspitze – Bremsgriff", "en": "Saddle nose – hoods"}, "unit": "mm"},
+        {"key": "stem_length", "label": {"de": "Vorbaulänge", "en": "Stem length"}, "unit": "mm"},
+        {"key": "stem_angle", "label": {"de": "Vorbauwinkel", "en": "Stem angle"}, "unit": "°"},
+        {"key": "spacer", "label": {"de": "Spacer unter Vorbau", "en": "Spacers under stem"}, "unit": "mm"},
+        {"key": "bar_width", "label": {"de": "Lenkerbreite", "en": "Handlebar width"}, "unit": "mm"}
       ]
     },
     {
-      "label": "Antrieb & Schuhe",
+      "label": {"de": "Antrieb & Schuhe", "en": "Drivetrain & shoes"},
       "fields": [
-        {"key": "crank_length", "label": "Kurbellänge", "unit": "mm"},
-        {"key": "cleat_left", "label": "Cleat-Position links", "unit": "", "type": "text"},
-        {"key": "cleat_right", "label": "Cleat-Position rechts", "unit": "", "type": "text"},
-        {"key": "insoles_wedges", "label": "Einlagen / Keile", "unit": "", "type": "text"}
+        {"key": "crank_length", "label": {"de": "Kurbellänge", "en": "Crank length"}, "unit": "mm"},
+        {"key": "cleat_left", "label": {"de": "Cleat-Position links", "en": "Cleat position left"}, "unit": "", "type": "text"},
+        {"key": "cleat_right", "label": {"de": "Cleat-Position rechts", "en": "Cleat position right"}, "unit": "", "type": "text"},
+        {"key": "insoles_wedges", "label": {"de": "Einlagen / Keile", "en": "Insoles / wedges"}, "unit": "", "type": "text"}
       ]
     }
   ]

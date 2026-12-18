@@ -1,10 +1,19 @@
-// Gemeinsame Bausteine für Einzel- und Vergleichsansicht.
+// Gemeinsame Bausteine für Einzel-, Vergleichs- und Berichtsansicht.
+import { t, tl } from "../i18n/index.js";
 import { fmt, h, rate } from "../ui.js";
+
+/** Winkel, die live während der Wiedergabe angezeigt werden. */
+export const LIVE_ANGLES = ["knee", "hip", "shoulder", "elbow", "ankle", "torso"];
+
+/** Sichtbare Kennwerte aus der Konfiguration. */
+export const visibleMetrics = (cfg) => cfg.metrics.metrics.filter((m) => !m.hidden);
+
+export const metricUnit = (m) => (m.key === "cadence" ? ` ${t("unit.rpm")}` : "°");
 
 /** Steuerleiste für einen oder mehrere Player (synchron). */
 export function controlBar(players, { extra = [], onSync } = {}) {
   const all = (fn) => players.forEach(fn);
-  const playBtn = h("button.btn.icon.primary", { title: "Abspielen / Pause", onclick: () => {
+  const playBtn = h("button.btn.icon.primary", { title: t("player.playPause"), onclick: () => {
     const anyPlaying = players.some((p) => p.playing);
     all((p) => (anyPlaying ? p.pause() : p.play()));
   } }, "▶");
@@ -13,22 +22,22 @@ export function controlBar(players, { extra = [], onSync } = {}) {
     p.videoEl.addEventListener("play", sync);
     p.videoEl.addEventListener("pause", sync);
   }
-  const speed = h("select", { title: "Geschwindigkeit", onchange: (e) => all((p) => p.setRate(Number(e.target.value))) },
-    [0.1, 0.25, 0.5, 1].map((r) => h("option", { value: r, selected: r === 0.5 }, `${String(r).replace(".", ",")}×`)));
+  const speed = h("select", { title: t("player.speed"), onchange: (e) => all((p) => p.setRate(Number(e.target.value))) },
+    [0.1, 0.25, 0.5, 1].map((r) => h("option", { value: r, selected: r === 0.5 }, `${fmt.input(r)}×`)));
   all((p) => p.setRate(0.5));
   const overlay = h("label.toggle",
     h("input", { type: "checkbox", checked: true, onchange: (e) => all((p) => p.setOverlay(e.target.checked)) }),
-    h("span", "Overlay"));
+    h("span", t("player.overlay")));
 
   return h("div.controls",
-    h("button.btn.icon", { title: "Vorheriger unterer Totpunkt", onclick: () => all((p) => p.jumpBDC(-1)) }, "◂ Unten"),
-    h("button.btn.icon", { title: "1 Bild zurück", onclick: () => all((p) => p.step(-1)) }, "◂ 1"),
+    h("button.btn.icon", { title: t("player.prevBdc"), onclick: () => all((p) => p.jumpBDC(-1)) }, `◂ ${t("player.bottom")}`),
+    h("button.btn.icon", { title: t("player.frameBack"), onclick: () => all((p) => p.step(-1)) }, "◂ 1"),
     playBtn,
-    h("button.btn.icon", { title: "1 Bild vor", onclick: () => all((p) => p.step(1)) }, "1 ▸"),
-    h("button.btn.icon", { title: "Nächster unterer Totpunkt", onclick: () => all((p) => p.jumpBDC(1)) }, "Unten ▸"),
+    h("button.btn.icon", { title: t("player.frameFwd"), onclick: () => all((p) => p.step(1)) }, "1 ▸"),
+    h("button.btn.icon", { title: t("player.nextBdc"), onclick: () => all((p) => p.jumpBDC(1)) }, `${t("player.bottom")} ▸`),
     speed,
     overlay,
-    onSync && h("button.btn", { onclick: onSync, title: "Alle Videos auf max. Kniestreckung ausrichten" }, "Synchronisieren"),
+    onSync && h("button.btn", { onclick: onSync, title: t("player.syncHint") }, t("player.sync")),
     ...extra);
 }
 
@@ -40,8 +49,8 @@ const fmtVal = (m, s) => (s ? `${fmt.num(s.mean, m.key === "cadence" ? 0 : 1)}` 
  */
 export function metricsTable(metrics, columns, { showStd = false, delta = false, colors } = {}) {
   const head = h("tr",
-    h("th", "Kennwert"),
-    h("th.target", "Ziel"),
+    h("th", t("metrics.metric")),
+    h("th.target", t("metrics.target")),
     columns.map((c, i) => h("th", colors ? { style: { "--c": colors[i] }, class: "colored" } : {}, c.label)),
     delta && columns.length > 1 ? h("th", "Δ") : null);
 
@@ -51,10 +60,10 @@ export function metricsTable(metrics, columns, { showStd = false, delta = false,
     const first = vals[0]?.mean, last = vals.at(-1)?.mean;
     const d = first != null && last != null ? last - first : null;
     return h("tr",
-      h("td", { title: m.help || "" }, m.label),
-      h("td.target", m.target ? `${m.target[0]}–${m.target[1]}${m.unit}` : ""),
+      h("td", { title: tl(m.help) }, tl(m.label)),
+      h("td.target", m.target ? `${m.target[0]}–${m.target[1]}${metricUnit(m)}` : ""),
       vals.map((s) => h(`td.val.${rate(s?.mean, m.target)}`,
-        fmtVal(m, s), s && m.unit !== "U/min" ? "°" : s ? " U/min" : "",
+        fmtVal(m, s), s ? metricUnit(m) : "",
         showStd && s && s.n > 1 ? h("small", ` ±${fmt.num(s.std, 1)}`) : null)),
       delta && columns.length > 1
         ? h("td.delta", d == null ? "" : `${d > 0 ? "+" : ""}${fmt.num(d, 1)}`) : null);

@@ -4,10 +4,13 @@ from __future__ import annotations
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import auth, config, db, worker
+from . import auth, config, db, i18n, worker
+from .api.admin_routes import CSS_FILES
+from .api.admin_routes import router as admin_router
 from .api.auth_routes import router as auth_router
 from .api.routes import router as data_router
 
@@ -33,9 +36,24 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="BikeFit Assistant", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app.middleware("http")(i18n.lang_middleware)
+app.add_exception_handler(HTTPException, i18n.translated_http_exception_handler)
 app.include_router(auth_router)
+app.include_router(admin_router)   # nur Administratoren
 # alle fachlichen Endpunkte nur mit Anmeldung
 app.include_router(data_router, dependencies=[Depends(auth.require_user)])
+
+
+@app.get("/css/{name}", include_in_schema=False)
+def stylesheet(name: str):
+    """theme.css/report.css: eigene Version aus der Einstellungsseite, sonst Standard."""
+    if name in CSS_FILES and (config.CUSTOM_CSS_DIR / name).exists():
+        path = config.CUSTOM_CSS_DIR / name
+    else:
+        path = config.FRONTEND_DIR / "css" / name
+        if "/" in name or not path.is_file():
+            raise HTTPException(404, "Nicht gefunden")
+    return FileResponse(path, media_type="text/css", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/healthz", include_in_schema=False)
@@ -52,6 +70,16 @@ class NoCacheStatic(StaticFiles):
         return resp
 
 
+class CustomAssets(NoCacheStatic):
+    """Hochgeladene Dateien: kein Skript ausführen (z. B. in SVG-Logos)."""
+
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        resp.headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox"
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        return resp
+
+
 # eigene Dateien (z. B. Logo) aus dem Konfigurationsordner: <config>/assets/logo.png -> /custom/logo.png
-app.mount("/custom", NoCacheStatic(directory=config.ASSETS_DIR, check_dir=False), name="custom")
+app.mount("/custom", CustomAssets(directory=config.ASSETS_DIR, check_dir=False), name="custom")
 app.mount("/", NoCacheStatic(directory=config.FRONTEND_DIR, html=True), name="frontend")

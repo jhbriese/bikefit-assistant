@@ -107,8 +107,8 @@ Das Image enthält alles inkl. Posen-Modelle (läuft offline). Daten und Konfigu
 | `/data` | Datenbank und Videos – **regelmäßig sichern** | `/mnt/user/appdata/bikefit/data` |
 | `/config` | `settings.json`, `measurements.json`, `metrics.json`, `assets/` | `/mnt/user/appdata/bikefit/config` |
 
-Fehlende Konfigurationsdateien werden beim Start mit Standardwerten angelegt.
-Eigenes Logo: Datei nach `/config/assets/logo.png` legen und in `/config/settings.json` `"logo": "custom/logo.png"` eintragen.
+Fehlende Konfigurationsdateien werden beim Start mit Standardwerten angelegt. Alles, was auf der Seite
+**Einstellungen** geändert wird (Logo, eigene CSS-Dateien, SMARTfit-Felder, Kennwerte), landet ebenfalls in `/config`.
 
 | Umgebungsvariable | Standard | Bedeutung |
 |---|---|---|
@@ -167,20 +167,30 @@ Hinweise:
 
 ## Anpassen
 
+Die meisten Anpassungen erledigen Admins direkt in der App unter **Einstellungen**:
+
+| Bereich | Was |
+|---|---|
+| Allgemein | Shop-Name, Adresse & Kontakt (Kopfzeile und Bericht), Standardsprache, Logo hochladen, CSS für Theme (`theme.css`) und Bericht (`report.css`) bearbeiten bzw. zurücksetzen |
+| Fitting | Genauigkeit vs. Tempo der Analyse (Modell `lite`/`full`/`heavy`), Gruppen und Felder der SMARTfit-Vermessung, Kennwerte mit Bezeichnung, Erklärung und Zielbereich (grün/orange/rot), Kennwerte ausblenden |
+
+Gespeichert wird im Konfigurationsordner (`BIKEFIT_CONFIG_DIR`, lokal standardmäßig `data/config/`, im Container `/config`).
+Die Dateien in `config/` im Projekt sind nur die Standardwerte.
+
+**Sprache:** Deutsch und Englisch. Jede:r kann die Sprache unter *Mein Konto* (oder auf der Anmeldeseite) wählen;
+ohne Auswahl gilt die Standardsprache aus den Einstellungen. Bezeichnungen von Feldern und Kennwerten werden in beiden
+Sprachen gepflegt. Weitere Sprachen: Datei in `frontend/js/i18n/` (Vorlage `en.js`) anlegen, in `i18n/index.js` und
+`backend/app/config.py` (`LANGUAGES`) eintragen.
+
+Für tiefere Änderungen am Code:
+
 | Was | Wo |
 |---|---|
-| Shop-Name, Adresse, Logo im Bericht | `config/settings.json`, Logo-Datei in `frontend/assets/` |
-| Felder der SMARTfit-Vermessung | `config/measurements.json` |
-| Kennwerte & Zielbereiche (grün/orange/rot) | `config/metrics.json` |
-| Farben, Schrift, Abstände | `frontend/css/theme.css` |
 | Layout der Oberfläche | `frontend/css/app.css`, Ansichten in `frontend/js/views/` |
-| Layout des Berichts / Druck | `frontend/css/report.css`, `frontend/js/views/report.js` |
-| Genauigkeit vs. Tempo der Analyse | `config/settings.json` → `pose.model`: `lite`, `full` (Standard), `heavy` |
+| Aufbau des Berichts | `frontend/js/views/report.js` |
+| Texte der Oberfläche | `frontend/js/i18n/de.js`, `en.js` |
 
-Änderungen an `frontend/` und den JSON-Dateien in `config/` (außer `settings.json`) wirken nach einem Neuladen im Browser,
-Änderungen an `settings.json` nach einem Neustart des Servers.
-
-Die Zielbereiche in `metrics.json` sind übliche Richtwerte für Rennrad/Straße und sollten an Ihre Fitting-Philosophie
+Die Standard-Zielbereiche sind übliche Richtwerte für Rennrad/Straße und sollten an deine Fitting-Philosophie
 angepasst werden.
 
 ## Architektur
@@ -192,6 +202,8 @@ backend/app/            Python-Server (FastAPI)
   db.py                 SQLite (data/bikefit.sqlite3)
   auth.py               Benutzer, Passwörter, Sitzungen
   api/auth_routes.py    Anmeldung und Benutzerverwaltung
+  api/admin_routes.py   Einstellungen (nur Admins)
+  i18n.py               Sprache je Anfrage, englische Fehlermeldungen
   worker.py             Hintergrund-Analyse (Warteschlange)
   pose/                 Posen-Erkennung (MediaPipe; austauschbar über PoseEstimator)
   analysis/
@@ -200,6 +212,7 @@ backend/app/            Python-Server (FastAPI)
     pipeline.py         Ablauf je Video, Standbilder für den Bericht
     render.py           Overlay für Berichtsbilder
 frontend/               Web-Oberfläche (HTML/CSS/JS ohne Build-Schritt)
+  js/i18n/              Übersetzungen (de.js, en.js)
 config/                 Einstellungen (JSON, Standardwerte)
 Dockerfile, docker/     Container-Image
 docker-compose.yml      Beispiel für Docker Compose
