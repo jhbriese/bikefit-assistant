@@ -336,3 +336,11 @@ table.editor tr.is-hidden td:not(:first-child) { opacity: .45; }
 /* ------------------------------------------------------------ App installieren */
 .install-steps { margin: .4rem 0 0; padding-left: 1.2rem; }
 .install-steps li { margin: .2rem 0; }
+
+/* ------------------------------------------------------------ Radtypen (Zielbereiche) */
+.profile-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.profile-editor .editor-group-head .lang-inputs { flex: 1; }
+.profile-notes { margin-top: 1rem; }
+.profile-notes .lang-input { align-items: flex-start; }
+.profile-notes textarea { width: 100%; font-size: .9rem; line-height: 1.45; }
+.profile-note { margin: .5rem 0 0; }

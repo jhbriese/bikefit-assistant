@@ -7,7 +7,7 @@ import { t } from "../i18n/index.js";
 import { themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
 import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
-import { LIVE_ANGLES, controlBar, metricsTable, visibleMetrics } from "./shared.js";
+import { LIVE_ANGLES, controlBar, metricsTable, profileNote, visibleMetrics } from "./shared.js";
 
 export async function videoView(app, id) {
   // Nach dem Speichern von Korrekturen wird die Ansicht am selben Bild neu aufgebaut.
@@ -173,7 +173,8 @@ async function build(app, id, opts, rebuild) {
         h("div.card",
           h("h3", t("video.metrics")),
           h("p.muted", t("video.metricsHint", { n: data.analysis.cycles.length })),
-          metricsTable(visibleMetrics(cfg), [{ label: t("video.value"), summary: data.video.summary }], { showStd: true })),
+          metricsTable(visibleMetrics(cfg, fitting.bike_type), [{ label: t("video.value"), summary: data.video.summary }], { showStd: true }),
+          profileNote(cfg, fitting.bike_type)),
         h("div.card",
           h("h3", t("video.video")),
           h("label.field", h("span", t("videos.label")), labelIn),

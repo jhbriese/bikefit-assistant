@@ -210,7 +210,7 @@ Die meisten Anpassungen erledigen Admins direkt in der App unter **Einstellungen
 | Bereich | Was |
 |---|---|
 | Allgemein | Shop-Name, Adresse & Kontakt (Kopfzeile und Bericht), Standardsprache, Logo hochladen, CSS für Theme (`theme.css`) und Bericht (`report.css`) bearbeiten bzw. zurücksetzen |
-| Fitting | Genauigkeit vs. Tempo der Analyse (Modell `lite`/`full`/`heavy`), Gruppen und Felder der SMARTfit-Vermessung, Kennwerte mit Bezeichnung, Erklärung und Zielbereich (grün/orange/rot), Kennwerte ausblenden |
+| Fitting | Genauigkeit vs. Tempo der Analyse (Modell `lite`/`full`/`heavy`), Gruppen und Felder der SMARTfit-Vermessung, Kennwerte mit Bezeichnung und Erklärung, Kennwerte ausblenden, **Radtypen** mit eigenen Zielbereichen (grün/orange/rot) und Bemerkungen anlegen, sortieren, löschen |
 
 Gespeichert wird im Konfigurationsordner (`BIKEFIT_CONFIG_DIR`, lokal standardmäßig `data/config/`, im Container `/config`).
 Die Dateien in `config/` im Projekt sind nur die Standardwerte.
@@ -229,8 +229,11 @@ Für tiefere Änderungen am Code:
 | Texte der Oberfläche | `frontend/js/i18n/de.js`, `en.js` |
 | Mitgeliefertes Logo & Icons | Vorlagen in `branding/`, danach `python scripts/make_icons.py` (erzeugt `frontend/assets/`) |
 
-Die Standard-Zielbereiche sind übliche Richtwerte für Rennrad/Straße und sollten an deine Fitting-Philosophie
-angepasst werden.
+**Radtypen & Zielbereiche:** Mitgeliefert sind Rennrad (Endurance), Rennrad (Race), Gravel, Triathlon / Zeitfahren,
+Mountainbike und Trekking / City. Welche Zielbereiche gelten, richtet sich nach dem im Fitting gewählten Radtyp; der
+erste Radtyp der Liste ist der Standard (z. B. für Fittings ohne Radtyp). Die Startwerte sind teils durch Studien
+belegt (Kniewinkel, Oberkörper beim Zeitfahren), teils übliche Praxis-Richtwerte – Quellen und Einordnung stehen im
+Bemerkungsfeld jedes Radtyps. Sie sollten an deine Fitting-Philosophie angepasst werden.
 
 ## Architektur
 

@@ -31,7 +31,7 @@ export async function reportView(app, id) {
     }));
 
   // ------------------------------------------------------------ Winkel
-  const metricRows = visibleMetrics(cfg).filter((m) => m.key !== "cadence").map((m) => {
+  const metricRows = visibleMetrics(cfg, f.bike_type).filter((m) => m.key !== "cadence").map((m) => {
     const a = first?.summary?.[m.key]?.mean, b = last?.summary?.[m.key]?.mean;
     if (a == null && b == null) return null;
     return h("tr",
@@ -57,7 +57,7 @@ export async function reportView(app, id) {
   };
 
   const steps = r.steps.filter((s) => s.step > 0);
-  const bike = [bikeTypeLabel(f.bike_type), f.bike_brand, f.bike_model, f.bike_size && t("report.size", { s: f.bike_size })]
+  const bike = [bikeTypeLabel(cfg, f.bike_type), f.bike_brand, f.bike_model, f.bike_size && t("report.size", { s: f.bike_size })]
     .filter(Boolean).join(" · ");
 
   const doc = h("article.report",

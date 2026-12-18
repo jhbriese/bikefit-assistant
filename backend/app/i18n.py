@@ -43,6 +43,8 @@ MESSAGES: dict[str, dict[str, str]] = {
         "Zielbereich: Minimum muss kleiner als Maximum sein": "Target range: minimum must be less than maximum",
         "Doppelter Feldschlüssel": "Duplicate field key",
         "Unbekannter Punkt": "Unknown point",
+        "Radtyp ohne Bezeichnung": "Bike type without a name",
+        "Zielbereich unvollständig": "Target range incomplete",
         "Punkt liegt außerhalb des Bildes": "Point lies outside the image",
         "Das Video ist noch nicht analysiert": "The video has not been analysed yet",
         "Ungültige Korrektur": "Invalid correction",

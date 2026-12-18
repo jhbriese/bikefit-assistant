@@ -160,14 +160,22 @@ class MetricIn(BaseModel):
     key: str
     label: Text
     help: Optional[Text] = None
-    target: Optional[list[float]] = None
     hidden: bool = False
+
+
+class ProfileIn(BaseModel):
+    """Radtyp mit eigenen Zielbereichen (z. B. Rennrad, Triathlon)."""
+    key: Optional[str] = None
+    label: Text
+    notes: Optional[Text] = None
+    targets: dict[str, Optional[list[Optional[float]]]] = Field(default_factory=dict)
 
 
 class FittingIn(BaseModel):
     pose_model: Literal["lite", "full", "heavy"]
     measurements: list[MeasureGroupIn]
     metrics: list[MetricIn]
+    profiles: list[ProfileIn] = Field(min_length=1, max_length=30)
 
 
 def _slug(text: str) -> str:
@@ -215,13 +223,7 @@ def save_fitting(data: FittingIn):
         if m.key not in METRIC_KEYS or m.key in seen:
             raise HTTPException(400, "Unbekannter Kennwert")
         seen.add(m.key)
-        target = None
-        if m.target and len(m.target) == 2:
-            lo, hi = m.target
-            if lo >= hi:
-                raise HTTPException(400, "Zielbereich: Minimum muss kleiner als Maximum sein")
-            target = [lo, hi]
-        entry = {"key": m.key, "target": target, "label": _clean_text(m.label)}
+        entry = {"key": m.key, "label": _clean_text(m.label)}
         if _clean_text(m.help):
             entry["help"] = _clean_text(m.help)
         if m.hidden:
@@ -233,8 +235,46 @@ def save_fitting(data: FittingIn):
             metrics.append(d)
 
     config.write_json("measurements.json", {"groups": groups})
-    config.write_json("metrics.json", {"metrics": metrics})
+    config.write_json("metrics.json", {"metrics": metrics, "profiles": _profiles(data.profiles)})
     return _save_settings(lambda s: s.setdefault("pose", {}).__setitem__("model", data.pose_model))
+
+
+def _profiles(items: list[ProfileIn]) -> list[dict]:
+    """Radtypen prüfen. Bestehende Schlüssel bleiben (Fittings speichern den Schlüssel)."""
+    out, used = [], set()
+    for p in items:
+        label = _clean_text(p.label)
+        if not label:
+            raise HTTPException(400, "Radtyp ohne Bezeichnung")
+        key = (p.key or "").strip()
+        if key:
+            if not re.fullmatch(r"[a-z0-9_]{1,60}", key) or key in used:
+                raise HTTPException(400, "Ungültige Eingabe")
+        else:
+            base = _slug(label.get("de") or label.get("en") or "radtyp")
+            key, n = base, 2
+            while key in used:
+                key, n = f"{base}_{n}", n + 1
+        used.add(key)
+        targets = {}
+        for mk, tg in p.targets.items():
+            if mk not in METRIC_KEYS:
+                raise HTTPException(400, "Unbekannter Kennwert")
+            if not tg or all(v is None for v in tg):
+                continue
+            if len(tg) != 2 or None in tg:
+                raise HTTPException(400, "Zielbereich unvollständig")
+            if tg[0] >= tg[1]:
+                raise HTTPException(400, "Zielbereich: Minimum muss kleiner als Maximum sein")
+            targets[mk] = [tg[0], tg[1]]
+        entry = {"key": key, "label": label, "targets": targets}
+        notes = _clean_text(p.notes)
+        if any(len(v) > 5000 for v in notes.values()):
+            raise HTTPException(400, "Ungültige Eingabe")
+        if notes:
+            entry["notes"] = notes
+        out.append(entry)
+    return out
 
 
 @router.post("/settings/fitting/reset")

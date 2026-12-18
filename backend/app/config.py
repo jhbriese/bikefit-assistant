@@ -90,4 +90,14 @@ def measurements_config(default: bool = False) -> dict:
 
 
 def metrics_config(default: bool = False) -> dict:
-    return _load_json("metrics.json", default)
+    """Kennwerte (Bezeichnung, Sichtbarkeit) und Radtyp-Profile mit Zielbereichen.
+
+    Ältere Dateien hatten nur einen Zielbereich je Kennwert und keine Profile – dann werden
+    die Standardprofile verwendet (bis zum nächsten Speichern in den Einstellungen).
+    """
+    data = _load_json("metrics.json", default)
+    if not data.get("profiles"):
+        data["profiles"] = _load_json("metrics.json", default=True)["profiles"]
+    for m in data.get("metrics", []):
+        m.pop("target", None)
+    return data
