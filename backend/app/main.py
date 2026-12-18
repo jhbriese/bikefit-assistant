@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import mimetypes
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -12,7 +13,10 @@ from . import auth, config, db, i18n, worker
 from .api.admin_routes import CSS_FILES
 from .api.admin_routes import router as admin_router
 from .api.auth_routes import router as auth_router
+from .api import display_routes
 from .api.routes import router as data_router
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")  # Web-App-Manifest (Installation)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -40,6 +44,9 @@ app.middleware("http")(i18n.lang_middleware)
 app.add_exception_handler(HTTPException, i18n.translated_http_exception_handler)
 app.include_router(auth_router)
 app.include_router(admin_router)   # nur Administratoren
+app.include_router(display_routes.display_router)   # Display-PC (API-Key)
+app.include_router(display_routes.control_router)
+app.include_router(display_routes.admin_router)
 # alle fachlichen Endpunkte nur mit Anmeldung
 app.include_router(data_router, dependencies=[Depends(auth.require_user)])
 

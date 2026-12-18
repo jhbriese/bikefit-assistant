@@ -1,19 +1,20 @@
 // Videoplayer mit Overlay und bildgenauer Steuerung.
 import { h } from "./ui.js";
-import { drawPose } from "./overlay.js";
+import { computeAngles, drawPose, jointPositions } from "./overlay.js";
 import { api } from "./api.js";
 
-export async function loadVideoData(id) {
+/** base: "/api/videos" (angemeldet) oder "/api/display/videos" (Display-PC) */
+export async function loadVideoData(id, base = "/api/videos") {
   const [video, pose, analysis] = await Promise.all([
-    api.get(`/api/videos/${id}`),
-    api.get(`/api/videos/${id}/pose.json`),
-    api.get(`/api/videos/${id}/analysis.json`),
+    api.get(`${base}/${id}`),
+    api.get(`${base}/${id}/pose.json`),
+    api.get(`${base}/${id}/analysis.json`),
   ]);
-  return { video, pose, analysis };
+  return { video, pose, analysis, base };
 }
 
 export class AnalysisPlayer {
-  constructor({ video, pose, analysis }) {
+  constructor({ video, pose, analysis, base = "/api/videos" }) {
     this.meta = video;
     this.pose = pose;
     this.analysis = analysis;
@@ -21,9 +22,14 @@ export class AnalysisPlayer {
     this.overlay = true;
     this.frame = 0;
     this.listeners = new Set();
+    this.clickToPlay = true;
+    /** Verschobene Punkte (noch nicht gespeichert): {frame, points: {name: [x, y]}} */
+    this.edits = null;
+    this.editing = false;
+    this.activeJoint = null;
 
     this.videoEl = h("video", {
-      src: `/api/videos/${video.id}/video.mp4`,
+      src: `${base}/${video.id}/video.mp4`,
       playsinline: true, muted: true, preload: "auto",
     });
     this.videoEl.setAttribute("playsinline", "");
@@ -31,7 +37,7 @@ export class AnalysisPlayer {
     this.videoEl.muted = true;
     this.canvas = h("canvas");
     this.el = h("div.player", this.videoEl, this.canvas);
-    this.el.addEventListener("click", () => this.toggle());
+    this.el.addEventListener("click", () => { if (this.clickToPlay) this.toggle(); });
 
     this._resize = new ResizeObserver(() => this.redraw());
     this._resize.observe(this.el);
@@ -72,7 +78,21 @@ export class AnalysisPlayer {
     this.seekFrame(next);
   }
 
+  /** Bilddaten inkl. noch nicht gespeicherter Verschiebungen. */
+  frameData(i = this.frame) {
+    const fr = this.pose.frames[i];
+    if (!fr || !this.edits || this.edits.frame !== i) return fr;
+    const out = fr.slice();
+    const kpIndex = this.pose._kpIndex ??= Object.fromEntries(this.pose.keypoints.map((k, j) => [k, j]));
+    for (const [name, [x, y]] of Object.entries(this.edits.points)) {
+      const k = kpIndex[name] * 3;
+      out[k] = x; out[k + 1] = y; out[k + 2] = 1;
+    }
+    return out;
+  }
+
   anglesAt(i = this.frame) {
+    if (this.edits && this.edits.frame === i) return computeAngles(this.pose, this.frameData(i), this.analysis.side);
     const out = {};
     for (const [k, arr] of Object.entries(this.analysis.angles)) out[k] = arr[i];
     return out;
@@ -106,6 +126,27 @@ export class AnalysisPlayer {
 
   _emit() { for (const fn of this.listeners) fn(this.frame, this); }
 
+  /** Bildschirmrechteck des Videos im Element (CSS-Pixel). */
+  get rect() { return this._rect(this.el.clientWidth, this.el.clientHeight); }
+
+  /** Nächstgelegenes Gelenk der Messseite an einer Position (CSS-Pixel relativ zum Element). */
+  jointAt(x, y, radius = 32) {
+    const P = jointPositions(this.pose, this.frameData(), this.analysis.side, this.rect);
+    let best = null, bestD = radius;
+    for (const [name, p] of Object.entries(P)) {
+      if (!p) continue;
+      const d = Math.hypot(p[0] - x, p[1] - y);
+      if (d < bestD) { best = name; bestD = d; }
+    }
+    return best;
+  }
+
+  /** CSS-Pixel -> normalisierte Bildkoordinaten (0..1). */
+  toNorm(x, y) {
+    const r = this.rect;
+    return [(x - r.x) / r.w, (y - r.y) / r.h];
+  }
+
   /** Bildbereich des Videos innerhalb des Elements (object-fit: contain). */
   _rect(cw, ch) {
     const vw = this.videoEl.videoWidth || this.pose.width;
@@ -127,7 +168,10 @@ export class AnalysisPlayer {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     if (!this.overlay) return;
-    drawPose(ctx, this.pose, this.frame, this.analysis.side, this.anglesAt(), this._rect(cw, ch));
+    const edited = this.edits?.frame === this.frame ? new Set(Object.keys(this.edits.points).map((k) => k.replace(/^(left|right)_/, ""))) : null;
+    drawPose(ctx, this.pose, this.frame, this.analysis.side, this.anglesAt(), this._rect(cw, ch), {
+      frame: this.frameData(), editing: this.editing, active: this.activeJoint, edited,
+    });
   }
 
   destroy() {

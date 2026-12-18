@@ -42,6 +42,13 @@ MESSAGES: dict[str, dict[str, str]] = {
         "Unbekannter Kennwert": "Unknown metric",
         "Zielbereich: Minimum muss kleiner als Maximum sein": "Target range: minimum must be less than maximum",
         "Doppelter Feldschlüssel": "Duplicate field key",
+        "Unbekannter Punkt": "Unknown point",
+        "Punkt liegt außerhalb des Bildes": "Point lies outside the image",
+        "Das Video ist noch nicht analysiert": "The video has not been analysed yet",
+        "Ungültige Korrektur": "Invalid correction",
+        "Display-Schlüssel ungültig": "Invalid display key",
+        "Video wird auf diesem Display nicht gezeigt": "Video is not shown on this display",
+        "Video ist nicht analysiert": "Video has not been analysed",
     },
 }
 

@@ -41,6 +41,42 @@ Gelenkwinkel vorher/nachher, Winkelverläufe, SMARTfit-Werte vorher/nachher, Lis
 Kurbelumdrehungen werden automatisch erkannt (Maxima des Kniewinkels), alle Kennwerte sind Mittelwerte ± Streuung
 über die erkannten Umdrehungen. Die Körperseite wird automatisch erkannt und kann in der Einzelansicht umgeschaltet werden.
 
+### Punkte korrigieren
+
+Die automatische Erkennung setzt manche Gelenke systematisch etwas daneben – vor allem die **Hüfte**
+(das Modell schätzt das Hüftgelenk, nicht den Trochanter) und bei weiter Kleidung Schulter und Ellenbogen.
+In der Einzelansicht unter **„Punkte korrigieren“** lassen sich die Punkte mit Maus oder Finger verschieben
+(eine Lupe zeigt den Bereich unter dem Finger vergrößert):
+
+- **Ganzes Video:** Der Punkt wird in allen Bildern um denselben Betrag verschoben – alle Kennwerte werden neu
+  berechnet. Ideal für systematische Abweichungen. Tipp: bei maximaler Kniestreckung korrigieren.
+- **Nur dieses Bild:** exakte Position in einem Bild, z. B. für das Berichtsbild.
+
+Korrekturen bleiben beim Seitenwechsel und bei „Erneut analysieren“ erhalten und lassen sich jederzeit zurücksetzen.
+
+### Display-PC
+
+Ein zweiter Bildschirm (z. B. Fernseher vor dem Trainer) kann die Analyse groß anzeigen. Am Tablet oder
+Analyse-PC wird gesteuert – Abspielen, Pausieren, bildweises Steppen und Tempo übernimmt das Display sofort.
+
+1. *Einstellungen → Displays*: Display anlegen, Link kopieren (der Schlüssel wird nur einmal angezeigt).
+2. Link am Display-PC öffnen. Der Browser merkt sich die Anmeldung; danach reicht `https://<server>/display.html`.
+   Vollbild per Doppelklick. Unter Windows z. B. als Autostart im Kiosk-Modus:
+   `chrome.exe --kiosk --app=https://bikefit.example.de/display.html`
+3. In der Video- oder Vergleichsansicht **„Auf Display zeigen“** wählen. Das Display bleibt beim Wechsel zwischen
+   Ansichten verbunden, bis „Anzeige beenden“ gewählt wird.
+
+Das Display darf nur die gerade gezeigten Videos abrufen – keine Kundenliste, keine Berichte. „Neuer Schlüssel“
+oder „Löschen“ trennt es sofort.
+
+### Als App installieren
+
+- **iPad/iPhone:** in Safari *Teilen → Zum Home-Bildschirm*
+- **Windows/Android:** in Chrome oder Edge *App installieren* (Symbol in der Adressleiste oder *Mein Konto → App installieren*)
+
+Die Installation setzt HTTPS voraus (z. B. über den Nginx Proxy Manager). Die Anmeldung gilt in der App getrennt
+vom Browser – einmal in der App anmelden.
+
 ### Tipps für gute Aufnahmen
 
 - iPad auf Stativ, **exakt seitlich**, Kamera etwa auf Höhe des Tretlagers / der Hüfte, ca. 3 m Abstand
@@ -163,6 +199,8 @@ Hinweise:
 - Der Server antwortet nicht auf Anfragen aus dem Internet, solange NPM nicht entsprechend freigegeben ist.
   Wer die App nur im Laden nutzt, sollte sie nicht öffentlich erreichbar machen (oder per NPM-Access-List auf das
   LAN beschränken).
+- Display-PC: Die Live-Verbindung nutzt Server-Sent Events über normales HTTPS – „Websockets Support“ ist
+  nicht nötig. Der Server sendet alle 15 s ein Lebenszeichen, damit NPM die Verbindung nicht schließt.
 - Leistung: Die Analyse nutzt die CPU (ca. 2–4 Kerne). Wer sie begrenzen möchte: Unraid → Container → *CPU Pinning*.
 
 ## Anpassen
@@ -204,6 +242,8 @@ backend/app/            Python-Server (FastAPI)
   auth.py               Benutzer, Passwörter, Sitzungen
   api/auth_routes.py    Anmeldung und Benutzerverwaltung
   api/admin_routes.py   Einstellungen (nur Admins)
+  api/display_routes.py Display-PC: Anmeldung per Schlüssel, Live-Verbindung, Steuerung
+  display.py            Schlüssel und Verteilung des Zustands an die Displays
   i18n.py               Sprache je Anfrage, englische Fehlermeldungen
   worker.py             Hintergrund-Analyse (Warteschlange)
   pose/                 Posen-Erkennung (MediaPipe; austauschbar über PoseEstimator)
@@ -211,9 +251,14 @@ backend/app/            Python-Server (FastAPI)
     media.py            Umwandlung in H.264-MP4 (ffmpeg wird mitgeliefert)
     angles.py           Glättung, Winkel, Kurbelumdrehungen, Kennwerte
     pipeline.py         Ablauf je Video, Standbilder für den Bericht
+    corrections.py      manuelle Korrekturen der Gelenkpunkte
     render.py           Overlay für Berichtsbilder
 frontend/               Web-Oberfläche (HTML/CSS/JS ohne Build-Schritt)
   js/i18n/              Übersetzungen (de.js, en.js)
+  js/editor.js          Punkte verschieben (Maus/Finger, Lupe)
+  js/cast.js            „Auf Display zeigen“ (Steuerung)
+  display.html, js/display.js   Anzeige am Display-PC
+  manifest.webmanifest, sw.js   Installation als App
 config/                 Einstellungen (JSON, Standardwerte)
 Dockerfile, docker/     Container-Image
 docker-compose.yml      Beispiel für Docker Compose
@@ -223,7 +268,8 @@ tests/                  python -m unittest discover tests
 ```
 
 Je Video werden in `data/videos/<id>/` gespeichert: Original, `video.mp4` (Browser-Version), `pose.json`
-(Gelenkpunkte je Bild), `analysis.json` (Winkel, Umdrehungen, Kennwerte), `thumb.jpg`.
+(Gelenkpunkte je Bild), `analysis.json` (Winkel, Umdrehungen, Kennwerte), `thumb.jpg` und ggf.
+`corrections.json` (manuelle Korrekturen).
 
 ## Google Coral
 
@@ -239,7 +285,7 @@ Die Posen-Erkennung ist über `backend/app/pose/base.py` austauschbar, ein Coral
 ## Ideen für spätere Versionen
 
 - Frontalansicht: Knie-Tracking (Knieachse über dem Fuß), Beckenschiefstand
-- Manuelle Korrektur einzelner Gelenkpunkte, Marker-Erkennung (Klebepunkte)
+- Marker-Erkennung (Klebepunkte an den Gelenken) für noch genauere Messungen
 - Import von SMARTfit-Exportdateien
 - PDF-Erzeugung auf dem Server und Versand per E-Mail
 

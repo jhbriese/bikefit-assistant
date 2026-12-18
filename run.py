@@ -60,7 +60,9 @@ def main() -> None:
     # X-Forwarded-*-Header vertraut wird. "*" = allen (nur wenn der Port nicht direkt erreichbar ist).
     proxies = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")
     uvicorn.run("app.main:app", host=args.host, port=args.port, reload=args.reload,
-                app_dir=str(ROOT / "backend"), proxy_headers=True, forwarded_allow_ips=proxies, **ssl)
+                app_dir=str(ROOT / "backend"), proxy_headers=True, forwarded_allow_ips=proxies,
+                timeout_graceful_shutdown=3,  # offene Display-Verbindungen blockieren das Beenden nicht
+                **ssl)
 
 
 if __name__ == "__main__":

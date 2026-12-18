@@ -1,6 +1,8 @@
 // Einzelvideo analysieren: Overlay, Live-Winkel, Kennwerte, Zeitverlauf.
 import { api } from "../api.js";
+import { castControl } from "../cast.js";
 import { lineChart } from "../chart.js";
+import { PoseEditor } from "../editor.js";
 import { t } from "../i18n/index.js";
 import { themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
@@ -8,6 +10,17 @@ import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
 import { LIVE_ANGLES, controlBar, metricsTable, visibleMetrics } from "./shared.js";
 
 export async function videoView(app, id) {
+  // Nach dem Speichern von Korrekturen wird die Ansicht am selben Bild neu aufgebaut.
+  let cleanup = await build(app, id, {}, (o) => rebuild(o));
+  async function rebuild(opts) {
+    cleanup();
+    cleanup = await build(app, id, opts, rebuild);
+  }
+  return () => cleanup();
+}
+
+/** opts: {frame, editScope} – Startbild und ggf. Bearbeiten-Modus wieder öffnen */
+async function build(app, id, opts, rebuild) {
   const [data, cfg] = await Promise.all([loadVideoData(id), api.config()]);
   const fitting = await api.get(`/api/fittings/${data.video.fitting_id}`);
   const player = new AnalysisPlayer(data);
@@ -67,6 +80,64 @@ export async function videoView(app, id) {
     location.hash = `#/fittings/${v.fitting_id}`;
   }
 
+  // ------------------------------------------------------------ Punkte korrigieren
+  const corr = data.analysis.corrections || { offsets: 0, frames: 0 };
+  let scope = opts.editScope || "video";
+  const editor = new PoseEditor(player, () => updateEditBar());
+  const scopeSel = h("div.segmented",
+    ["video", "frame"].map((s) => h("button", { type: "button", "data-scope": s, class: s === scope ? "active" : "", onclick: () => {
+      scope = s;
+      scopeSel.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.scope === s));
+      scopeHint.textContent = t(`edit.scopeHint.${s}`);
+    } }, t(`edit.scope.${s}`))));
+  const scopeHint = h("small.muted", t(`edit.scopeHint.${scope}`));
+  const saveBtn = h("button.btn.primary", { type: "button", disabled: true, onclick: saveEdits }, t("edit.save"));
+  const discardBtn = h("button.btn", { type: "button", disabled: true, onclick: () => editor.discard() }, t("edit.discard"));
+  const corrInfo = h("small.muted", corr.offsets || corr.frames ? t("edit.existing", { o: corr.offsets, f: corr.frames }) : "");
+  const resetBtn = (corr.offsets || corr.frames) ? h("button.btn.ghost.danger", { type: "button", onclick: resetEdits }, t("edit.reset")) : null;
+  const editBar = h("div.card.edit-bar", { hidden: true },
+    h("div.row.spread",
+      h("strong", t("edit.title")),
+      h("button.btn.small", { type: "button", onclick: () => setEditing(false) }, t("edit.done"))),
+    h("p.muted", t("edit.hint")),
+    h("div.row.wrap", h("span", t("edit.scope")), scopeSel),
+    scopeHint,
+    h("div.actions", discardBtn, saveBtn),
+    h("div.row.spread", corrInfo, resetBtn));
+  const editBtn = h("button.btn", { type: "button", onclick: () => setEditing(!editor.active) }, t("edit.button"));
+
+  function setEditing(on) {
+    if (on) editor.enable(); else editor.disable();
+    editBar.hidden = !on;
+    editBtn.classList.toggle("active", on);
+    updateEditBar();
+  }
+  function updateEditBar() {
+    const n = editor.pending ? Object.keys(editor.pending.points).length : 0;
+    saveBtn.disabled = discardBtn.disabled = !n;
+    saveBtn.textContent = n ? t("edit.saveN", { n }) : t("edit.save");
+  }
+  async function saveEdits() {
+    const e = editor.pending;
+    if (!e) return;
+    saveBtn.disabled = true;
+    try {
+      await api.put(`/api/videos/${id}/corrections`, { scope, frame: e.frame, points: e.points });
+      toast(t(scope === "video" ? "edit.savedVideo" : "edit.savedFrame"));
+      await rebuild({ frame: e.frame, editScope: scope });
+    } catch (ex) { toast(ex.message, "error"); updateEditBar(); }
+  }
+  async function resetEdits() {
+    if (!(await confirmDialog(t("edit.confirmReset"), t("edit.reset")))) return;
+    try {
+      await api.del(`/api/videos/${id}/corrections`);
+      toast(t("edit.resetDone"));
+      await rebuild({ frame: player.frame, editScope: scope });
+    } catch (ex) { toast(ex.message, "error"); }
+  }
+
+  const cast = castControl([player], "video");
+
   const repFrame = v.report_frame ?? data.analysis.report_frame;
   const reportInfo = h("small.muted", repFrame != null
     ? t(v.report_frame == null ? "video.reportFrameAuto" : "video.reportFrame", { f: repFrame + 1 }) : "");
@@ -93,7 +164,8 @@ export async function videoView(app, id) {
     h("div.analysis-layout",
       h("div.player-col",
         h("div.player-frame", player.el),
-        controlBar([player], { extra: [h("button.btn", { onclick: useForReport }, t("video.useForReport"))] }),
+        controlBar([player], { extra: [editBtn, h("button.btn", { onclick: useForReport }, t("video.useForReport")), cast.el] }),
+        editBar,
         h("div.row.spread", frameInfo, reportInfo),
         h("div.card.chart-card", h("h3", t("video.angleCourse")), chart.el)),
       h("aside.side-col",
@@ -111,6 +183,7 @@ export async function videoView(app, id) {
             h("button.btn", { onclick: reanalyze }, t("videos.reanalyze")),
             h("button.btn.primary", { onclick: saveMeta }, t("common.save")))))),
   );
-  player.seekFrame(repFrame ?? 0);
-  return () => player.destroy();
+  player.seekFrame(opts.frame ?? repFrame ?? 0);
+  if (opts.editScope) setEditing(true);
+  return () => { cast.destroy(); editor.destroy(); player.destroy(); };
 }

@@ -84,6 +84,15 @@ CREATE TABLE IF NOT EXISTS sessions (
     expires_at TEXT NOT NULL,
     user_agent TEXT DEFAULT ''
 );
+
+CREATE TABLE IF NOT EXISTS displays (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    key_hash TEXT NOT NULL UNIQUE,
+    key_hint TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    last_seen TEXT
+);
 """
 
 JSON_FIELDS = {"measurements_before", "measurements_after", "summary"}

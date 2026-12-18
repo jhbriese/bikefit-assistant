@@ -23,7 +23,7 @@ p { margin: .3rem 0; }
 .topbar {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between;
-  padding: calc(.6rem + env(safe-area-inset-top)) 1.2rem .6rem;
+  padding: calc(.6rem + env(safe-area-inset-top)) max(1.2rem, env(safe-area-inset-right)) .6rem max(1.2rem, env(safe-area-inset-left));
   background: var(--topbar-bg); color: var(--topbar-text);
 }
 .brand { display: flex; align-items: center; gap: .7rem; color: inherit; }
@@ -299,3 +299,40 @@ table.editor tr.is-hidden td:not(:first-child) { opacity: .45; }
 .lang-switch { display: flex; justify-content: center; gap: .3rem; }
 .linklike.small { font-size: .85rem; color: var(--muted); padding: .3rem .6rem; }
 .linklike.small.active { color: var(--text); font-weight: 700; }
+
+/* ------------------------------------------------------------ Punkte korrigieren */
+.player.editing { touch-action: none; cursor: crosshair; outline: 3px solid var(--accent); outline-offset: -3px; }
+.player .loupe { position: absolute; top: 10px; width: 150px; height: 150px; border-radius: 50%;
+  border: 3px solid #fff; box-shadow: 0 4px 18px rgba(0,0,0,.5); pointer-events: none; z-index: 2; }
+.edit-bar { border: 2px solid var(--accent); display: grid; gap: .55rem; margin-top: .6rem; }
+.edit-bar p { margin: 0; }
+.row.wrap { flex-wrap: wrap; gap: .6rem; align-items: center; }
+.btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* ------------------------------------------------------------ Auf Display zeigen */
+.cast { position: relative; }
+.cast-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cast-btn.active.offline { background: #b45309; border-color: #b45309; }
+.cast-btn { display: inline-flex; align-items: center; gap: .4rem; }
+.cast-icon { display: inline-flex; }
+.cast-menu { position: absolute; right: 0; top: calc(100% + .4rem); z-index: 30; min-width: 230px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: .35rem; display: grid; gap: .15rem; }
+.cast-menu > .muted, .cast-menu > .form-error { padding: .5rem .6rem; }
+.cast-item { display: flex; align-items: center; gap: .55rem; width: 100%; text-align: left; font: inherit;
+  padding: .55rem .6rem; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
+.cast-item:hover, .cast-item.active { background: var(--surface-2); }
+.cast-item small { margin-left: auto; }
+.cast-item.stop { color: var(--danger, #c0392b); border-top: 1px solid var(--border); border-radius: 0 0 8px 8px; }
+.status-dot { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; flex: none; background: #9ca3af; }
+.status-dot.on { background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,.18); }
+
+/* ------------------------------------------------------------ Einstellungen: Displays */
+.key-box { display: grid; gap: .5rem; border: 2px solid var(--accent); }
+.key-box code { display: block; word-break: break-all; padding: .6rem .7rem; background: var(--surface-2);
+  border-radius: var(--radius-sm); font-size: .9rem; }
+.display-row td { vertical-align: middle; }
+
+/* ------------------------------------------------------------ App installieren */
+.install-steps { margin: .4rem 0 0; padding-left: 1.2rem; }
+.install-steps li { margin: .2rem 0; }

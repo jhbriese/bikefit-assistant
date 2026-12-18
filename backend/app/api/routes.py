@@ -1,7 +1,9 @@
 """REST-API (JSON) für Web-Oberfläche."""
 from __future__ import annotations
 
+import json
 import shutil
+import threading
 from datetime import date
 from pathlib import Path
 from typing import Literal, Optional
@@ -12,7 +14,7 @@ from pydantic import BaseModel
 
 from .. import auth, config, db, worker
 from ..i18n import tr
-from ..analysis import pipeline
+from ..analysis import corrections, pipeline
 
 router = APIRouter(prefix="/api")
 
@@ -214,6 +216,54 @@ def delete_video(vid: int):
     db.delete("videos", vid)
     shutil.rmtree(pipeline.video_dir(vid), ignore_errors=True)
     return {"ok": True}
+
+
+# --------------------------------------------------------------------------- Punkte korrigieren
+
+_corr_lock = threading.Lock()
+
+
+class CorrectionIn(BaseModel):
+    scope: Literal["frame", "video"]
+    frame: int
+    points: dict[str, tuple[float, float]]
+
+
+def _done_video(vid: int) -> dict:
+    v = _get("videos", vid)
+    if v["status"] != "done":
+        raise HTTPException(409, "Das Video ist noch nicht analysiert")
+    return v
+
+
+@router.put("/videos/{vid}/corrections")
+def save_corrections(vid: int, data: CorrectionIn):
+    """Gelenkpunkte verschieben (ein Bild oder ganzes Video) und Kennwerte neu berechnen."""
+    v = _done_video(vid)
+    if not 0 <= data.frame < (v["frame_count"] or 0) or not data.points or len(data.points) > 20:
+        raise HTTPException(400, "Ungültige Korrektur")
+    d = pipeline.video_dir(vid)
+    with _corr_lock:
+        pose = json.loads((d / "pose.json").read_text(encoding="utf-8"))
+        frames = pose["frames"]
+        current = frames[data.frame] if data.frame < len(frames) else None
+        try:
+            corr = corrections.update(corrections.load(d), data.scope, data.frame, data.points, current)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        corrections.save(d, corr)
+        pipeline.analyze(vid)
+    return _video_out(_get("videos", vid))
+
+
+@router.delete("/videos/{vid}/corrections")
+def reset_corrections(vid: int):
+    _done_video(vid)
+    d = pipeline.video_dir(vid)
+    with _corr_lock:
+        corrections.save(d, corrections.empty())
+        pipeline.analyze(vid)
+    return _video_out(_get("videos", vid))
 
 
 @router.post("/videos/{vid}/reanalyze")

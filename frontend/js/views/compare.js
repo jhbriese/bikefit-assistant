@@ -1,5 +1,6 @@
 // Mehrere Videos nebeneinander vergleichen.
 import { api } from "../api.js";
+import { castControl } from "../cast.js";
 import { lineChart } from "../chart.js";
 import { t } from "../i18n/index.js";
 import { themeColors } from "../overlay.js";
@@ -12,7 +13,7 @@ const METRIC_BY_ANGLE = { knee: "knee_ext", hip: "hip_closed", ankle: "ankle_bdc
 
 export async function compareView(app, idList) {
   const ids = idList.split(",").map(Number).slice(0, 4);
-  const [cfg, ...datas] = await Promise.all([api.config(), ...ids.map(loadVideoData)]);
+  const [cfg, ...datas] = await Promise.all([api.config(), ...ids.map((vid) => loadVideoData(vid))]);
   const fitting = await api.get(`/api/fittings/${datas[0].video.fitting_id}`);
   const css = getComputedStyle(document.documentElement);
   const vColors = [1, 2, 3, 4].map((i) => css.getPropertyValue(`--v${i}`).trim());
@@ -63,6 +64,7 @@ export async function compareView(app, idList) {
       drawProfile();
     } }, t(`angle.${k}`))));
 
+  const cast = castControl(players, "compare");
   clear(app,
     h("nav.crumbs",
       h("a", { href: "#/" }, t("nav.customers")),
@@ -73,7 +75,7 @@ export async function compareView(app, idList) {
       h("h1", t("compare.title")),
       h("a.btn", { href: `#/fittings/${fitting.id}` }, t("common.backToFitting"))),
     h(`div.compare-grid.n${players.length}`, tiles),
-    controlBar(players, { onSync: syncAll }),
+    controlBar(players, { onSync: syncAll, extra: [cast.el] }),
     h("section.card",
       h("h2", t("compare.metrics")),
       h("p.muted", t("compare.metricsHint")),
@@ -86,5 +88,5 @@ export async function compareView(app, idList) {
   );
   drawProfile();
   syncAll();
-  return () => players.forEach((p) => p.destroy());
+  return () => { cast.destroy(); players.forEach((p) => p.destroy()); };
 }
