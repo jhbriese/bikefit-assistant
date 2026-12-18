@@ -10,7 +10,7 @@
 .report h4 { margin: 0 0 .3rem; font-size: .9rem; }
 .report-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; border-bottom: 3px solid var(--accent); padding-bottom: 1rem; }
 .report-shop { display: flex; gap: .7rem; align-items: center; text-align: right; }
-.report-shop img { width: 54px; height: 54px; border-radius: 10px; order: 2; }
+.report-shop img { width: 54px; height: 54px; object-fit: contain; border-radius: 10px; order: 2; }
 .report-shop div { display: flex; flex-direction: column; }
 .report-shop small { color: var(--muted); }
 .report-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; margin: 1.2rem 0 0; }

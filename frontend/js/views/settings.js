@@ -5,7 +5,7 @@ import { api } from "../api.js";
 import { LANGUAGES, t, tl } from "../i18n/index.js";
 import { resetThemeColors } from "../overlay.js";
 import { session } from "../session.js";
-import { applyShop, logoSrc, reloadStylesheet } from "../shell.js";
+import { applyShop, fitLogo, isDefaultLogo, logoSrc, reloadStylesheet } from "../shell.js";
 import { clear, confirmDialog, fmt, h, parseNum, toast } from "../ui.js";
 
 const LANG_CODES = Object.keys(LANGUAGES);
@@ -60,7 +60,20 @@ function generalTab(root, s) {
   }
 
   // ------------------------------------------------------------ Logo
-  const preview = h("img.logo-preview", { src: logoSrc(s.shop), alt: "" });
+  // Vorschau auf hellem (Bericht, Anmeldung) und dunklem Grund (Kopfzeile)
+  const prevLight = fitLogo(h("img", { alt: "" }), "light");
+  const prevDark = fitLogo(h("img", { alt: "" }), "dark");
+  const showLogo = (shop) => {
+    const def = isDefaultLogo(shop);
+    prevLight.classList.toggle("wordmark", def);
+    prevDark.classList.toggle("wordmark", def);
+    prevLight.src = logoSrc(shop, "light");
+    prevDark.src = logoSrc(shop, "dark");
+  };
+  showLogo(s.shop);
+  const preview = h("div.logo-previews",
+    h("div.logo-preview", prevLight),
+    h("div.logo-preview.dark", prevDark));
   const fileIn = h("input", { type: "file", accept: ".png,.jpg,.jpeg,.webp,.svg,image/png,image/jpeg,image/webp,image/svg+xml", hidden: true,
     onchange: async () => {
       const file = fileIn.files[0];
@@ -68,7 +81,7 @@ function generalTab(root, s) {
       if (!file) return;
       try {
         const res = await api.uploadFile("/api/admin/logo", file);
-        preview.src = logoSrc(res.shop);
+        showLogo(res.shop);
         applyShop(res.shop);
         changed();
         toast(t("settings.logoSaved"));
@@ -76,7 +89,7 @@ function generalTab(root, s) {
     } });
   async function resetLogo() {
     const res = await api.del("/api/admin/logo");
-    preview.src = logoSrc(res.shop);
+    showLogo(res.shop);
     applyShop(res.shop);
     changed();
     toast(t("settings.logoReset"));
