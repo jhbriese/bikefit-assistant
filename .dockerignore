@@ -1,0 +1,13 @@
+.git
+.github
+.venv
+venv
+data
+certs
+models/*.task
+tests
+unraid
+**/__pycache__
+*.pyc
+start.bat
+start.sh

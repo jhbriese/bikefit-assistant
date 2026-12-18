@@ -1,0 +1,48 @@
+/* =====================================================================
+   THEME – hier lassen sich Farben, Schriften und Abstände zentral anpassen.
+   ===================================================================== */
+:root {
+  /* Markenfarben */
+  --accent: #0f9d8f;          /* Hauptfarbe (Buttons, Links) */
+  --accent-ink: #ffffff;      /* Text auf Hauptfarbe */
+  --accent-soft: #e3f4f2;
+
+  /* Flächen & Text */
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --border: #e2e5ea;
+  --text: #161a22;
+  --muted: #6b7280;
+  --topbar-bg: #14181f;
+  --topbar-text: #ffffff;
+
+  /* Bewertung Zielbereich */
+  --ok: #16a34a;
+  --low: #d97706;
+  --high: #dc2626;
+  --danger: #dc2626;
+
+  /* Overlay-Farben der Gelenkwinkel (Video & Diagramme) */
+  --overlay-line: #ffffff;
+  --overlay-joint: #ffc400;
+  --c-knee: #00b4e6;
+  --c-hip: #ff783c;
+  --c-shoulder: #a078ff;
+  --c-elbow: #3cc36e;
+  --c-ankle: #ff50a0;
+  --c-torso: #e0b100;
+
+  /* Farben der Videos im Vergleich (1. = Ausgangssituation) */
+  --v1: #8a94a6;
+  --v2: #0f9d8f;
+  --v3: #e8590c;
+  --v4: #7048e8;
+
+  /* Typografie & Form */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06);
+  --tap: 46px;                /* Mindesthöhe für Touch-Bedienung */
+}

@@ -1,0 +1,288 @@
+"""REST-API (JSON) für Web-Oberfläche."""
+from __future__ import annotations
+
+import shutil
+from datetime import date
+from pathlib import Path
+from typing import Literal, Optional
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+from .. import auth, config, db, worker
+from ..analysis import pipeline
+
+router = APIRouter(prefix="/api")
+
+
+def _get(table: str, row_id: int) -> dict:
+    row = db.fetch_one(f"SELECT * FROM {table} WHERE id = ?", (row_id,))
+    if not row:
+        raise HTTPException(404, "Nicht gefunden")
+    return row
+
+
+# --------------------------------------------------------------------------- Konfiguration
+
+@router.get("/config")
+def get_config():
+    s = config.settings()
+    return {
+        "shop": s.get("shop", {}),
+        "measurements": config.measurements_config(),
+        "metrics": config.metrics_config(),
+    }
+
+
+# --------------------------------------------------------------------------- Kunden
+
+class CustomerIn(BaseModel):
+    first_name: str = ""
+    last_name: str = ""
+    email: str = ""
+    phone: str = ""
+    birth_year: Optional[int] = None
+    height_cm: Optional[float] = None
+    inseam_cm: Optional[float] = None
+    weight_kg: Optional[float] = None
+    notes: str = ""
+
+
+@router.get("/customers")
+def list_customers(q: str = ""):
+    like = f"%{q.strip()}%"
+    return db.fetch_all(
+        """SELECT c.*, (SELECT COUNT(*) FROM fittings f WHERE f.customer_id = c.id) AS fitting_count,
+                  (SELECT MAX(date) FROM fittings f WHERE f.customer_id = c.id) AS last_fitting
+           FROM customers c
+           WHERE c.first_name || ' ' || c.last_name LIKE ? OR c.email LIKE ? OR c.phone LIKE ?
+           ORDER BY c.last_name COLLATE NOCASE, c.first_name COLLATE NOCASE""",
+        (like, like, like),
+    )
+
+
+@router.post("/customers")
+def create_customer(data: CustomerIn):
+    cid = db.insert("customers", {**data.model_dump(), "created_at": db.now()})
+    return _get("customers", cid)
+
+
+@router.get("/customers/{cid}")
+def get_customer(cid: int):
+    c = _get("customers", cid)
+    c["fittings"] = db.fetch_all(
+        """SELECT f.*, (SELECT COUNT(*) FROM videos v WHERE v.fitting_id = f.id) AS video_count
+           FROM fittings f WHERE customer_id = ? ORDER BY date DESC, id DESC""", (cid,))
+    return c
+
+
+@router.put("/customers/{cid}")
+def update_customer(cid: int, data: CustomerIn):
+    _get("customers", cid)
+    db.update("customers", cid, data.model_dump())
+    return _get("customers", cid)
+
+
+@router.delete("/customers/{cid}")
+def delete_customer(cid: int):
+    for f in db.fetch_all("SELECT id FROM fittings WHERE customer_id = ?", (cid,)):
+        _delete_fitting_files(f["id"])
+    db.delete("customers", cid)
+    return {"ok": True}
+
+
+# --------------------------------------------------------------------------- Fittings
+
+class FittingIn(BaseModel):
+    date: Optional[str] = None
+    fitter: str = ""
+    bike_brand: str = ""
+    bike_model: str = ""
+    bike_size: str = ""
+    bike_type: str = ""
+    goals: str = ""
+    notes: str = ""
+    recommendations: str = ""
+    measurements_before: dict = {}
+    measurements_after: dict = {}
+
+
+@router.post("/customers/{cid}/fittings")
+def create_fitting(cid: int, data: FittingIn, user=Depends(auth.require_user)):
+    _get("customers", cid)
+    values = data.model_dump()
+    values["date"] = values["date"] or date.today().isoformat()
+    values["fitter"] = values["fitter"] or user["display_name"]
+    fid = db.insert("fittings", {**values, "customer_id": cid, "created_at": db.now()})
+    return get_fitting(fid)
+
+
+@router.get("/fittings/{fid}")
+def get_fitting(fid: int):
+    f = _get("fittings", fid)
+    f["customer"] = _get("customers", f["customer_id"])
+    f["videos"] = list_videos(fid)
+    return f
+
+
+@router.put("/fittings/{fid}")
+def update_fitting(fid: int, data: FittingIn):
+    _get("fittings", fid)
+    values = data.model_dump(exclude_unset=True)
+    db.update("fittings", fid, values)
+    return get_fitting(fid)
+
+
+@router.delete("/fittings/{fid}")
+def delete_fitting(fid: int):
+    _delete_fitting_files(fid)
+    db.delete("fittings", fid)
+    return {"ok": True}
+
+
+def _delete_fitting_files(fid: int) -> None:
+    for v in db.fetch_all("SELECT id FROM videos WHERE fitting_id = ?", (fid,)):
+        shutil.rmtree(pipeline.video_dir(v["id"]), ignore_errors=True)
+
+
+# --------------------------------------------------------------------------- Videos
+
+@router.get("/fittings/{fid}/videos")
+def list_videos(fid: int):
+    return [_video_out(v) for v in
+            db.fetch_all("SELECT * FROM videos WHERE fitting_id = ? ORDER BY step, id", (fid,))]
+
+
+def _video_out(v: dict) -> dict:
+    d = pipeline.video_dir(v["id"])
+    v["has_thumb"] = (d / "thumb.jpg").exists()
+    return v
+
+
+@router.post("/fittings/{fid}/videos")
+def upload_video(fid: int, file: UploadFile = File(...), label: str = Form(""), notes: str = Form("")):
+    _get("fittings", fid)
+    row = db.fetch_one("SELECT COALESCE(MAX(step), -1) AS s FROM videos WHERE fitting_id = ?", (fid,))
+    step = int(row["s"]) + 1
+    if not label.strip():
+        label = "Ausgangssituation" if step == 0 else f"Anpassung {step}"
+    vid = db.insert("videos", {
+        "fitting_id": fid, "step": step, "label": label.strip(), "notes": notes,
+        "original_name": file.filename or "", "status": "queued", "created_at": db.now(),
+    })
+    d = pipeline.video_dir(vid)
+    d.mkdir(parents=True, exist_ok=True)
+    ext = Path(file.filename or "video.mov").suffix.lower() or ".mov"
+    with open(d / f"original{ext}", "wb") as out:
+        shutil.copyfileobj(file.file, out, length=4 * 1024 * 1024)
+    worker.enqueue(vid)
+    return _video_out(_get("videos", vid))
+
+
+class VideoIn(BaseModel):
+    label: Optional[str] = None
+    notes: Optional[str] = None
+    step: Optional[int] = None
+    side_override: Optional[Literal["left", "right", ""]] = None
+    report_frame: Optional[int] = None
+
+
+@router.get("/videos/{vid}")
+def get_video(vid: int):
+    return _video_out(_get("videos", vid))
+
+
+@router.put("/videos/{vid}")
+def update_video(vid: int, data: VideoIn):
+    v = _get("videos", vid)
+    values = data.model_dump(exclude_unset=True)
+    if "side_override" in values:
+        values["side_override"] = values["side_override"] or None
+    db.update("videos", vid, values)
+    if "side_override" in values and v["status"] == "done":
+        pipeline.analyze(vid)
+    return _video_out(_get("videos", vid))
+
+
+@router.delete("/videos/{vid}")
+def delete_video(vid: int):
+    _get("videos", vid)
+    db.delete("videos", vid)
+    shutil.rmtree(pipeline.video_dir(vid), ignore_errors=True)
+    return {"ok": True}
+
+
+@router.post("/videos/{vid}/reanalyze")
+def reanalyze(vid: int):
+    _get("videos", vid)
+    worker.enqueue(vid)
+    return _get("videos", vid)
+
+
+def _file(vid: int, name: str, media_type: str) -> FileResponse:
+    path = pipeline.video_dir(vid) / name
+    if not path.exists():
+        raise HTTPException(404, "Datei noch nicht vorhanden")
+    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "no-cache"})
+
+
+@router.get("/videos/{vid}/video.mp4")
+def video_file(vid: int):
+    return _file(vid, "video.mp4", "video/mp4")
+
+
+@router.get("/videos/{vid}/thumb.jpg")
+def video_thumb(vid: int):
+    return _file(vid, "thumb.jpg", "image/jpeg")
+
+
+@router.get("/videos/{vid}/pose.json")
+def video_pose(vid: int):
+    return _file(vid, "pose.json", "application/json")
+
+
+@router.get("/videos/{vid}/analysis.json")
+def video_analysis(vid: int):
+    return _file(vid, "analysis.json", "application/json")
+
+
+@router.get("/videos/{vid}/frame/{index}.jpg")
+def video_frame(vid: int, index: int, overlay: bool = True):
+    _get("videos", vid)
+    try:
+        path = pipeline.render_frame(vid, index, overlay)
+    except FileNotFoundError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    return FileResponse(path, media_type="image/jpeg")
+
+
+# --------------------------------------------------------------------------- Bericht
+
+@router.get("/fittings/{fid}/report")
+def report(fid: int):
+    import json
+
+    f = get_fitting(fid)
+    done = [v for v in f["videos"] if v["status"] == "done"]
+
+    def entry(v: dict | None) -> dict | None:
+        if not v:
+            return None
+        ana_path = pipeline.video_dir(v["id"]) / "analysis.json"
+        ana = json.loads(ana_path.read_text(encoding="utf-8")) if ana_path.exists() else {}
+        frame = v["report_frame"] if v["report_frame"] is not None else ana.get("report_frame")
+        return {
+            "id": v["id"], "label": v["label"], "notes": v["notes"], "step": v["step"],
+            "side": v["side"], "summary": v["summary"], "profiles": ana.get("profiles", {}),
+            "frame": frame,
+            "image": f"/api/videos/{v['id']}/frame/{frame}.jpg?overlay=1" if frame is not None else None,
+        }
+
+    return {
+        "fitting": f,
+        "first": entry(done[0]) if done else None,
+        "last": entry(done[-1]) if len(done) > 1 else None,
+        "steps": [{"label": v["label"], "notes": v["notes"], "step": v["step"]} for v in f["videos"]],
+        "config": get_config(),
+    }
