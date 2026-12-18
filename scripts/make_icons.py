@@ -8,7 +8,7 @@ Aufruf:  python scripts/make_icons.py
 Daraus entstehen in frontend/assets/:
   logo-dark.png    Logo transparent, für dunklen Hintergrund (Kopfzeile)
   logo-light.png   Logo transparent, weiße Teile dunkel (Anmeldung, Bericht)
-  favicon.ico, icon-180.png, icon-192.png, icon-512.png
+  favicon.ico, icon-180.png, icon-192.png, icon-512.png, icon-maskable-512.png
 """
 from collections import Counter
 from pathlib import Path
@@ -74,6 +74,11 @@ def main() -> None:
     touch.alpha_composite(icon)
     touch.convert("RGB").resize((180, 180), Image.LANCZOS).save(OUT / "icon-180.png", optimize=True)
     icon.resize((256, 256), Image.LANCZOS).save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+    # "maskable" für Android/Chrome: Motiv in der sicheren Zone (80 %), Rand in Hintergrundfarbe
+    mask = Image.new("RGBA", (512, 512), (0, 0, 0, 255))
+    inner = icon.resize((410, 410), Image.LANCZOS)
+    mask.alpha_composite(inner, (51, 51))
+    mask.convert("RGB").save(OUT / "icon-maskable-512.png", optimize=True)
     print("Icons erzeugt in", OUT, "– Akzentfarbe", "#%02x%02x%02x" % tuple(int(v) for v in acc))
 
 

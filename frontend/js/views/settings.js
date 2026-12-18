@@ -1,8 +1,9 @@
 // Einstellungen (nur Administratoren).
 //   Allgemein: Shop-Daten, Standardsprache, Logo, CSS für Theme und Bericht
 //   Fitting:   Analyse-Modell, SMARTfit-Felder, Kennwerte & Zielbereiche
+//   Displays:  Display-PCs anlegen (API-Key), Schlüssel erneuern, löschen
 import { api } from "../api.js";
-import { LANGUAGES, t, tl } from "../i18n/index.js";
+import { LANGUAGES, locale, t, tl } from "../i18n/index.js";
 import { resetThemeColors } from "../overlay.js";
 import { session } from "../session.js";
 import { applyShop, fitLogo, isDefaultLogo, logoSrc, reloadStylesheet } from "../shell.js";
@@ -18,10 +19,12 @@ export async function settingsView(app, tab = "general") {
   const s = await api.get("/api/admin/settings");
   const tabs = h("div.segmented.tabs",
     h("a", { href: "#/settings/general", class: tab === "general" ? "active" : "" }, t("settings.general")),
-    h("a", { href: "#/settings/fitting", class: tab === "fitting" ? "active" : "" }, t("settings.fitting")));
+    h("a", { href: "#/settings/fitting", class: tab === "fitting" ? "active" : "" }, t("settings.fitting")),
+    h("a", { href: "#/settings/displays", class: tab === "displays" ? "active" : "" }, t("settings.displays")));
   const body = h("div");
   clear(app, h("div.page-head", h("h1", t("nav.settings")), tabs), body);
   if (tab === "fitting") return fittingTab(body, s);
+  if (tab === "displays") return displaysTab(body);
   return generalTab(body, s);
 }
 
@@ -308,4 +311,100 @@ function fittingTab(root, s) {
       h("button.btn.primary", { type: "button", onclick: save }, t("settings.saveChanges"))),
   );
   renderAll();
+}
+
+// ============================================================ Displays
+
+async function displaysTab(root) {
+  const list = h("div");
+  const keyBox = h("div");
+  const nameIn = h("input", { placeholder: t("displays.namePlaceholder"), required: true, maxlength: 80 });
+
+  const linkFor = (key) => `${location.origin}/display.html#key=${encodeURIComponent(key)}`;
+
+  function showKey(display, key) {
+    const link = linkFor(key);
+    clear(keyBox, h("section.card.key-box",
+      h("h3", t("displays.keyTitle", { name: display.name })),
+      h("p.muted", t("displays.keyHint")),
+      h("span.small", t("displays.link")),
+      h("code", link),
+      h("span.small", t("displays.key")),
+      h("code", key),
+      h("div.actions",
+        h("button.btn.primary", { type: "button", onclick: () => copy(link) }, t("displays.copyLink")),
+        h("button.btn", { type: "button", onclick: () => copy(key) }, t("displays.copyKey")),
+        h("button.btn.ghost", { type: "button", onclick: () => clear(keyBox) }, t("displays.hideKey")))));
+    keyBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(t("displays.copied"));
+    } catch {
+      window.prompt(t("displays.copyManual"), text);   // z. B. ohne HTTPS kein Zugriff auf die Zwischenablage
+    }
+  }
+
+  async function load() {
+    const rows = await api.get("/api/admin/displays");
+    clear(list, rows.length
+      ? h("div.table-scroll", h("table.editor",
+          h("thead", h("tr", h("th", t("displays.name")), h("th", t("displays.status")), h("th", t("displays.lastSeen")), h("th", t("displays.keyCol")), h("th"))),
+          h("tbody", rows.map((d) => {
+            const name = h("input", { value: d.name, maxlength: 80, onchange: () => rename(d, name.value) });
+            return h("tr.display-row",
+              h("td", name),
+              h("td", h(`i.status-dot.${d.online ? "on" : "off"}`), " ", d.online ? t("cast.online") : t("cast.offlineShort")),
+              h("td", d.last_seen ? new Date(d.last_seen).toLocaleString(locale(), { dateStyle: "short", timeStyle: "short" }) : "–"),
+              h("td", h("code", d.key_hint)),
+              h("td.actions",
+                h("button.btn.small", { type: "button", onclick: () => newKey(d) }, t("displays.newKey")),
+                h("button.btn.small.danger.ghost", { type: "button", onclick: () => remove(d) }, t("common.delete"))));
+          }))))
+      : h("p.muted", t("displays.empty")));
+  }
+
+  async function create(e) {
+    e.preventDefault();
+    try {
+      const res = await api.post("/api/admin/displays", { name: nameIn.value.trim() });
+      nameIn.value = "";
+      await load();
+      showKey(res.display, res.key);
+    } catch (ex) { toast(ex.message, "error"); }
+  }
+  async function rename(d, name) {
+    if (!name.trim()) return;
+    try { await api.put(`/api/admin/displays/${d.id}`, { name: name.trim() }); toast(t("common.saved")); }
+    catch (ex) { toast(ex.message, "error"); }
+  }
+  async function newKey(d) {
+    if (!(await confirmDialog(t("displays.confirmNewKey", { name: d.name }), t("displays.newKey")))) return;
+    const res = await api.post(`/api/admin/displays/${d.id}/key`);
+    await load();
+    showKey(res.display, res.key);
+  }
+  async function remove(d) {
+    if (!(await confirmDialog(t("displays.confirmDelete", { name: d.name })))) return;
+    await api.del(`/api/admin/displays/${d.id}`);
+    clear(keyBox);
+    load();
+  }
+
+  clear(root,
+    h("section.card",
+      h("h2", t("settings.displays")),
+      h("p.muted", t("displays.intro")),
+      h("ol.install-steps",
+        h("li", t("displays.step1")),
+        h("li", t("displays.step2")),
+        h("li", t("displays.step3"))),
+      list,
+      h("form.row.wrap", { onsubmit: create, style: { marginTop: "1rem" } },
+        h("label.field.grow", h("span", t("displays.newName")), nameIn),
+        h("button.btn.primary", { type: "submit" }, t("displays.create")))),
+    keyBox);
+  await load();
 }

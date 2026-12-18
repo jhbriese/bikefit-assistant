@@ -1,0 +1,43 @@
+/* Display-PC (display.html): Vollbild, dunkel, große Schrift – für den Bildschirm vor dem Kunden. */
+body.display-mode {
+  margin: 0; height: 100vh; overflow: hidden;
+  background: #0b0d11; color: #f3f4f6;
+}
+#display { height: 100vh; display: flex; flex-direction: column; }
+
+.d-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2rem; padding: 2rem; text-align: center; }
+.d-idle img { max-width: min(60vw, 900px); max-height: 24vh; object-fit: contain; }
+.d-idle p { font-size: clamp(1rem, 1.6vw, 1.5rem); opacity: .75; margin: 0; }
+.d-app { font-size: 1.1rem; opacity: .6; }
+.d-keyform { width: min(440px, 92vw); text-align: left; color: var(--text); }
+.d-keyform h1 { margin-top: 0; font-size: 1.4rem; }
+
+/* Einzelvideo: großes Bild + Winkel daneben */
+.d-stage { flex: 1; min-height: 0; padding: 1rem; gap: 1rem; display: grid; }
+.d-stage.single { grid-template-columns: minmax(0, 1fr) minmax(220px, 19vw); }
+.d-stage .player-frame { height: 100%; min-height: 0; border-radius: 14px; }
+.d-panel { display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
+.d-title strong { display: block; font-size: clamp(1.2rem, 1.8vw, 2rem); }
+.d-title small { opacity: .65; font-size: clamp(.9rem, 1.1vw, 1.2rem); }
+.d-angles { display: grid; gap: .6rem; }
+.d-angle { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem;
+  padding: .6rem .9rem; border-radius: 12px; background: rgba(255,255,255,.06); border-left: 5px solid var(--c); }
+.d-angle span { font-size: clamp(.9rem, 1.1vw, 1.25rem); opacity: .85; }
+.d-angle strong { font-size: clamp(1.6rem, 2.8vw, 3.2rem); font-variant-numeric: tabular-nums; color: var(--c); }
+
+/* Vergleich: Kacheln nebeneinander (bei 4 Videos 2 × 2) */
+.d-stage.multi.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.d-stage.multi.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.d-stage.multi.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.d-tile { display: flex; flex-direction: column; gap: .5rem; min-height: 0; }
+.d-tile .player-frame { flex: 1; height: auto; min-height: 0; box-shadow: 0 0 0 3px var(--vc); }
+.d-tile .tile-head { color: #f3f4f6; font-size: clamp(1rem, 1.3vw, 1.4rem); }
+.d-tile .tile-head small { opacity: .65; }
+.d-tile .mini-angles { color: #e5e7eb; font-size: clamp(.85rem, 1vw, 1.15rem); }
+.d-tile .mini-angles b { color: #fff; }
+
+.d-status { position: fixed; left: .8rem; bottom: .5rem; font-size: .8rem; opacity: .5; pointer-events: none; }
+.d-status[data-state="offline"] { opacity: 1; color: #fca5a5; }
+.d-fs { position: fixed; top: .7rem; right: .7rem; z-index: 5; opacity: 0; transition: opacity .3s; }
+body.show-ui .d-fs { opacity: .9; }
+body.display-mode .player { cursor: default; }

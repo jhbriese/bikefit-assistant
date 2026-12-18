@@ -1,6 +1,7 @@
 // Einstiegspunkt: Sprache, Anmeldung prüfen, Hash-Router.
 import { api } from "./api.js";
 import { initLang, t } from "./i18n/index.js";
+import { registerServiceWorker } from "./pwa.js";
 import { session } from "./session.js";
 import { applyShop } from "./shell.js";
 import { clear, h, toast } from "./ui.js";
@@ -24,7 +25,7 @@ const routes = [
   [/^#\/report\/(\d+)$/, reportView],
   [/^#\/users$/, usersView],
   [/^#\/account$/, accountView],
-  [/^#\/settings(?:\/(general|fitting))?$/, settingsView],
+  [/^#\/settings(?:\/(general|fitting|displays))?$/, settingsView],
 ];
 
 const app = document.getElementById("app");
@@ -106,6 +107,7 @@ async function init() {
     return;
   }
   initLang(st.language);
+  registerServiceWorker();
   session.user = st.user;
   session.setupRequired = st.setup_required;
   applyShop(st.shop);

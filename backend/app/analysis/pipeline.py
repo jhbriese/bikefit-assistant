@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import time
 from pathlib import Path
 from typing import Callable
 
@@ -18,7 +19,7 @@ import numpy as np
 from .. import config, db
 from ..pose.base import KEYPOINTS
 from . import angles as A
-from . import media
+from . import corrections, media
 from .render import draw_overlay
 
 log = logging.getLogger(__name__)
@@ -107,6 +108,8 @@ def analyze(video_id: int) -> dict:
     auto_side = A.detect_side(raw)
     side = row.get("side_override") or auto_side
     lm = A.smooth_landmarks(raw.astype(np.float64), fps, min_vis)
+    corr = corrections.load(d)
+    lm = corrections.apply(lm, corr)
     ang = A.compute_angles(lm, w, h, side)
     cycles = A.detect_cycles(ang["knee"], fps)
     summary = A.summarize(ang, cycles, fps)
@@ -125,6 +128,8 @@ def analyze(video_id: int) -> dict:
         "angles": {k: A.to_json_series(v) for k, v in ang.items()},
         "cycles": cycles, "summary": summary, "profiles": profiles,
         "report_frame": rep,
+        "corrections": corrections.count(corr),
+        "rev": int(time.time() * 1000),   # ändert sich bei jeder Neuberechnung (z. B. für das Display)
     }
     _write_json(d / "pose.json", pose_json)
     _write_json(d / "analysis.json", analysis)

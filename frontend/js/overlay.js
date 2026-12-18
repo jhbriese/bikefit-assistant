@@ -16,6 +16,44 @@ export const ANGLE_JOINTS = {
   elbow: ["shoulder", "elbow", "wrist"],
 };
 
+/** Punkte einer Körperseite, die gezeichnet (und verschoben) werden können. */
+export const SIDE_JOINTS = ["ear", "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "foot_index"];
+
+const kpIndexOf = (pose) => (pose._kpIndex ??= Object.fromEntries(pose.keypoints.map((k, i) => [k, i])));
+
+/** Bildschirmpositionen der Gelenke {name: [x, y] | null} für ein Bild (flaches Array wie in pose.json). */
+export function jointPositions(pose, fr, side, rect) {
+  const kpIndex = kpIndexOf(pose);
+  const P = {};
+  for (const n of SIDE_JOINTS) {
+    const i = kpIndex[`${side}_${n}`] * 3;
+    const x = fr?.[i], y = fr?.[i + 1];
+    P[n] = x == null ? null : [rect.x + x * rect.w, rect.y + y * rect.h];
+  }
+  return P;
+}
+
+/** Winkel wie im Server (analysis/angles.py) aus einem Bild berechnen – für die Vorschau beim Verschieben. */
+export function computeAngles(pose, fr, side) {
+  const P = jointPositions(pose, fr, side, { x: 0, y: 0, w: pose.width, h: pose.height });
+  const ang3 = (a, b, c) => {
+    if (!P[a] || !P[b] || !P[c]) return null;
+    const v1 = [P[a][0] - P[b][0], P[a][1] - P[b][1]], v2 = [P[c][0] - P[b][0], P[c][1] - P[b][1]];
+    const n = Math.hypot(...v1) * Math.hypot(...v2);
+    if (!n) return null;
+    return (Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / n))) * 180) / Math.PI;
+  };
+  const out = Object.fromEntries(Object.entries(ANGLE_JOINTS).map(([k, [a, b, c]]) => [k, ang3(a, b, c)]));
+  const dir = (a, b, sign) => {
+    if (!P[a] || !P[b]) return null;
+    const dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1];
+    return (Math.atan2(sign * dy, Math.abs(dx)) * 180) / Math.PI;
+  };
+  out.foot = dir("heel", "foot_index", 1);
+  out.torso = dir("hip", "shoulder", -1);
+  return out;
+}
+
 let colors;
 /** Nach Änderung der Theme-Farben neu einlesen. */
 export function resetThemeColors() { colors = null; }
@@ -45,20 +83,14 @@ export function themeColors() {
  * @param side     "left" | "right"
  * @param angles   {knee: Zahl|null, ...} für diesen Frame
  * @param rect     {x, y, w, h} Bildbereich des Videos auf dem Canvas
- * @param opts     {scale, labels: true}
+ * @param opts     {scale, labels: true, frame: Bilddaten statt pose.frames[index], active: Punktname, edited: Set}
  */
 export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
-  const fr = pose.frames[index];
+  const fr = opts.frame ?? pose.frames[index];
   if (!fr) return;
   const c = themeColors();
   const s = opts.scale ?? Math.max(rect.w, rect.h) / 900;
-  const kpIndex = pose._kpIndex ??= Object.fromEntries(pose.keypoints.map((k, i) => [k, i]));
-  const P = {};
-  for (const n of ["ear", "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "foot_index"]) {
-    const i = kpIndex[`${side}_${n}`] * 3;
-    const x = fr[i], y = fr[i + 1];
-    P[n] = x == null ? null : [rect.x + x * rect.w, rect.y + y * rect.h];
-  }
+  const P = jointPositions(pose, fr, side, rect);
   const lw = Math.max(2, 3.5 * s);
 
   ctx.save();
@@ -99,13 +131,20 @@ export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
     ctx.stroke();
   }
 
-  // Gelenkpunkte
-  for (const p of Object.values(P)) {
+  // Gelenkpunkte (im Bearbeiten-Modus größer, verschobene Punkte markiert)
+  const big = opts.editing ? 2.2 : 1;
+  for (const [name, p] of Object.entries(P)) {
     if (!p) continue;
+    const r0 = (lw + 2.5) * big;
     ctx.fillStyle = "rgba(0,0,0,.7)";
-    ctx.beginPath(); ctx.arc(p[0], p[1], lw + 2.5, 0, 7); ctx.fill();
-    ctx.fillStyle = c.joint;
-    ctx.beginPath(); ctx.arc(p[0], p[1], lw + 0.8, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(p[0], p[1], r0, 0, 7); ctx.fill();
+    ctx.fillStyle = opts.edited?.has(name) ? "#fff" : c.joint;
+    ctx.beginPath(); ctx.arc(p[0], p[1], (lw + 0.8) * big, 0, 7); ctx.fill();
+    if (name === opts.active) {
+      ctx.strokeStyle = c.joint;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p[0], p[1], r0 + 6, 0, 7); ctx.stroke();
+    }
   }
 
   // Beschriftungen
