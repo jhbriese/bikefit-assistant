@@ -1,12 +1,22 @@
 // Gemeinsame Bausteine für Einzel-, Vergleichs- und Berichtsansicht.
 import { t, tl } from "../i18n/index.js";
+import { profileFor } from "../i18n/bike.js";
 import { fmt, h, rate } from "../ui.js";
 
 /** Winkel, die live während der Wiedergabe angezeigt werden. */
 export const LIVE_ANGLES = ["knee", "hip", "shoulder", "elbow", "ankle", "torso"];
 
-/** Sichtbare Kennwerte aus der Konfiguration. */
-export const visibleMetrics = (cfg) => cfg.metrics.metrics.filter((m) => !m.hidden);
+/** Sichtbare Kennwerte mit den Zielbereichen des Radtyps (Profil) eines Fittings. */
+export function visibleMetrics(cfg, bikeType) {
+  const targets = profileFor(cfg, bikeType)?.targets || {};
+  return cfg.metrics.metrics.filter((m) => !m.hidden).map((m) => ({ ...m, target: targets[m.key] || null }));
+}
+
+/** Hinweis, welche Zielbereiche gelten (Radtyp). */
+export function profileNote(cfg, bikeType) {
+  const p = profileFor(cfg, bikeType);
+  return p ? h("p.muted.small.profile-note", t("metrics.profile", { name: tl(p.label) })) : null;
+}
 
 export const metricUnit = (m) => (m.key === "cadence" ? ` ${t("unit.rpm")}` : "°");
 

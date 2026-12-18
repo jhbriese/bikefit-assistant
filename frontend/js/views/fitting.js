@@ -1,21 +1,26 @@
 // Fitting-Arbeitsbereich: Fahrrad, SMARTfit-Vermessung, Videos, Ergebnis.
 import { api } from "../api.js";
 import { t, tl } from "../i18n/index.js";
-import { BIKE_TYPES, bikeTypeKey } from "../i18n/bike.js";
+import { bikeProfiles, bikeTypeKey, bikeTypeLabel } from "../i18n/bike.js";
 import { clear, confirmDialog, debounce, fmt, formFields, h, parseNum, statusText, toast } from "../ui.js";
 
 const PAYLOAD_KEYS = ["date", "fitter", "bike_brand", "bike_model", "bike_size", "bike_type",
   "goals", "notes", "recommendations", "measurements_before", "measurements_after"];
 
-const bikeFields = () => [
-  { key: "date", label: t("fitting.date"), type: "date" },
-  { key: "fitter", label: t("fitting.fitter") },
-  { key: "bike_type", label: t("fitting.bikeType"), type: "select", options: BIKE_TYPES.map((k) => [k, k ? t(`bike.${k}`) : ""]) },
-  { key: "bike_brand", label: t("fitting.brand") },
-  { key: "bike_model", label: t("fitting.model") },
-  { key: "bike_size", label: t("fitting.size") },
-  { key: "goals", label: t("fitting.goals"), type: "textarea", wide: true },
-];
+const bikeFields = (cfg, current) => {
+  // Radtypen aus den Einstellungen; ein nicht mehr vorhandener Wert bleibt wählbar
+  const opts = [["", ""], ...bikeProfiles(cfg).map((p) => [p.key, tl(p.label)])];
+  if (current && !opts.some(([k]) => k === current)) opts.push([current, bikeTypeLabel(cfg, current)]);
+  return [
+    { key: "date", label: t("fitting.date"), type: "date" },
+    { key: "fitter", label: t("fitting.fitter") },
+    { key: "bike_type", label: t("fitting.bikeType"), type: "select", options: opts },
+    { key: "bike_brand", label: t("fitting.brand") },
+    { key: "bike_model", label: t("fitting.model") },
+    { key: "bike_size", label: t("fitting.size") },
+    { key: "goals", label: t("fitting.goals"), type: "textarea", wide: true },
+  ];
+};
 
 export async function fittingView(app, id) {
   const [f, cfg] = await Promise.all([api.get(`/api/fittings/${id}`), api.config()]);
@@ -184,7 +189,7 @@ export async function fittingView(app, id) {
 
     h("section.card",
       h("h2", h("span.sec-num", "1"), t("fitting.secBike")),
-      h("div.form-grid", formFields(bikeFields(), state, set))),
+      h("div.form-grid", formFields(bikeFields(cfg, state.bike_type), state, set))),
 
     h("section.card",
       h("div.card-head",

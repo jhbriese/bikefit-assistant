@@ -6,7 +6,7 @@ import { t } from "../i18n/index.js";
 import { themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
 import { clear, fmt, h } from "../ui.js";
-import { LIVE_ANGLES, controlBar, metricsTable, visibleMetrics } from "./shared.js";
+import { LIVE_ANGLES, controlBar, metricsTable, profileNote, visibleMetrics } from "./shared.js";
 
 const PROFILE_KEYS = ["knee", "hip", "ankle", "elbow", "shoulder", "torso"];
 const METRIC_BY_ANGLE = { knee: "knee_ext", hip: "hip_closed", ankle: "ankle_bdc", elbow: "elbow", shoulder: "shoulder", torso: "torso" };
@@ -51,7 +51,7 @@ export async function compareView(app, idList) {
       label: d.video.label, color: vColors[i], values: d.analysis.profiles?.[profileKey] || [],
     })).filter((s) => s.values.length);
     if (!series.length) return clear(chartBox, h("p.muted", t("compare.noCycles")));
-    const target = cfg.metrics.metrics.find((m) => m.key === METRIC_BY_ANGLE[profileKey])?.target;
+    const target = visibleMetrics(cfg, fitting.bike_type).find((m) => m.key === METRIC_BY_ANGLE[profileKey])?.target;
     clear(chartBox, lineChart(series, {
       height: 240, xMax: 100, xLabel: (i) => `${Math.round(i)} %`,
       band: profileKey === "knee" ? null : target || null,
@@ -79,8 +79,9 @@ export async function compareView(app, idList) {
     h("section.card",
       h("h2", t("compare.metrics")),
       h("p.muted", t("compare.metricsHint")),
-      metricsTable(visibleMetrics(cfg), datas.map((d) => ({ label: d.video.label, summary: d.video.summary })),
-        { delta: true, colors: vColors })),
+      metricsTable(visibleMetrics(cfg, fitting.bike_type), datas.map((d) => ({ label: d.video.label, summary: d.video.summary })),
+        { delta: true, colors: vColors }),
+      profileNote(cfg, fitting.bike_type)),
     h("section.card",
       h("div.card-head", h("h2", t("compare.profile")), profileSel),
       h("p.muted", t("compare.profileHint")),

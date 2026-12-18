@@ -1,33 +1,405 @@
 {
   "metrics": [
-    {"key": "knee_ext", "target": [140, 150],
-     "label": {"de": "Kniewinkel gestreckt (unten)", "en": "Knee angle extended (bottom)"},
-     "help": {"de": "Maximaler Kniewinkel je Kurbelumdrehung (Innenwinkel Hüfte–Knie–Knöchel)", "en": "Maximum knee angle per pedal stroke (hip–knee–ankle)"}},
-    {"key": "knee_flex", "target": [65, 75],
-     "label": {"de": "Kniewinkel gebeugt (oben)", "en": "Knee angle flexed (top)"},
-     "help": {"de": "Minimaler Kniewinkel je Kurbelumdrehung", "en": "Minimum knee angle per pedal stroke"}},
-    {"key": "hip_closed", "target": [45, 60],
-     "label": {"de": "Hüftwinkel geschlossen (oben)", "en": "Hip angle closed (top)"},
-     "help": {"de": "Minimaler Winkel Schulter–Hüfte–Knie", "en": "Minimum shoulder–hip–knee angle"}},
-    {"key": "hip_open", "target": null,
-     "label": {"de": "Hüftwinkel offen (unten)", "en": "Hip angle open (bottom)"}},
-    {"key": "ankle_bdc", "target": [95, 115],
-     "label": {"de": "Sprunggelenkwinkel unten", "en": "Ankle angle at bottom"},
-     "help": {"de": "Winkel Knie–Knöchel–Fußspitze bei maximaler Kniestreckung", "en": "Knee–ankle–toe angle at maximum knee extension"}},
-    {"key": "ankle_range", "target": [10, 25],
-     "label": {"de": "Sprunggelenk Bewegungsumfang", "en": "Ankle range of motion"}},
-    {"key": "foot_bdc", "target": [10, 25],
-     "label": {"de": "Fußwinkel unten (zur Horizontalen)", "en": "Foot angle at bottom (to horizontal)"},
-     "help": {"de": "Positiv = Fußspitze zeigt nach unten", "en": "Positive = toes pointing down"}},
-    {"key": "torso", "target": [35, 50],
-     "label": {"de": "Oberkörperwinkel (zur Horizontalen)", "en": "Torso angle (to horizontal)"}},
-    {"key": "shoulder", "target": [80, 95],
-     "label": {"de": "Schulterwinkel", "en": "Shoulder angle"},
-     "help": {"de": "Winkel Hüfte–Schulter–Ellenbogen", "en": "Hip–shoulder–elbow angle"}},
-    {"key": "elbow", "target": [150, 165],
-     "label": {"de": "Ellenbogenwinkel", "en": "Elbow angle"},
-     "help": {"de": "Winkel Schulter–Ellenbogen–Handgelenk", "en": "Shoulder–elbow–wrist angle"}},
-    {"key": "cadence", "target": null,
-     "label": {"de": "Trittfrequenz", "en": "Cadence"}}
+    {
+      "key": "knee_ext",
+      "label": {
+        "de": "Kniewinkel gestreckt (unten)",
+        "en": "Knee angle extended (bottom)"
+      },
+      "help": {
+        "de": "Maximaler Kniewinkel je Kurbelumdrehung (Innenwinkel Hüfte–Knie–Knöchel)",
+        "en": "Maximum knee angle per pedal stroke (hip–knee–ankle)"
+      }
+    },
+    {
+      "key": "knee_flex",
+      "label": {
+        "de": "Kniewinkel gebeugt (oben)",
+        "en": "Knee angle flexed (top)"
+      },
+      "help": {
+        "de": "Minimaler Kniewinkel je Kurbelumdrehung",
+        "en": "Minimum knee angle per pedal stroke"
+      }
+    },
+    {
+      "key": "hip_closed",
+      "label": {
+        "de": "Hüftwinkel geschlossen (oben)",
+        "en": "Hip angle closed (top)"
+      },
+      "help": {
+        "de": "Minimaler Winkel Schulter–Hüfte–Knie",
+        "en": "Minimum shoulder–hip–knee angle"
+      }
+    },
+    {
+      "key": "hip_open",
+      "label": {
+        "de": "Hüftwinkel offen (unten)",
+        "en": "Hip angle open (bottom)"
+      }
+    },
+    {
+      "key": "ankle_bdc",
+      "label": {
+        "de": "Sprunggelenkwinkel unten",
+        "en": "Ankle angle at bottom"
+      },
+      "help": {
+        "de": "Winkel Knie–Knöchel–Fußspitze bei maximaler Kniestreckung",
+        "en": "Knee–ankle–toe angle at maximum knee extension"
+      }
+    },
+    {
+      "key": "ankle_range",
+      "label": {
+        "de": "Sprunggelenk Bewegungsumfang",
+        "en": "Ankle range of motion"
+      }
+    },
+    {
+      "key": "foot_bdc",
+      "label": {
+        "de": "Fußwinkel unten (zur Horizontalen)",
+        "en": "Foot angle at bottom (to horizontal)"
+      },
+      "help": {
+        "de": "Positiv = Fußspitze zeigt nach unten",
+        "en": "Positive = toes pointing down"
+      }
+    },
+    {
+      "key": "torso",
+      "label": {
+        "de": "Oberkörperwinkel (zur Horizontalen)",
+        "en": "Torso angle (to horizontal)"
+      }
+    },
+    {
+      "key": "shoulder",
+      "label": {
+        "de": "Schulterwinkel",
+        "en": "Shoulder angle"
+      },
+      "help": {
+        "de": "Winkel Hüfte–Schulter–Ellenbogen",
+        "en": "Hip–shoulder–elbow angle"
+      }
+    },
+    {
+      "key": "elbow",
+      "label": {
+        "de": "Ellenbogenwinkel",
+        "en": "Elbow angle"
+      },
+      "help": {
+        "de": "Winkel Schulter–Ellenbogen–Handgelenk",
+        "en": "Shoulder–elbow–wrist angle"
+      }
+    },
+    {
+      "key": "cadence",
+      "label": {
+        "de": "Trittfrequenz",
+        "en": "Cadence"
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "key": "road_endurance",
+      "label": {
+        "de": "Rennrad (Endurance)",
+        "en": "Road (endurance)"
+      },
+      "targets": {
+        "knee_ext": [
+          140,
+          150
+        ],
+        "knee_flex": [
+          65,
+          75
+        ],
+        "hip_closed": [
+          55,
+          68
+        ],
+        "ankle_bdc": [
+          95,
+          115
+        ],
+        "ankle_range": [
+          10,
+          25
+        ],
+        "foot_bdc": [
+          10,
+          25
+        ],
+        "torso": [
+          40,
+          50
+        ],
+        "shoulder": [
+          80,
+          100
+        ],
+        "elbow": [
+          150,
+          165
+        ]
+      },
+      "notes": {
+        "de": "Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte geschlossen 55–68°: Rennrad-Richtwert 55–65° am oberen Totpunkt (Erfahrungswert, in [3] zusammengefasst), für Endurance leicht erweitert. Oberkörper 40–50°, Schulter 80–100°, Ellenbogen 150–165° (≈ 15–30° Beugung; trainierte Fahrer im Mittel 19° [3]): verbreitete Fitting-Richtwerte, keine Studienwerte. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\nQuellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007.",
+        "en": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 55–68°: road guide value 55–65° at top dead centre (practitioner value, summarised in [3]), widened slightly for endurance. Torso 40–50°, shoulder 80–100°, elbow 150–165° (≈ 15–30° flexion; trained riders averaged 19° [3]): common fitting guide values, not study results. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+      }
+    },
+    {
+      "key": "road_race",
+      "label": {
+        "de": "Rennrad (Race)",
+        "en": "Road (race)"
+      },
+      "targets": {
+        "knee_ext": [
+          140,
+          150
+        ],
+        "knee_flex": [
+          65,
+          75
+        ],
+        "hip_closed": [
+          50,
+          62
+        ],
+        "ankle_bdc": [
+          95,
+          115
+        ],
+        "ankle_range": [
+          10,
+          25
+        ],
+        "foot_bdc": [
+          10,
+          25
+        ],
+        "torso": [
+          30,
+          42
+        ],
+        "shoulder": [
+          85,
+          110
+        ],
+        "elbow": [
+          150,
+          165
+        ]
+      },
+      "notes": {
+        "de": "Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte geschlossen 50–62°: etwas enger als der Rennrad-Richtwert 55–65° [3], wegen der gestreckteren Position. Oberkörper 30–42°: verbreiteter Richtwert für Rennfahrer (ca. 30–45°). Schulter 85–110°: trainierte Fahrer lagen im Mittel bei 112 ± 7° [3] (Messdefinition kann abweichen). Ellenbogen 150–165° (Beugung im Mittel 19° [3]). Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\nQuellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007.",
+        "en": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 50–62°: slightly tighter than the road guide value 55–65° [3] because of the more stretched position. Torso 30–42°: common guide value for racers (approx. 30–45°). Shoulder 85–110°: trained riders averaged 112 ± 7° [3] (measurement definition may differ). Elbow 150–165° (mean flexion 19° [3]). Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+      }
+    },
+    {
+      "key": "gravel",
+      "label": {
+        "de": "Gravel",
+        "en": "Gravel"
+      },
+      "targets": {
+        "knee_ext": [
+          140,
+          150
+        ],
+        "knee_flex": [
+          65,
+          75
+        ],
+        "hip_closed": [
+          55,
+          68
+        ],
+        "ankle_bdc": [
+          95,
+          115
+        ],
+        "ankle_range": [
+          10,
+          25
+        ],
+        "foot_bdc": [
+          10,
+          25
+        ],
+        "torso": [
+          38,
+          50
+        ],
+        "shoulder": [
+          80,
+          100
+        ],
+        "elbow": [
+          145,
+          165
+        ]
+      },
+      "notes": {
+        "de": "Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte 55–68° und Oberkörper 38–50° wie Endurance (Rennrad-Richtwert Hüfte 55–65° [3]). Ellenbogen 145–165°: etwas mehr Beugung zur Dämpfung im Gelände. Für Gravel gibt es keine eigenen Studienwerte – Richtwerte aus der Fitting-Praxis. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\nQuellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007.",
+        "en": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip 55–68° and torso 38–50° as for endurance (road guide value hip 55–65° [3]). Elbow 145–165°: a little more flexion to absorb rough terrain. There are no gravel-specific study values – practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+      }
+    },
+    {
+      "key": "tt",
+      "label": {
+        "de": "Triathlon / Zeitfahren",
+        "en": "Triathlon / time trial"
+      },
+      "targets": {
+        "knee_ext": [
+          140,
+          150
+        ],
+        "knee_flex": [
+          65,
+          75
+        ],
+        "hip_closed": [
+          45,
+          58
+        ],
+        "ankle_bdc": [
+          95,
+          115
+        ],
+        "ankle_range": [
+          10,
+          25
+        ],
+        "foot_bdc": [
+          10,
+          25
+        ],
+        "torso": [
+          10,
+          25
+        ],
+        "shoulder": [
+          80,
+          100
+        ],
+        "elbow": [
+          85,
+          110
+        ]
+      },
+      "notes": {
+        "de": "Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Oberkörper 10–25°: untersucht wurden 0–24°; der optimale Winkel hängt vom Tempo ab, unter etwa 30 km/h ist eine aufrechtere Position günstiger, ganz flach ist nie optimal [4]. Hüfte geschlossen 45–58°: Richtwert – durch Sattel weiter vorn wird die Hüfte trotz flachem Oberkörper nicht zu stark geschlossen. Schulter 80–100° (Oberarm etwa senkrecht unter der Schulter) und Ellenbogen 85–110° (Unterarme auf den Auflagen): Richtwerte aus der Fitting-Praxis. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\nQuellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898.",
+        "en": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Torso 10–25°: 0–24° were studied; the optimal angle depends on speed, below about 30 km/h a more upright position is better, completely flat is never optimal [4]. Hip closed 45–58°: guide value – moving the saddle forward keeps the hip from closing too much despite the flat torso. Shoulder 80–100° (upper arm roughly vertical below the shoulder) and elbow 85–110° (forearms on the pads): practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898."
+      }
+    },
+    {
+      "key": "mtb",
+      "label": {
+        "de": "Mountainbike",
+        "en": "Mountain bike"
+      },
+      "targets": {
+        "knee_ext": [
+          137,
+          148
+        ],
+        "knee_flex": [
+          65,
+          80
+        ],
+        "hip_closed": [
+          55,
+          70
+        ],
+        "ankle_bdc": [
+          95,
+          115
+        ],
+        "ankle_range": [
+          10,
+          25
+        ],
+        "foot_bdc": [
+          10,
+          25
+        ],
+        "torso": [
+          40,
+          55
+        ],
+        "shoulder": [
+          75,
+          100
+        ],
+        "elbow": [
+          145,
+          165
+        ]
+      },
+      "notes": {
+        "de": "Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 137–148°: etwas mehr Beugung als beim Rennrad (Sattel oft minimal tiefer für Kontrolle im Gelände; Basis 30–40° Beugung dynamisch [1]). Hüfte 55–70°, Oberkörper 40–55°, Schulter 75–100°, Ellenbogen 145–165°: Richtwerte aus der Fitting-Praxis – zur MTB-Sitzposition gibt es kaum Studien, viel Fahrzeit findet außerdem im Stehen statt. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\nQuellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007.",
+        "en": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion than on a road bike (saddle often a little lower for control off-road; based on 30–40° dynamic flexion [1]). Hip 55–70°, torso 40–55°, shoulder 75–100°, elbow 145–165°: practitioner guide values – there are few studies on MTB seated position, and much riding happens standing. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+      }
+    },
+    {
+      "key": "trekking",
+      "label": {
+        "de": "Trekking / City",
+        "en": "Trekking / city"
+      },
+      "targets": {
+        "knee_ext": [
+          137,
+          148
+        ],
+        "knee_flex": [
+          65,
+          80
+        ],
+        "hip_closed": [
+          65,
+          85
+        ],
+        "ankle_bdc": [
+          95,
+          115
+        ],
+        "ankle_range": [
+          10,
+          25
+        ],
+        "foot_bdc": [
+          10,
+          25
+        ],
+        "torso": [
+          50,
+          70
+        ],
+        "shoulder": [
+          60,
+          90
+        ],
+        "elbow": [
+          150,
+          175
+        ]
+      },
+      "notes": {
+        "de": "Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 137–148°: etwas mehr Beugung zugunsten von Komfort und sicherem Absteigen (Basis 30–40° Beugung dynamisch [1]). Oberkörper 50–70°: Freizeit-Richtwert etwa 50–60°, City-Räder aufrechter. Hüfte 65–85°, Schulter 60–90°, Ellenbogen 150–175°: Richtwerte aus der Fitting-Praxis für aufrechte Positionen, keine Studienwerte. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\nQuellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007.",
+        "en": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion for comfort and easy stopping (based on 30–40° dynamic flexion [1]). Torso 50–70°: leisure guide value about 50–60°, city bikes more upright. Hip 65–85°, shoulder 60–90°, elbow 150–175°: practitioner guide values for upright positions, not study results. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+      }
+    }
   ]
 }

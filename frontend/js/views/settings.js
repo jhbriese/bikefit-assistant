@@ -176,7 +176,9 @@ function fittingTab(root, s) {
     pose_model: s.pose_model,
     groups: clone(s.measurements.groups),
     metrics: clone(s.metrics.metrics),
+    profiles: clone(s.metrics.profiles || []),
   };
+  let profileIdx = 0;
   const dirtyInfo = h("span.muted.small", "");
   const dirty = () => { dirtyInfo.textContent = t("settings.unsaved"); };
   const move = (arr, i, d) => {
@@ -230,50 +232,113 @@ function fittingTab(root, s) {
         t("settings.addGroup")));
   }
 
-  // ------------------------------------------------------------ Kennwerte
+  // ------------------------------------------------------------ Kennwerte & Zielbereiche je Radtyp
   const metricsBox = h("div");
   function renderMetrics() {
-    const targetIn = (m, i) => h("input.num-in", {
-      inputmode: "decimal", value: m.target ? fmt.input(m.target[i]) : "",
-      oninput: (e) => {
-        const v = parseNum(e.target.value);
-        const tg = m.target ? [...m.target] : [null, null];
-        tg[i] = v;
-        m.target = tg[0] == null && tg[1] == null ? null : tg;
-        dirty();
-      },
-    });
-    clear(metricsBox, h("div.table-scroll", h("table.editor.metrics-editor",
-      h("thead", h("tr",
-        h("th", t("settings.show")), h("th", t("settings.label")), h("th", t("settings.help")),
-        h("th", t("settings.targetMin")), h("th", t("settings.targetMax")), h("th"))),
-      h("tbody", state.metrics.map((m, i) => h(`tr${m.hidden ? ".is-hidden" : ""}`,
-        h("td", h("input", { type: "checkbox", checked: !m.hidden, onchange: (e) => { m.hidden = !e.target.checked; dirty(); renderAll(); } })),
-        h("td.lang-inputs", langInputs(m.label, setText(m, "label"))),
-        h("td.lang-inputs", langInputs(m.help, setText(m, "help"))),
-        h("td", m.key === "cadence" ? h("span.muted", "–") : targetIn(m, 0)),
-        h("td", m.key === "cadence" ? h("span.muted", "–") : targetIn(m, 1)),
-        h("td.row-actions",
-          iconBtn("↑", t("settings.up"), () => move(state.metrics, i, -1)),
-          iconBtn("↓", t("settings.down"), () => move(state.metrics, i, 1)))))))));
+    profileIdx = Math.min(profileIdx, state.profiles.length - 1);
+    const prof = state.profiles[profileIdx];
+    const targetIn = (m, i) => {
+      const tg = prof.targets[m.key];
+      return h("input.num-in", {
+        inputmode: "decimal", value: tg && tg[i] != null ? fmt.input(tg[i]) : "",
+        oninput: (e) => {
+          const v = parseNum(e.target.value);
+          const cur = prof.targets[m.key] ? [...prof.targets[m.key]] : [null, null];
+          cur[i] = v;
+          if (cur[0] == null && cur[1] == null) delete prof.targets[m.key];
+          else prof.targets[m.key] = cur;
+          dirty();
+        },
+      });
+    };
+    const select = (i) => { profileIdx = i; renderMetrics(); };
+    const tabBtns = state.profiles.map((p, i) => h("button.btn.small", { type: "button", class: i === profileIdx ? "active" : "", onclick: () => select(i) },
+      tl(p.label) || t("settings.profileNew")));
+    const tabs = h("div.profile-tabs",
+      tabBtns,
+      h("button.btn.small.ghost", { type: "button", onclick: () => {
+        // neuer Radtyp startet mit den Zielbereichen des gerade gewählten
+        state.profiles.push({ label: {}, notes: {}, targets: clone(prof.targets) });
+        profileIdx = state.profiles.length - 1;
+        dirty(); renderMetrics();
+      } }, t("settings.profileAdd")));
+
+    const removeProfile = async () => {
+      if (state.profiles.length < 2) return toast(t("settings.profileLast"), "error");
+      if (!(await confirmDialog(t("settings.profileConfirmDelete", { name: tl(prof.label) }), t("common.delete")))) return;
+      state.profiles.splice(profileIdx, 1);
+      profileIdx = Math.max(0, profileIdx - 1);
+      dirty(); renderMetrics();
+    };
+    const moveProfile = (d) => {
+      const j = profileIdx + d;
+      if (j < 0 || j >= state.profiles.length) return;
+      move(state.profiles, profileIdx, d);
+      profileIdx = j;
+      dirty(); renderMetrics();
+    };
+
+    clear(metricsBox,
+      tabs,
+      h("div.editor-group.profile-editor",
+        h("div.editor-group-head",
+          h("div.lang-inputs", langInputs(prof.label, (code, v) => {
+            setText(prof, "label")(code, v);
+            tabBtns[profileIdx].textContent = tl(prof.label) || t("settings.profileNew");
+          }, { placeholder: t("settings.profileName") })),
+          h("button.btn.icon.small", { type: "button", title: t("settings.profileLeft"), onclick: () => moveProfile(-1) }, "←"),
+          h("button.btn.icon.small", { type: "button", title: t("settings.profileRight"), onclick: () => moveProfile(1) }, "→"),
+          h("button.btn.icon.small.danger.ghost", { type: "button", title: t("settings.profileDelete"), onclick: removeProfile }, "✕")),
+        h("p.muted.small", profileIdx === 0 ? t("settings.profileDefault") : t("settings.profileHint")),
+        h("div.table-scroll", h("table.editor.metrics-editor",
+          h("thead", h("tr",
+            h("th", t("settings.show")), h("th", t("settings.label")), h("th", t("settings.help")),
+            h("th", t("settings.targetMin")), h("th", t("settings.targetMax")), h("th"))),
+          h("tbody", state.metrics.map((m, i) => h(`tr${m.hidden ? ".is-hidden" : ""}`,
+            h("td", h("input", { type: "checkbox", checked: !m.hidden, onchange: (e) => { m.hidden = !e.target.checked; dirty(); renderAll(); } })),
+            h("td.lang-inputs", langInputs(m.label, setText(m, "label"))),
+            h("td.lang-inputs", langInputs(m.help, setText(m, "help"))),
+            h("td", m.key === "cadence" ? h("span.muted", "–") : targetIn(m, 0)),
+            h("td", m.key === "cadence" ? h("span.muted", "–") : targetIn(m, 1)),
+            h("td.row-actions",
+              iconBtn("↑", t("settings.up"), () => move(state.metrics, i, -1)),
+              iconBtn("↓", t("settings.down"), () => move(state.metrics, i, 1)))))))),
+        h("label.field.profile-notes",
+          h("span", t("settings.profileNotes")),
+          h("div.lang-inputs", langTextareas(prof.notes, setText(prof, "notes"))))));
+  }
+
+  /** Mehrzeiliges Bemerkungsfeld je Sprache. */
+  function langTextareas(obj, onChange) {
+    return LANG_CODES.map((code) => h("div.lang-input",
+      h("span.lang-tag", code.toUpperCase()),
+      h("textarea", { rows: 6, value: (typeof obj === "string" ? (code === "de" ? obj : "") : obj?.[code]) || "",
+        oninput: (e) => onChange(code, e.target.value) })));
   }
 
   function renderAll() { renderMeasurements(); renderMetrics(); }
 
   async function save() {
-    for (const m of state.metrics) {
-      if (m.target && (m.target[0] == null || m.target[1] == null)) {
-        return toast(t("settings.targetIncomplete", { name: tl(m.label) }), "error");
+    for (const [pi, p] of state.profiles.entries()) {
+      if (!tl(p.label)) { profileIdx = pi; renderMetrics(); return toast(t("settings.profileNoName"), "error"); }
+      for (const m of state.metrics) {
+        const tg = p.targets[m.key];
+        if (tg && (tg[0] == null || tg[1] == null)) {
+          profileIdx = pi; renderMetrics();
+          return toast(t("settings.targetIncomplete", { name: `${tl(p.label)}: ${tl(m.label)}` }), "error");
+        }
       }
     }
     try {
       const res = await api.put("/api/admin/settings/fitting", {
         pose_model: state.pose_model,
         measurements: state.groups,
-        metrics: state.metrics.map(({ key, label, help, target, hidden }) => ({ key, label, help, target, hidden: !!hidden })),
+        metrics: state.metrics.map(({ key, label, help, hidden }) => ({ key, label, help, hidden: !!hidden })),
+        profiles: state.profiles,
       });
       state.groups = clone(res.measurements.groups);
       state.metrics = clone(res.metrics.metrics);
+      state.profiles = clone(res.metrics.profiles);
       renderAll();
       changed();
       dirtyInfo.textContent = "";
@@ -285,6 +350,7 @@ function fittingTab(root, s) {
     const res = await api.post("/api/admin/settings/fitting/reset");
     state.groups = clone(res.measurements.groups);
     state.metrics = clone(res.metrics.metrics);
+    state.profiles = clone(res.metrics.profiles);
     renderAll();
     changed();
     dirtyInfo.textContent = "";
