@@ -4,6 +4,7 @@ import { lineChart } from "../chart.js";
 import { t, tl } from "../i18n/index.js";
 import { bikeTypeLabel } from "../i18n/bike.js";
 import { clear, fmt, h, parseNum, rate } from "../ui.js";
+import { isDefaultLogo, logoSrc } from "../shell.js";
 import { visibleMetrics } from "./shared.js";
 
 export async function reportView(app, id) {
@@ -65,7 +66,7 @@ export async function reportView(app, id) {
         h("h1", t("report.title")),
         h("p", h("strong", fmt.name(c)), ` · ${fmt.date(f.date)}`)),
       h("div.report-shop",
-        shop.logo ? h("img", { src: shop.logo, alt: "" }) : null,
+        h("img", { src: logoSrc(shop), alt: "", class: isDefaultLogo(shop) ? "wordmark" : "" }),
         h("div", h("strong", shop.name), h("small", shop.address)))),
 
     h("section.report-facts",

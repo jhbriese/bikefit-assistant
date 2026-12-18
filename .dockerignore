@@ -11,3 +11,4 @@ unraid
 *.pyc
 start.bat
 start.sh
+branding/

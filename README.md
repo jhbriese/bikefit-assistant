@@ -189,6 +189,7 @@ Für tiefere Änderungen am Code:
 | Layout der Oberfläche | `frontend/css/app.css`, Ansichten in `frontend/js/views/` |
 | Aufbau des Berichts | `frontend/js/views/report.js` |
 | Texte der Oberfläche | `frontend/js/i18n/de.js`, `en.js` |
+| Mitgeliefertes Logo & Icons | Vorlagen in `branding/`, danach `python scripts/make_icons.py` (erzeugt `frontend/assets/`) |
 
 Die Standard-Zielbereiche sind übliche Richtwerte für Rennrad/Straße und sollten an deine Fitting-Philosophie
 angepasst werden.
