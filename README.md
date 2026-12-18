@@ -242,3 +242,17 @@ Die Posen-Erkennung ist über `backend/app/pose/base.py` austauschbar, ein Coral
 - Manuelle Korrektur einzelner Gelenkpunkte, Marker-Erkennung (Klebepunkte)
 - Import von SMARTfit-Exportdateien
 - PDF-Erzeugung auf dem Server und Versand per E-Mail
+
+## Lizenz
+
+Copyright © 2026 Jan-Hendrik Briese
+
+Der Quellcode steht unter der **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)).
+Kurz gesagt: Du darfst die Software frei nutzen, verändern und weitergeben – auch im eigenen Laden.
+Wer eine veränderte Version anderen zur Verfügung stellt (auch nur als Web-Dienst über das Netzwerk),
+muss deren Quellcode unter derselben Lizenz offenlegen.
+
+Ausgenommen sind Name und Logo „BikeFit Assist“, siehe [branding/README.md](branding/README.md).
+
+Verwendete Komponenten (eigene Lizenzen): MediaPipe und Posen-Modelle (Apache 2.0), FastAPI (MIT),
+OpenCV (Apache 2.0), NumPy/SciPy (BSD), Pillow (MIT-CMU), FFmpeg über imageio-ffmpeg (LGPL/GPL).
