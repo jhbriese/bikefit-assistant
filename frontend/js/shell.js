@@ -1,7 +1,7 @@
 // Kopfzeile: Shop-Name und Logo (auch nach Änderung in den Einstellungen).
 import { session } from "./session.js";
 
-export const APP_NAME = "BikeFit Assistant";
+export const APP_NAME = "BikeFit Assist";
 
 /** Kein eigenes Logo hochgeladen? (leer oder mitgeliefertes Logo aus assets/) */
 export function isDefaultLogo(shop) {
