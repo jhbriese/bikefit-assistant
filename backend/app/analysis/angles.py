@@ -1,16 +1,16 @@
-"""Winkelberechnung, Glättung und Erkennung der Kurbelumdrehungen.
+"""Angle calculation, smoothing and detection of pedal strokes.
 
-Alle Winkel werden in Pixelkoordinaten berechnet (Seitenansicht), damit das
-Seitenverhältnis des Videos berücksichtigt wird.
+All angles are calculated in pixel coordinates (side view) so that the
+aspect ratio of the video is taken into account.
 
-Winkeldefinitionen (Innenwinkel am mittleren Punkt):
-  knee      Hüfte – Knie – Knöchel
-  hip       Schulter – Hüfte – Knie
-  shoulder  Hüfte – Schulter – Ellenbogen
-  elbow     Schulter – Ellenbogen – Handgelenk
-  ankle     Knie – Knöchel – Fußspitze
-  foot      Ferse → Fußspitze zur Horizontalen (positiv = Spitze nach unten)
-  torso     Hüfte → Schulter zur Horizontalen
+Angle definitions (inner angle at the middle point):
+  knee      hip – knee – ankle
+  hip       shoulder – hip – knee
+  shoulder  hip – shoulder – elbow
+  elbow     shoulder – elbow – wrist
+  ankle     knee – ankle – toe
+  foot      heel → toe relative to horizontal (positive = toe pointing down)
+  torso     hip → shoulder relative to horizontal
 """
 from __future__ import annotations
 
@@ -23,34 +23,34 @@ from ..pose.base import KP_INDEX
 
 SIDE_POINTS = ["shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "foot_index"]
 ANGLE_KEYS = ["knee", "hip", "shoulder", "elbow", "ankle", "foot", "torso"]
-# Kennwerte, die summarize() liefert (Reihenfolge/Beschriftung: config/metrics.json)
+# Metrics returned by summarize() (order: config/metrics.json, names: locales/*.po)
 METRIC_KEYS = ["knee_ext", "knee_flex", "hip_closed", "hip_open", "ankle_bdc", "ankle_range",
                "foot_bdc", "torso", "shoulder", "elbow", "cadence"]
 
 
-# --------------------------------------------------------------------------- Seite
+# --------------------------------------------------------------------------- side
 
 def detect_side(lm: np.ndarray) -> str:
-    """Kameraseitige Körperseite anhand der mittleren Sichtbarkeit bestimmen."""
+    """Determine the side of the body facing the camera from the mean visibility."""
     def score(side: str) -> float:
         idx = [KP_INDEX[f"{side}_{p}"] for p in SIDE_POINTS]
         return float(np.nanmean(lm[:, idx, 2])) if lm.size else 0.0
     return "left" if score("left") >= score("right") else "right"
 
 
-# --------------------------------------------------------------------------- Glättung
+# --------------------------------------------------------------------------- smoothing
 
 def smooth_landmarks(lm: np.ndarray, fps: float, min_vis: float) -> np.ndarray:
-    """Unsichere Punkte entfernen, kurze Lücken interpolieren, Savitzky-Golay glätten.
+    """Remove unreliable points, interpolate short gaps, smooth with Savitzky-Golay.
 
-    lm: (F, K, 3) normalisierte Koordinaten, NaN = nicht erkannt.
+    lm: (F, K, 3) normalised coordinates, NaN = not detected.
     """
     out = lm.copy()
     frames = out.shape[0]
     if frames == 0:
         return out
     max_gap = max(2, int(round(fps * 0.15)))
-    win = max(5, int(round(fps / 12)) | 1)  # ungerade Fensterbreite (~80 ms)
+    win = max(5, int(round(fps / 12)) | 1)  # odd window width (~80 ms)
     t = np.arange(frames)
     for k in range(out.shape[1]):
         bad = ~(out[:, k, 2] >= min_vis)
@@ -61,7 +61,7 @@ def smooth_landmarks(lm: np.ndarray, fps: float, min_vis: float) -> np.ndarray:
             if valid.sum() < 2:
                 continue
             filled = np.interp(t, t[valid], s[valid])
-            # nur kurze Lücken füllen
+            # fill short gaps only
             gap_len = _gap_lengths(~valid)
             keep_nan = (~valid) & (gap_len > max_gap)
             if valid.sum() >= win:
@@ -72,7 +72,7 @@ def smooth_landmarks(lm: np.ndarray, fps: float, min_vis: float) -> np.ndarray:
 
 
 def _gap_lengths(mask: np.ndarray) -> np.ndarray:
-    """Für jedes True-Element die Länge des zusammenhängenden True-Blocks."""
+    """For every True element, the length of its contiguous block of True values."""
     res = np.zeros(mask.shape[0], dtype=int)
     i = 0
     n = mask.shape[0]
@@ -88,14 +88,14 @@ def _gap_lengths(mask: np.ndarray) -> np.ndarray:
     return res
 
 
-# --------------------------------------------------------------------------- Winkel
+# --------------------------------------------------------------------------- angles
 
 def _pt(lm_px: np.ndarray, side: str, name: str) -> np.ndarray:
     return lm_px[:, KP_INDEX[f"{side}_{name}"], :2]
 
 
 def angle3(a: np.ndarray, b: np.ndarray, c: np.ndarray) -> np.ndarray:
-    """Innenwinkel bei b in Grad, vektorisiert über Frames."""
+    """Inner angle at b in degrees, vectorised over frames."""
     v1 = a - b
     v2 = c - b
     dot = np.sum(v1 * v2, axis=-1)
@@ -122,7 +122,7 @@ def compute_angles(lm: np.ndarray, width: int, height: int, side: str) -> dict[s
     return angles
 
 
-# --------------------------------------------------------------------------- Zyklen
+# --------------------------------------------------------------------------- cycles
 
 def _fill_nan(x: np.ndarray) -> np.ndarray:
     valid = ~np.isnan(x)
@@ -133,9 +133,9 @@ def _fill_nan(x: np.ndarray) -> np.ndarray:
 
 
 def estimate_period(knee: np.ndarray, fps: float) -> float | None:
-    """Periodendauer (Frames) per Autokorrelation, Trittfrequenz 35–150 U/min."""
+    """Period (frames) by autocorrelation, cadence 35–150 rpm."""
     x = _fill_nan(knee)
-    if len(x) < fps:  # weniger als 1 s
+    if len(x) < fps:  # less than 1 s
         return None
     x = x - x.mean()
     ac = np.correlate(x, x, mode="full")[len(x) - 1:]
@@ -151,10 +151,10 @@ def estimate_period(knee: np.ndarray, fps: float) -> float | None:
 
 
 def detect_cycles(knee: np.ndarray, fps: float) -> list[dict]:
-    """Kurbelumdrehungen von maximaler Kniestreckung zur nächsten.
+    """Pedal strokes from one maximum knee extension to the next.
 
-    Rückgabe: [{"start", "end", "bdc", "tdc"}] – bdc = Frame der max. Streckung
-    (≈ unterer Totpunkt), tdc = Frame der max. Beugung (≈ oberer Totpunkt).
+    Returns: [{"start", "end", "bdc", "tdc"}] – bdc = frame of max. extension
+    (≈ bottom dead centre), tdc = frame of max. flexion (≈ top dead centre).
     """
     period = estimate_period(knee, fps)
     if not period:
@@ -173,7 +173,7 @@ def detect_cycles(knee: np.ndarray, fps: float) -> list[dict]:
     return cycles
 
 
-# --------------------------------------------------------------------------- Kennwerte
+# --------------------------------------------------------------------------- metrics
 
 def _stats(values: list[float]) -> dict | None:
     arr = np.array([v for v in values if v is not None and not math.isnan(v)], dtype=float)
@@ -211,7 +211,7 @@ def summarize(angles: dict[str, np.ndarray], cycles: list[dict], fps: float) -> 
                 per[k].append(_nan(np.nanmean, angles[k][sl]))
             per["cadence"].append(60.0 * fps / (e - s))
     else:
-        # Keine Umdrehungen erkannt (z. B. stehendes Bild): Werte über das ganze Video
+        # No pedal strokes detected (e.g. still image): values over the whole video
         knee = angles["knee"]
         per["knee_ext"].append(_nan(np.nanmax, knee))
         per["knee_flex"].append(_nan(np.nanmin, knee))
@@ -227,7 +227,7 @@ def summarize(angles: dict[str, np.ndarray], cycles: list[dict], fps: float) -> 
 
 
 def cycle_profiles(angles: dict[str, np.ndarray], cycles: list[dict], points: int = 101) -> dict:
-    """Mittlerer Winkelverlauf über eine Kurbelumdrehung (0 % = max. Kniestreckung)."""
+    """Mean angle curve over one pedal stroke (0 % = max. knee extension)."""
     out = {}
     if not cycles:
         return out
@@ -246,7 +246,7 @@ def cycle_profiles(angles: dict[str, np.ndarray], cycles: list[dict], points: in
 
 
 def representative_frame(angles: dict[str, np.ndarray], cycles: list[dict]) -> int | None:
-    """Frame der max. Kniestreckung aus der Umdrehung, die dem Median am nächsten liegt."""
+    """Frame of max. knee extension from the pedal stroke closest to the median."""
     knee = angles["knee"]
     if cycles:
         vals = [knee[c["bdc"]] for c in cycles]

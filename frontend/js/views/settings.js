@@ -1,15 +1,15 @@
-// Einstellungen (nur Administratoren).
-//   Allgemein: Shop-Daten, Standardsprache, Logo, CSS für Theme und Bericht
-//   Fitting:   Analyse-Modell, SMARTfit-Felder, Kennwerte & Zielbereiche
-//   Displays:  Display-PCs anlegen (API-Key), Schlüssel erneuern, löschen
+// Settings (administrators only).
+//   General:      shop data, logo, CSS for theme and report
+//   Fitting:      analysis model, SMARTfit fields, metrics & target ranges
+//   Localisation: languages and texts (localization.js)
+//   Displays:     create display PCs (API key), renew keys, delete
 import { api } from "../api.js";
-import { LANGUAGES, locale, t, tl } from "../i18n/index.js";
+import { getLangName, locale, t } from "../i18n.js";
 import { resetThemeColors } from "../overlay.js";
 import { session } from "../session.js";
 import { applyShop, fitLogo, isDefaultLogo, logoSrc, reloadStylesheet } from "../shell.js";
 import { clear, confirmDialog, fmt, h, parseNum, toast } from "../ui.js";
-
-const LANG_CODES = Object.keys(LANGUAGES);
+import { localizationTab } from "./localization.js";
 
 export async function settingsView(app, tab = "general") {
   if (!session.isAdmin) {
@@ -20,42 +20,30 @@ export async function settingsView(app, tab = "general") {
   const tabs = h("div.segmented.tabs",
     h("a", { href: "#/settings/general", class: tab === "general" ? "active" : "" }, t("settings.general")),
     h("a", { href: "#/settings/fitting", class: tab === "fitting" ? "active" : "" }, t("settings.fitting")),
-    h("a", { href: "#/settings/displays", class: tab === "displays" ? "active" : "" }, t("settings.displays")));
+    h("a", { href: "#/settings/displays", class: tab === "displays" ? "active" : "" }, t("settings.displays")),
+    h("a", { href: "#/settings/localization", class: tab === "localization" ? "active" : "" }, t("settings.localization")));
   const body = h("div");
   clear(app, h("div.page-head", h("h1", t("nav.settings")), tabs), body);
   if (tab === "fitting") return fittingTab(body, s);
   if (tab === "displays") return displaysTab(body);
+  if (tab === "localization") return localizationTab(body);
   return generalTab(body, s);
 }
 
 const changed = () => api.config.invalidate();
 
-/** Eingaben für einen mehrsprachigen Text ({de, en}). */
-function langInputs(obj, onChange, { placeholder = "" } = {}) {
-  return LANG_CODES.map((code) => h("label.lang-input",
-    h("span.lang-tag", code.toUpperCase()),
-    h("input", {
-      value: obj?.[code] ?? (code === "de" && typeof obj === "string" ? obj : ""),
-      placeholder,
-      oninput: (e) => onChange(code, e.target.value),
-    })));
-}
-
-// ============================================================ Allgemein
+// ============================================================ General
 
 function generalTab(root, s) {
   // ------------------------------------------------------------ Shop
   const shop = { ...s.shop };
-  let language = s.language;
   const shopField = (key, label, wide) => h(`label.field${wide ? ".wide" : ""}`, h("span", label),
     h("input", { value: shop[key] || "", oninput: (e) => (shop[key] = e.target.value) }));
-  const langSel = h("select", { onchange: (e) => (language = e.target.value) },
-    Object.entries(LANGUAGES).map(([c, l]) => h("option", { value: c, selected: c === language }, l)));
 
   async function saveShop(e) {
     e.preventDefault();
     try {
-      const res = await api.put("/api/admin/settings/general", { shop, language });
+      const res = await api.put("/api/admin/settings/general", { shop });
       applyShop(res.shop);
       changed();
       toast(t("common.saved"));
@@ -63,7 +51,7 @@ function generalTab(root, s) {
   }
 
   // ------------------------------------------------------------ Logo
-  // Vorschau auf hellem (Bericht, Anmeldung) und dunklem Grund (Kopfzeile)
+  // preview on a light (report, sign-in) and a dark background (header)
   const prevLight = fitLogo(h("img", { alt: "" }), "light");
   const prevDark = fitLogo(h("img", { alt: "" }), "dark");
   const showLogo = (shop) => {
@@ -107,9 +95,7 @@ function generalTab(root, s) {
         shopField("address", t("settings.address"), true),
         shopField("phone", t("customer.phone")),
         shopField("email", t("customer.email")),
-        shopField("website", t("settings.website")),
-        h("label.field", h("span", t("settings.defaultLang")), langSel)),
-      h("p.muted.small", t("settings.defaultLangHint")),
+        shopField("website", t("settings.website"))),
       h("div.actions", h("button.btn.primary", { type: "submit" }, t("common.save")))),
 
     h("section.card",
@@ -186,14 +172,15 @@ function fittingTab(root, s) {
     if (j < 0 || j >= arr.length) return;
     [arr[i], arr[j]] = [arr[j], arr[i]];
   };
-  const setText = (obj, prop) => (code, v) => {
-    if (typeof obj[prop] !== "object" || obj[prop] == null) obj[prop] = obj[prop] ? { de: obj[prop] } : {};
-    obj[prop][code] = v;
-    dirty();
-  };
+  /** Single-line input for a name, in the current language. */
+  const textInput = (obj, prop, placeholder = "", onChange = () => {}) => h("input.grow", {
+    value: obj[prop] || "", placeholder, maxlength: 300, "aria-label": placeholder || null,
+    oninput: (e) => { obj[prop] = e.target.value; dirty(); onChange(); },
+  });
+  const langHint = () => h("p.muted.small", t("settings.textLangHint", { lang: getLangName() }));
   const iconBtn = (label, title, fn) => h("button.btn.icon.small", { type: "button", title, onclick: () => { fn(); dirty(); renderAll(); } }, label);
 
-  // ------------------------------------------------------------ Analyse
+  // ------------------------------------------------------------ analysis
   const models = ["lite", "full", "heavy"];
   const modelBox = h("div.choice-list", models.map((m) => h("label.choice",
     h("input", { type: "radio", name: "pose_model", value: m, checked: m === state.pose_model,
@@ -206,18 +193,17 @@ function fittingTab(root, s) {
     clear(measureBox,
       state.groups.map((g, gi) => h("div.editor-group",
         h("div.editor-group-head",
-          h("div.lang-inputs", langInputs(g.label, setText(g, "label"), { placeholder: t("settings.groupName") })),
+          textInput(g, "label", t("settings.groupName")),
           iconBtn("↑", t("settings.up"), () => move(state.groups, gi, -1)),
           iconBtn("↓", t("settings.down"), () => move(state.groups, gi, 1)),
           h("button.btn.icon.small.danger.ghost", { type: "button", title: t("settings.removeGroup"), onclick: async () => {
-            if (g.fields.length && !(await confirmDialog(t("settings.confirmRemoveGroup", { name: tl(g.label) }), t("common.delete")))) return;
+            if (g.fields.length && !(await confirmDialog(t("settings.confirmRemoveGroup", { name: g.label }), t("common.delete")))) return;
             state.groups.splice(gi, 1); dirty(); renderAll();
           } }, "✕")),
         h("div.table-scroll", h("table.editor",
           h("thead", h("tr", h("th", t("settings.label")), h("th", t("settings.unit")), h("th", t("settings.type")), h("th"))),
           h("tbody", g.fields.map((f, fi) => h("tr",
-            h("td.lang-inputs", { title: f.key ? t("settings.key", { key: f.key }) : t("settings.newField") },
-              langInputs(f.label, setText(f, "label"))),
+            h("td", { title: f.key ? t("settings.key", { key: f.key }) : t("settings.newField") }, textInput(f, "label")),
             h("td", h("input.unit", { value: f.unit || "", oninput: (e) => { f.unit = e.target.value; dirty(); } })),
             h("td", h("select", { onchange: (e) => { f.type = e.target.value; dirty(); } },
               h("option", { value: "number", selected: f.type !== "text" }, t("settings.typeNumber")),
@@ -226,13 +212,13 @@ function fittingTab(root, s) {
               iconBtn("↑", t("settings.up"), () => move(g.fields, fi, -1)),
               iconBtn("↓", t("settings.down"), () => move(g.fields, fi, 1)),
               iconBtn("✕", t("settings.removeField"), () => g.fields.splice(fi, 1)))))))),
-        h("button.btn.small", { type: "button", onclick: () => { g.fields.push({ label: {}, unit: "mm" }); dirty(); renderAll(); } },
+        h("button.btn.small", { type: "button", onclick: () => { g.fields.push({ label: "", unit: "mm" }); dirty(); renderAll(); } },
           t("settings.addField")))),
-      h("button.btn", { type: "button", onclick: () => { state.groups.push({ label: {}, fields: [] }); dirty(); renderAll(); } },
+      h("button.btn", { type: "button", onclick: () => { state.groups.push({ label: "", fields: [] }); dirty(); renderAll(); } },
         t("settings.addGroup")));
   }
 
-  // ------------------------------------------------------------ Kennwerte & Zielbereiche je Radtyp
+  // ------------------------------------------------------------ metrics & target ranges per bike type
   const metricsBox = h("div");
   function renderMetrics() {
     profileIdx = Math.min(profileIdx, state.profiles.length - 1);
@@ -253,19 +239,19 @@ function fittingTab(root, s) {
     };
     const select = (i) => { profileIdx = i; renderMetrics(); };
     const tabBtns = state.profiles.map((p, i) => h("button.btn.small", { type: "button", class: i === profileIdx ? "active" : "", onclick: () => select(i) },
-      tl(p.label) || t("settings.profileNew")));
+      p.label || t("settings.profileNew")));
     const tabs = h("div.profile-tabs",
       tabBtns,
       h("button.btn.small.ghost", { type: "button", onclick: () => {
-        // neuer Radtyp startet mit den Zielbereichen des gerade gewählten
-        state.profiles.push({ label: {}, notes: {}, targets: clone(prof.targets) });
+        // a new bike type starts with the target ranges of the selected one
+        state.profiles.push({ label: "", notes: "", targets: clone(prof.targets) });
         profileIdx = state.profiles.length - 1;
         dirty(); renderMetrics();
       } }, t("settings.profileAdd")));
 
     const removeProfile = async () => {
       if (state.profiles.length < 2) return toast(t("settings.profileLast"), "error");
-      if (!(await confirmDialog(t("settings.profileConfirmDelete", { name: tl(prof.label) }), t("common.delete")))) return;
+      if (!(await confirmDialog(t("settings.profileConfirmDelete", { name: prof.label }), t("common.delete")))) return;
       state.profiles.splice(profileIdx, 1);
       profileIdx = Math.max(0, profileIdx - 1);
       dirty(); renderMetrics();
@@ -282,10 +268,9 @@ function fittingTab(root, s) {
       tabs,
       h("div.editor-group.profile-editor",
         h("div.editor-group-head",
-          h("div.lang-inputs", langInputs(prof.label, (code, v) => {
-            setText(prof, "label")(code, v);
-            tabBtns[profileIdx].textContent = tl(prof.label) || t("settings.profileNew");
-          }, { placeholder: t("settings.profileName") })),
+          textInput(prof, "label", t("settings.profileName"), () => {
+            tabBtns[profileIdx].textContent = prof.label || t("settings.profileNew");
+          }),
           h("button.btn.icon.small", { type: "button", title: t("settings.profileLeft"), onclick: () => moveProfile(-1) }, "←"),
           h("button.btn.icon.small", { type: "button", title: t("settings.profileRight"), onclick: () => moveProfile(1) }, "→"),
           h("button.btn.icon.small.danger.ghost", { type: "button", title: t("settings.profileDelete"), onclick: removeProfile }, "✕")),
@@ -296,8 +281,8 @@ function fittingTab(root, s) {
             h("th", t("settings.targetMin")), h("th", t("settings.targetMax")), h("th"))),
           h("tbody", state.metrics.map((m, i) => h(`tr${m.hidden ? ".is-hidden" : ""}`,
             h("td", h("input", { type: "checkbox", checked: !m.hidden, onchange: (e) => { m.hidden = !e.target.checked; dirty(); renderAll(); } })),
-            h("td.lang-inputs", langInputs(m.label, setText(m, "label"))),
-            h("td.lang-inputs", langInputs(m.help, setText(m, "help"))),
+            h("td", textInput(m, "label")),
+            h("td", textInput(m, "help")),
             h("td", m.key === "cadence" ? h("span.muted", "–") : targetIn(m, 0)),
             h("td", m.key === "cadence" ? h("span.muted", "–") : targetIn(m, 1)),
             h("td.row-actions",
@@ -305,27 +290,19 @@ function fittingTab(root, s) {
               iconBtn("↓", t("settings.down"), () => move(state.metrics, i, 1)))))))),
         h("label.field.profile-notes",
           h("span", t("settings.profileNotes")),
-          h("div.lang-inputs", langTextareas(prof.notes, setText(prof, "notes"))))));
-  }
-
-  /** Mehrzeiliges Bemerkungsfeld je Sprache. */
-  function langTextareas(obj, onChange) {
-    return LANG_CODES.map((code) => h("div.lang-input",
-      h("span.lang-tag", code.toUpperCase()),
-      h("textarea", { rows: 6, value: (typeof obj === "string" ? (code === "de" ? obj : "") : obj?.[code]) || "",
-        oninput: (e) => onChange(code, e.target.value) })));
+          h("textarea", { rows: 8, maxlength: 5000, value: prof.notes || "", oninput: (e) => { prof.notes = e.target.value; dirty(); } }))));
   }
 
   function renderAll() { renderMeasurements(); renderMetrics(); }
 
   async function save() {
     for (const [pi, p] of state.profiles.entries()) {
-      if (!tl(p.label)) { profileIdx = pi; renderMetrics(); return toast(t("settings.profileNoName"), "error"); }
+      if (!p.label?.trim()) { profileIdx = pi; renderMetrics(); return toast(t("settings.profileNoName"), "error"); }
       for (const m of state.metrics) {
         const tg = p.targets[m.key];
         if (tg && (tg[0] == null || tg[1] == null)) {
           profileIdx = pi; renderMetrics();
-          return toast(t("settings.targetIncomplete", { name: `${tl(p.label)}: ${tl(m.label)}` }), "error");
+          return toast(t("settings.targetIncomplete", { name: `${p.label}: ${m.label}` }), "error");
         }
       }
     }
@@ -365,10 +342,12 @@ function fittingTab(root, s) {
     h("section.card",
       h("h2", t("settings.measureFields")),
       h("p.muted", t("settings.measureHint")),
+      langHint(),
       measureBox),
     h("section.card",
       h("h2", t("settings.metrics")),
       h("p.muted", t("settings.metricsHint")),
+      langHint(),
       metricsBox),
     h("div.sticky-save",
       h("button.btn.danger.ghost", { type: "button", onclick: resetDefaults }, t("settings.resetDefaults")),
@@ -409,7 +388,7 @@ async function displaysTab(root) {
       await navigator.clipboard.writeText(text);
       toast(t("displays.copied"));
     } catch {
-      window.prompt(t("displays.copyManual"), text);   // z. B. ohne HTTPS kein Zugriff auf die Zwischenablage
+      window.prompt(t("displays.copyManual"), text);   // e.g. no access to the clipboard without HTTPS
     }
   }
 

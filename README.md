@@ -1,101 +1,101 @@
 # BikeFit Assistant
 
-Web-App zur Unterstützung beim Bike-Fitting: Videoanalyse der Sitzposition mit Strichmännchen-Overlay,
-Vergleich von Anpassungen, SMARTfit-Vermessung und druckbarer Abschlussbericht für den Kunden.
+Web app supporting bike fitting: video analysis of the riding position with a stick figure overlay,
+comparison of adjustments, SMARTfit measurements and a printable final report for the customer.
 
-- **Server:** PC im Laden (Python, FastAPI, MediaPipe Pose)
-- **Bedienung:** Webbrowser am PC und am iPad Pro (lokales WLAN), keine App-Installation nötig
-- **Videoaufnahme:** direkt am iPad mit der eingebauten Kamera
+- **Server:** PC in the shop (Python, FastAPI, MediaPipe Pose)
+- **Operation:** web browser on the PC and the iPad Pro (local Wi-Fi), no app installation required
+- **Video recording:** directly on the iPad with the built-in camera
+- **Languages:** English and German included, more can be added in the app
 
-## Ablauf eines Fittings
+## Workflow of a fitting
 
-1. **Kunde** anlegen oder suchen → **Neues Fitting starten**
-2. **Fahrrad & Ziele** erfassen
-3. **SMARTfit-Vermessung „Vorher“** eintragen
-4. **Video aufnehmen** (Ausgangssituation). Das Video wird hochgeladen und automatisch analysiert
-   (Fortschrittsbalken auf der Videokarte).
-5. Anpassung vornehmen → Bezeichnung (z. B. „Sattel +5 mm“) und Änderung eintragen → neues Video aufnehmen.
-   Beliebig oft wiederholen.
-6. **Vergleichen:** 2–4 Videos anhaken → nebeneinander abspielen, bildgenau steppen, mit „Synchronisieren“
-   alle Videos auf die maximale Kniestreckung ausrichten. Tabelle der Kennwerte mit Δ und Zielbereichen,
-   Winkelverlauf über eine Kurbelumdrehung.
-7. **SMARTfit-Vermessung „Nachher“** eintragen („Vorher → Nachher übernehmen“ spart Tipparbeit)
-8. **Empfehlungen** schreiben → **Abschlussbericht** → „Drucken / als PDF speichern“
+1. Create or find a **customer** → **Start new fitting**
+2. Enter **bike & goals**
+3. Enter the **SMARTfit measurements “Before”**
+4. **Record a video** (baseline). The video is uploaded and analysed automatically
+   (progress bar on the video card).
+5. Make an adjustment → enter a name (e.g. “Saddle +5 mm”) and the change → record a new video.
+   Repeat as often as you like.
+6. **Compare:** tick 2–4 videos → play them side by side, step frame by frame, align all videos to the
+   maximum knee extension with “Synchronise”. Table of metrics with Δ and target ranges,
+   angle curves over one pedal stroke.
+7. Enter the **SMARTfit measurements “After”** (copying “Before” to “After” saves typing)
+8. Write **recommendations** → **final report** → print or save as PDF
 
-Der Bericht enthält Kundendaten, Fahrrad, Ausgangslage, **Bilder mit Overlay aus dem ersten und letzten Video**
-(automatisch bei maximaler Kniestreckung; in der Einzelansicht über „Bild für Bericht“ frei wählbar),
-Gelenkwinkel vorher/nachher, Winkelverläufe, SMARTfit-Werte vorher/nachher, Liste der Anpassungen und Empfehlungen.
+The report contains customer data, bike, initial situation, **images with overlay from the first and last video**
+(automatically at maximum knee extension; any other frame can be chosen in the single video view),
+joint angles before/after, angle curves, SMARTfit values before/after, the list of adjustments and recommendations.
 
-### Gemessene Winkel (Seitenansicht, kameraseitiges Bein)
+### Measured angles (side view, leg facing the camera)
 
-| Winkel | Punkte | Kennwerte je Kurbelumdrehung |
+| Angle | Points | Metrics per pedal stroke |
 |---|---|---|
-| Knie | Hüfte – Knie – Knöchel | gestreckt (max.), gebeugt (min.) |
-| Hüfte | Schulter – Hüfte – Knie | geschlossen (min.), offen (max.) |
-| Schulter | Hüfte – Schulter – Ellenbogen | Mittelwert |
-| Ellenbogen | Schulter – Ellenbogen – Handgelenk | Mittelwert |
-| Fuß / Sprunggelenk | Knie – Knöchel – Fußspitze | bei max. Kniestreckung, Bewegungsumfang |
-| Fußwinkel | Ferse → Fußspitze zur Horizontalen | bei max. Kniestreckung |
-| Oberkörper | Hüfte → Schulter zur Horizontalen | Mittelwert |
+| Knee | hip – knee – ankle | extended (max.), flexed (min.) |
+| Hip | shoulder – hip – knee | closed (min.), open (max.) |
+| Shoulder | hip – shoulder – elbow | mean |
+| Elbow | shoulder – elbow – wrist | mean |
+| Foot / ankle | knee – ankle – toe | at max. knee extension, range of motion |
+| Foot angle | heel → toe relative to horizontal | at max. knee extension |
+| Torso | hip → shoulder relative to horizontal | mean |
 
-Kurbelumdrehungen werden automatisch erkannt (Maxima des Kniewinkels), alle Kennwerte sind Mittelwerte ± Streuung
-über die erkannten Umdrehungen. Die Körperseite wird automatisch erkannt und kann in der Einzelansicht umgeschaltet werden.
+Pedal strokes are detected automatically (maxima of the knee angle); all metrics are means ± spread over the
+detected strokes. The side of the body is detected automatically and can be switched in the single video view.
 
-### Punkte korrigieren
+### Correcting points
 
-Die automatische Erkennung setzt manche Gelenke systematisch etwas daneben – vor allem die **Hüfte**
-(das Modell schätzt das Hüftgelenk, nicht den Trochanter) und bei weiter Kleidung Schulter und Ellenbogen.
-In der Einzelansicht unter **„Punkte korrigieren“** lassen sich die Punkte mit Maus oder Finger verschieben
-(eine Lupe zeigt den Bereich unter dem Finger vergrößert):
+Automatic detection places some joints consistently a little off – above all the **hip** (the model estimates
+the hip joint, not the trochanter) and, with loose clothing, shoulder and elbow. In the single video view,
+**“Correct points”** lets you move the points with mouse or finger (a loupe magnifies the area under the finger):
 
-- **Ganzes Video:** Der Punkt wird in allen Bildern um denselben Betrag verschoben – alle Kennwerte werden neu
-  berechnet. Ideal für systematische Abweichungen. Tipp: bei maximaler Kniestreckung korrigieren.
-- **Nur dieses Bild:** exakte Position in einem Bild, z. B. für das Berichtsbild.
+- **Whole video:** the point is moved by the same amount in all frames – all metrics are recalculated.
+  Ideal for systematic deviations. Tip: correct at maximum knee extension.
+- **This frame only:** exact position in one frame, e.g. for the report image.
 
-Korrekturen bleiben beim Seitenwechsel und bei „Erneut analysieren“ erhalten und lassen sich jederzeit zurücksetzen.
+Corrections survive switching sides and re-analysing, and can be reset at any time.
 
-### Display-PC
+### Display PC
 
-Ein zweiter Bildschirm (z. B. Fernseher vor dem Trainer) kann die Analyse groß anzeigen. Am Tablet oder
-Analyse-PC wird gesteuert – Abspielen, Pausieren, bildweises Steppen und Tempo übernimmt das Display sofort.
+A second screen (e.g. a TV in front of the trainer) can show the analysis in large. It is controlled from the
+tablet or analysis PC – the display immediately follows playing, pausing, stepping and speed.
 
-1. *Einstellungen → Displays*: Display anlegen, Link kopieren (der Schlüssel wird nur einmal angezeigt).
-2. Link am Display-PC öffnen. Der Browser merkt sich die Anmeldung; danach reicht `https://<server>/display.html`.
-   Vollbild per Doppelklick. Unter Windows z. B. als Autostart im Kiosk-Modus:
-   `chrome.exe --kiosk --app=https://bikefit.example.de/display.html`
-3. In der Video- oder Vergleichsansicht **„Auf Display zeigen“** wählen. Das Display bleibt beim Wechsel zwischen
-   Ansichten verbunden, bis „Anzeige beenden“ gewählt wird.
+1. *Settings → Displays*: create a display and copy the link (the key is shown only once).
+2. Open the link on the display PC. The browser remembers the sign-in; afterwards `https://<server>/display.html`
+   is enough. Double-click for full screen. On Windows, e.g. as autostart in kiosk mode:
+   `chrome.exe --kiosk --app=https://bikefit.example.com/display.html`
+3. Choose **“Show on display”** in the video or comparison view. The display stays connected when you switch
+   between views until you stop showing.
 
-Das Display darf nur die gerade gezeigten Videos abrufen – keine Kundenliste, keine Berichte. „Neuer Schlüssel“
-oder „Löschen“ trennt es sofort.
+The display can only access the videos currently shown – no customer list, no reports. Creating a new key or
+deleting the display disconnects it immediately.
 
-### Als App installieren
+### Installing as an app
 
-- **iPad/iPhone:** in Safari *Teilen → Zum Home-Bildschirm*
-- **Windows/Android:** in Chrome oder Edge *App installieren* (Symbol in der Adressleiste oder *Mein Konto → App installieren*)
+- **iPad/iPhone:** in Safari *Share → Add to Home Screen*
+- **Windows/Android:** in Chrome or Edge *Install app* (symbol in the address bar or *My account → Install app*)
 
-Die Installation setzt HTTPS voraus (z. B. über den Nginx Proxy Manager). Die Anmeldung gilt in der App getrennt
-vom Browser – einmal in der App anmelden.
+Installation requires HTTPS (e.g. via Nginx Proxy Manager). The app has its own sign-in, separate from the
+browser – sign in once inside the app.
 
-### Tipps für gute Aufnahmen
+### Tips for good recordings
 
-- iPad auf Stativ, **exakt seitlich**, Kamera etwa auf Höhe des Tretlagers / der Hüfte, ca. 3 m Abstand
-- Fahrer und komplettes Rad im Bild, Querformat
-- Kamera-Einstellung **1080p / 60 fps** (Einstellungen → Kamera → Video aufnehmen)
-- 10–20 Sekunden bei gleichmäßiger Trittfrequenz aufnehmen
-- Gute, gleichmäßige Beleuchtung, ruhiger Hintergrund, eng anliegende Kleidung
+- iPad on a tripod, **exactly from the side**, camera at about the height of the bottom bracket / hip, about 3 m away
+- Rider and complete bike in the picture, landscape format
+- Camera setting **1080p / 60 fps** (Settings → Camera → Record Video)
+- Record 10–20 seconds at a steady cadence
+- Good, even lighting, calm background, close-fitting clothing
 
 ## Installation
 
-Voraussetzung: **Python 3.10–3.12** (Windows: von python.org, beim Installieren „Add to PATH“ anhaken).
+Requirement: **Python 3.10–3.12** (Windows: from python.org, tick “Add to PATH” during installation).
 
-**Windows:** Doppelklick auf `start.bat`.
+**Windows:** double-click `start.bat`.
 **Linux/macOS:** `./start.sh`
 
-Beim ersten Start wird eine Python-Umgebung (`.venv`) erstellt und alles installiert, beim ersten Analysieren
-wird das Posen-Modell (~9 MB) nach `models/` geladen. Danach läuft alles offline.
+The first start creates a Python environment (`.venv`) and installs everything; the first analysis downloads the
+pose model (~9 MB) to `models/`. After that everything runs offline.
 
-Manuell:
+Manually:
 
 ```bash
 python -m venv .venv
@@ -103,84 +103,86 @@ python -m venv .venv
 .venv/bin/python run.py
 ```
 
-Nach dem Start zeigt die Konsole die Adressen an, z. B.
+After starting, the console shows the addresses, e.g.
 
 ```
-am PC:      http://localhost:8000
-am iPad:    http://192.168.1.20:8000
+on the PC:    http://localhost:8000
+on the iPad:  http://192.168.1.20:8000
 ```
 
-**iPad:** Adresse in Safari öffnen → Teilen → „Zum Home-Bildschirm“. Dann startet die App wie eine normale App im Vollbild.
+**iPad:** open the address in Safari → Share → “Add to Home Screen”. The app then starts full screen like a normal app.
 
-**Windows-Firewall:** Beim ersten Start den Zugriff für „Private Netzwerke“ erlauben, sonst erreicht das iPad den PC nicht.
-Dem PC im Router am besten eine feste IP-Adresse geben.
+**Windows firewall:** allow access for “Private networks” on the first start, otherwise the iPad cannot reach the PC.
+It is best to give the PC a fixed IP address in the router.
 
-HTTPS ist nicht nötig (die Aufnahme nutzt die Kamera-App des iPads). Optional: `pip install cryptography`,
-`python scripts/make_cert.py`, dann `python run.py --https`.
+HTTPS is not required (recording uses the iPad's camera app). Optional: `pip install cryptography`,
+`python scripts/make_cert.py`, then `python run.py --https`.
 
-## Benutzer & Anmeldung
+## Users & sign-in
 
-Alle Daten sind nur nach Anmeldung erreichbar (auch Videos und Bilder).
+All data is only accessible after signing in (including videos and images).
 
-- **Erster Start:** Ist noch kein Benutzer vorhanden, zeigt die App die Einrichtung des ersten Administrators.
-  Alternativ wird er über die Umgebungsvariablen `BIKEFIT_ADMIN_USER` / `BIKEFIT_ADMIN_PASSWORD` angelegt
-  (nur wenn es noch keinen Benutzer gibt). **Wenn die App aus dem Internet erreichbar ist, den Administrator vorher
-  anlegen**, damit niemand anderes die Einrichtung übernehmen kann.
-- **Rollen:** *Administrator* (alles, inkl. Menü „Benutzer“) und *Fitter* (Kunden, Fittings, Videos, Berichte).
-- **Benutzer** (nur Admin): anlegen, umbenennen, Rolle ändern, deaktivieren, Passwort zurücksetzen, löschen.
-  Es bleibt immer mindestens ein aktiver Administrator.
-- **Mein Konto** (Klick auf den eigenen Namen): Passwort ändern – andere Geräte werden dabei abgemeldet.
-- Anmeldung bleibt 30 Tage gültig (`BIKEFIT_SESSION_DAYS`), praktisch für das iPad.
-- Nach 5 Fehlversuchen wird die Anmeldung für 5 Minuten gesperrt.
-- Bei neuen Fittings wird der angemeldete Benutzer automatisch als Fitter eingetragen.
+- **First start:** if there is no user yet, the app shows the setup of the first administrator.
+  Alternatively, it is created from the environment variables `BIKEFIT_ADMIN_USER` / `BIKEFIT_ADMIN_PASSWORD`
+  (only if there are no users yet). **If the app is reachable from the internet, create the administrator
+  beforehand** so that nobody else can take over the setup.
+- **Roles:** *Administrator* (everything, incl. users and settings) and *Fitter* (customers, fittings, videos, reports).
+- **Users** (admin only): create, rename, change role, deactivate, reset password, delete.
+  At least one active administrator always remains.
+- **My account** (click your own name): change password – other devices are signed out.
+- Sign-in stays valid for 30 days (`BIKEFIT_SESSION_DAYS`), handy for the iPad.
+- After 5 failed attempts, sign-in is locked for 5 minutes.
+- New fittings automatically get the signed-in user as fitter.
 
-## Betrieb im Container (Docker / Unraid)
+## Running in a container (Docker / Unraid)
 
-Das Image enthält alles inkl. Posen-Modelle (läuft offline). Daten und Konfiguration liegen in zwei Volumes:
+The image contains everything incl. pose models (works offline). Data and configuration live in two volumes:
 
-| Pfad im Container | Inhalt | Unraid-Vorschlag |
+| Path in the container | Content | Suggestion for Unraid |
 |---|---|---|
-| `/data` | Datenbank und Videos – **regelmäßig sichern** | `/mnt/user/appdata/bikefit/data` |
-| `/config` | `settings.json`, `measurements.json`, `metrics.json`, `assets/` | `/mnt/user/appdata/bikefit/config` |
+| `/data` | database and videos – **back up regularly** | `/mnt/user/appdata/bikefit/data` |
+| `/config` | `settings.json`, `measurements.json`, `metrics.json`, `locales/`, `assets/` | `/mnt/user/appdata/bikefit/config` |
 
-Fehlende Konfigurationsdateien werden beim Start mit Standardwerten angelegt. Alles, was auf der Seite
-**Einstellungen** geändert wird (Logo, eigene CSS-Dateien, SMARTfit-Felder, Kennwerte), landet ebenfalls in `/config`.
+Missing config files are created with defaults at startup. Everything changed on the **Settings** page (logo, own CSS
+files, SMARTfit fields, metrics, languages) is stored in `/config` as well.
 
-| Umgebungsvariable | Standard | Bedeutung |
+| Environment variable | Default | Meaning |
 |---|---|---|
-| `PUID` / `PGID` | `99` / `100` | Dateirechte (Unraid: nobody/users) |
-| `BIKEFIT_ADMIN_USER` / `BIKEFIT_ADMIN_PASSWORD` | `admin` / – | erster Administrator (nur beim allerersten Start) |
-| `FORWARDED_ALLOW_IPS` | `*` | Proxys, deren `X-Forwarded-*`-Headern vertraut wird |
-| `BIKEFIT_SESSION_DAYS` | `30` | Gültigkeit der Anmeldung |
-| `TZ` | – | Zeitzone, z. B. `Europe/Berlin` |
+| `PUID` / `PGID` | `99` / `100` | file permissions (Unraid: nobody/users) |
+| `BIKEFIT_ADMIN_USER` / `BIKEFIT_ADMIN_PASSWORD` | `admin` / – | first administrator (very first start only) |
+| `FORWARDED_ALLOW_IPS` | `*` | proxies whose `X-Forwarded-*` headers are trusted |
+| `BIKEFIT_SESSION_DAYS` | `30` | validity of the sign-in |
+| `TZ` | – | time zone, e.g. `Europe/Berlin` |
 
-### Variante A – fertiges Image über GitHub (empfohlen für Unraid)
+### Option A – ready-made image (recommended for Unraid)
 
-1. Projekt in ein GitHub-Repository hochladen. Der Workflow `.github/workflows/docker.yml` baut bei jedem Push auf
-   `main` das Image `ghcr.io/<github-name>/bikefit-assistant:latest`.
-   Bei einem privaten Repository das Paket unter *GitHub → Packages → Package settings* auf „Public“ stellen
-   oder in Unraid die Registry-Anmeldung hinterlegen.
-2. Die Datei `unraid/bikefit.xml` nach
-   `/boot/config/plugins/dockerMan/templates-user/my-bikefit.xml` kopieren.
-3. Unraid → *Docker → Add Container* → Template „bikefit“ wählen, Admin-Passwort setzen, *Apply*.
+The workflow `.github/workflows/docker.yml` builds `ghcr.io/jhbriese/bikefit-assistant:latest` on every push to
+`main` and a fixed version (e.g. `:1.0.0`) for every tag `v*`.
 
-### Variante B – direkt auf dem Unraid-Server bauen
+1. Copy the file `unraid/bikefit.xml` to
+   `/boot/config/plugins/dockerMan/templates-user/my-bikefit.xml`.
+2. Unraid → *Docker → Add Container* → choose the template “bikefit”, set the admin password, *Apply*.
 
-Projektordner z. B. nach `/mnt/user/appdata/bikefit/src` kopieren, dann im Unraid-Terminal:
+For your own fork, adjust the repository in the template. If the repository is private, set the package to “Public”
+under *GitHub → Packages → Package settings* or store the registry login in Unraid.
+
+### Option B – build directly on the Unraid server
+
+Copy the project folder, e.g. to `/mnt/user/appdata/bikefit/src`, then in the Unraid terminal:
 
 ```bash
 cd /mnt/user/appdata/bikefit/src
-docker compose up -d --build      # oder mit dem Plugin "Compose Manager"
+docker compose up -d --build      # or with the "Compose Manager" plugin
 ```
 
-Vorher in `docker-compose.yml` `BIKEFIT_ADMIN_PASSWORD` setzen. Updates: neuen Code kopieren und den Befehl wiederholen.
+Set `BIKEFIT_ADMIN_PASSWORD` in `docker-compose.yml` first. Updates: copy the new code and repeat the command.
 
 ### Nginx Proxy Manager (SSL)
 
-1. *Proxy Hosts → Add Proxy Host*: Domain z. B. `bikefit.example.de`, Scheme `http`,
-   Forward Hostname/IP = IP des Unraid-Servers, Forward Port `8000`. „Block Common Exploits“ an.
-2. Reiter *SSL*: Let's-Encrypt-Zertifikat anfordern, „Force SSL“ und „HTTP/2“ an.
-3. Reiter *Advanced* – wichtig für große Video-Uploads vom iPad:
+1. *Proxy Hosts → Add Proxy Host*: domain e.g. `bikefit.example.com`, scheme `http`,
+   forward hostname/IP = IP of the Unraid server, forward port `8000`. Enable “Block Common Exploits”.
+2. Tab *SSL*: request a Let's Encrypt certificate, enable “Force SSL” and “HTTP/2”.
+3. Tab *Advanced* – important for large video uploads from the iPad:
 
    ```nginx
    client_max_body_size 2G;
@@ -189,119 +191,146 @@ Vorher in `docker-compose.yml` `BIKEFIT_ADMIN_PASSWORD` setzen. Updates: neuen C
    proxy_send_timeout 600s;
    ```
 
-Hinweise:
+Notes:
 
-- Liegt NPM im selben Docker-Netzwerk, kann statt der IP auch der Containername `bikefit` verwendet werden.
-- Ist Port 8000 nur im LAN erreichbar, kann `FORWARDED_ALLOW_IPS=*` bleiben. Sonst die IP des NPM-Containers
-  eintragen (sonst könnten Clients ihre IP für die Fehlversuch-Sperre fälschen).
-- Das iPad kann wahlweise über die Domain (HTTPS) oder direkt im LAN über `http://<unraid-ip>:8000` zugreifen.
-  Für die Domain im LAN ggf. im Router/DNS (z. B. Pi-hole, AdGuard) die Domain auf den NPM zeigen lassen.
-- Der Server antwortet nicht auf Anfragen aus dem Internet, solange NPM nicht entsprechend freigegeben ist.
-  Wer die App nur im Laden nutzt, sollte sie nicht öffentlich erreichbar machen (oder per NPM-Access-List auf das
-  LAN beschränken).
-- Display-PC: Die Live-Verbindung nutzt Server-Sent Events über normales HTTPS – „Websockets Support“ ist
-  nicht nötig. Der Server sendet alle 15 s ein Lebenszeichen, damit NPM die Verbindung nicht schließt.
-- Leistung: Die Analyse nutzt die CPU (ca. 2–4 Kerne). Wer sie begrenzen möchte: Unraid → Container → *CPU Pinning*.
+- If NPM is in the same Docker network, the container name `bikefit` can be used instead of the IP.
+- If port 8000 is only reachable in the LAN, `FORWARDED_ALLOW_IPS=*` can stay. Otherwise enter the IP of the NPM
+  container (clients could otherwise fake their IP and bypass the lockout after failed attempts).
+- The iPad can use either the domain (HTTPS) or `http://<unraid-ip>:8000` directly in the LAN.
+  To use the domain in the LAN, point it to NPM in the router/DNS (e.g. Pi-hole, AdGuard) if necessary.
+- The server does not answer requests from the internet unless NPM is exposed accordingly. If you only use the app
+  in the shop, do not make it public (or restrict it to the LAN with an NPM access list).
+- Display PC: the live connection uses server-sent events over normal HTTPS – “Websockets Support” is not needed.
+  The server sends a sign of life every 15 s so that NPM does not close the connection.
+- Performance: the analysis uses the CPU (about 2–4 cores). To limit it: Unraid → container → *CPU Pinning*.
 
-## Anpassen
+## Customising
 
-Die meisten Anpassungen erledigen Admins direkt in der App unter **Einstellungen**:
+Most customisation is done by admins directly in the app under **Settings**:
 
-| Bereich | Was |
+| Section | What |
 |---|---|
-| Allgemein | Shop-Name, Adresse & Kontakt (Kopfzeile und Bericht), Standardsprache, Logo hochladen, CSS für Theme (`theme.css`) und Bericht (`report.css`) bearbeiten bzw. zurücksetzen |
-| Fitting | Genauigkeit vs. Tempo der Analyse (Modell `lite`/`full`/`heavy`), Gruppen und Felder der SMARTfit-Vermessung, Kennwerte mit Bezeichnung und Erklärung, Kennwerte ausblenden, **Radtypen** mit eigenen Zielbereichen (grün/orange/rot) und Bemerkungen anlegen, sortieren, löschen |
+| General | shop name, address & contact (header and report), logo, edit or reset the CSS for theme (`theme.css`) and report (`report.css`) |
+| Fitting | accuracy vs. speed of the analysis (model `lite`/`full`/`heavy`), groups and fields of the SMARTfit measurements, names and explanations of metrics, hide metrics, create, sort and delete **bike types** with their own target ranges (green/orange/red) and remarks |
+| Displays | display PCs and their keys |
+| Localisation | default language, edit all texts, add languages, import and export language packs |
 
-Gespeichert wird im Konfigurationsordner (`BIKEFIT_CONFIG_DIR`, lokal standardmäßig `data/config/`, im Container `/config`).
-Die Dateien in `config/` im Projekt sind nur die Standardwerte.
+Settings are stored in the config folder (`BIKEFIT_CONFIG_DIR`, locally `data/config/` by default, `/config` in the
+container). The files in `config/` and `locales/` of the project are only the defaults.
 
-**Sprache:** Deutsch und Englisch. Jede:r kann die Sprache unter *Mein Konto* (oder auf der Anmeldeseite) wählen;
-ohne Auswahl gilt die Standardsprache aus den Einstellungen. Bezeichnungen von Feldern und Kennwerten werden in beiden
-Sprachen gepflegt. Weitere Sprachen: Datei in `frontend/js/i18n/` (Vorlage `en.js`) anlegen, in `i18n/index.js` und
-`backend/app/config.py` (`LANGUAGES`) eintragen.
+For deeper changes to the code:
 
-Für tiefere Änderungen am Code:
-
-| Was | Wo |
+| What | Where |
 |---|---|
-| Layout der Oberfläche | `frontend/css/app.css`, Ansichten in `frontend/js/views/` |
-| Aufbau des Berichts | `frontend/js/views/report.js` |
-| Texte der Oberfläche | `frontend/js/i18n/de.js`, `en.js` |
-| Mitgeliefertes Logo & Icons | Vorlagen in `branding/`, danach `python scripts/make_icons.py` (erzeugt `frontend/assets/`) |
+| Layout of the interface | `frontend/css/app.css`, views in `frontend/js/views/` |
+| Structure of the report | `frontend/js/views/report.js` |
+| Supplied texts | `locales/en.po`, `locales/de.po` |
+| Supplied logo & icons | templates in `branding/`, then `python scripts/make_icons.py` (creates `frontend/assets/`) |
 
-**Radtypen & Zielbereiche:** Mitgeliefert sind Rennrad (Endurance), Rennrad (Race), Gravel, Triathlon / Zeitfahren,
-Mountainbike und Trekking / City. Welche Zielbereiche gelten, richtet sich nach dem im Fitting gewählten Radtyp; der
-erste Radtyp der Liste ist der Standard (z. B. für Fittings ohne Radtyp). Die Startwerte sind teils durch Studien
-belegt (Kniewinkel, Oberkörper beim Zeitfahren), teils übliche Praxis-Richtwerte – Quellen und Einordnung stehen im
-Bemerkungsfeld jedes Radtyps. Sie sollten an deine Fitting-Philosophie angepasst werden.
+### Languages
 
-## Architektur
+Everyone can choose their language under *My account* or on the sign-in page; otherwise the default language applies.
+
+All texts live in gettext files (`.po`); the code only contains message keys such as `common.save`.
+
+- `locales/<code>.po` – supplied packs. English is the reference: a text missing in another language is shown in English.
+- `<config>/locales/<code>.po` – customised texts and added languages. Only deviations from the supplied packs are
+  stored, so updates still deliver new and corrected texts.
+
+**Adding a language:** *Settings → Localisation → Add language*, then translate in the app – or export the pack,
+translate it with a program such as [Poedit](https://poedit.net) and import it again. Placeholders such as `{name}` must be
+kept. To supply a language with the project, put the exported file into `locales/`.
+
+The names of SMARTfit fields, metrics and bike types are part of the language packs, too (`config.*`). In
+*Settings → Fitting* they are edited in the language you are currently using; translations are added under *Localisation*.
+
+For developers: new texts need an entry in both `en.po` and `de.po`; the tests report missing and unused keys as well as
+differing placeholders.
+
+### Bike types & target ranges
+
+Supplied are road (endurance), road (race), gravel, triathlon / time trial, mountain bike and trekking / city. The target
+ranges depend on the bike type chosen in the fitting; the first bike type in the list is the default (e.g. for fittings
+without a bike type). The starting values are partly backed by studies (knee angle, torso in time trials) and partly
+common practitioner guide values – sources and classification are given in the remarks of each bike type. Adapt them to
+your own fitting philosophy.
+
+### Upgrading from 1.0
+
+Names from `measurements.json` and `metrics.json` are moved to the language packs at the first start. The old files are
+kept in `<config>/backup-v1/`; to return to version 1.0, copy them back first.
+
+## Architecture
 
 ```
-backend/app/            Python-Server (FastAPI)
-  main.py               App, liefert frontend/ aus
-  api/routes.py         REST-API unter /api
+backend/app/            Python server (FastAPI)
+  main.py               app, serves frontend/
+  config.py             paths and JSON settings
+  i18n.py               language packs, customised texts, import/export
+  labels.py             names of fields, metrics and bike types in the current language
+  migrations.py         upgrades of data from older versions
   db.py                 SQLite (data/bikefit.sqlite3)
-  auth.py               Benutzer, Passwörter, Sitzungen
-  api/auth_routes.py    Anmeldung und Benutzerverwaltung
-  api/admin_routes.py   Einstellungen (nur Admins)
-  api/display_routes.py Display-PC: Anmeldung per Schlüssel, Live-Verbindung, Steuerung
-  display.py            Schlüssel und Verteilung des Zustands an die Displays
-  i18n.py               Sprache je Anfrage, englische Fehlermeldungen
-  worker.py             Hintergrund-Analyse (Warteschlange)
-  pose/                 Posen-Erkennung (MediaPipe; austauschbar über PoseEstimator)
+  auth.py               users, passwords, sessions
+  api/routes.py         REST API under /api
+  api/auth_routes.py    sign-in and user management, texts of the interface
+  api/admin_routes.py   settings (admins only)
+  api/i18n_routes.py    localisation settings (admins only)
+  api/display_routes.py display PC: sign-in by key, live connection, control
+  display.py            keys and distribution of the state to the displays
+  worker.py             background analysis (queue)
+  pose/                 pose detection (MediaPipe; replaceable via PoseEstimator)
   analysis/
-    media.py            Umwandlung in H.264-MP4 (ffmpeg wird mitgeliefert)
-    angles.py           Glättung, Winkel, Kurbelumdrehungen, Kennwerte
-    pipeline.py         Ablauf je Video, Standbilder für den Bericht
-    corrections.py      manuelle Korrekturen der Gelenkpunkte
-    render.py           Overlay für Berichtsbilder
-frontend/               Web-Oberfläche (HTML/CSS/JS ohne Build-Schritt)
-  js/i18n/              Übersetzungen (de.js, en.js)
-  js/editor.js          Punkte verschieben (Maus/Finger, Lupe)
-  js/cast.js            „Auf Display zeigen“ (Steuerung)
-  display.html, js/display.js   Anzeige am Display-PC
-  manifest.webmanifest, sw.js   Installation als App
-config/                 Einstellungen (JSON, Standardwerte)
-Dockerfile, docker/     Container-Image
-docker-compose.yml      Beispiel für Docker Compose
-unraid/bikefit.xml      Unraid-Template
-data/                   Datenbank und Videos (nicht im Git, regelmäßig sichern!)
+    media.py            conversion to H.264 MP4 (ffmpeg is included)
+    angles.py           smoothing, angles, pedal strokes, metrics
+    pipeline.py         steps per video, still images for the report
+    corrections.py      manual corrections of the joint points
+    render.py           overlay for report images
+frontend/               web interface (HTML/CSS/JS without a build step)
+  js/i18n.js            loads the language pack, t("key")
+  js/editor.js          move points (mouse/finger, loupe)
+  js/cast.js            "Show on display" (control)
+  display.html, js/display.js   view on the display PC
+  manifest.webmanifest, sw.js   installation as an app
+config/                 settings (JSON, defaults)
+locales/                language packs (gettext .po)
+Dockerfile, docker/     container image
+docker-compose.yml      example for Docker Compose
+unraid/bikefit.xml      Unraid template
+data/                   database and videos (not in Git, back up regularly!)
 tests/                  python -m unittest discover tests
 ```
 
-Je Video werden in `data/videos/<id>/` gespeichert: Original, `video.mp4` (Browser-Version), `pose.json`
-(Gelenkpunkte je Bild), `analysis.json` (Winkel, Umdrehungen, Kennwerte), `thumb.jpg` und ggf.
-`corrections.json` (manuelle Korrekturen).
+For every video, `data/videos/<id>/` contains: original, `video.mp4` (browser version), `pose.json`
+(joint points per frame), `analysis.json` (angles, pedal strokes, metrics), `thumb.jpg` and, if any,
+`corrections.json` (manual corrections).
 
 ## Google Coral
 
-Für diese Anwendung bringt der Coral-Beschleuniger wenig:
+The Coral accelerator is of little use for this application:
 
-- Die Analyse läuft nach der Aufnahme auf dem PC; MediaPipe schafft auf einer normalen CPU ca. 15–40 Bilder/s,
-  ein 15-s-Video mit 60 fps ist also in etwa 0,5–1 Minute fertig.
-- Die für Coral verfügbaren Modelle (MoveNet/PoseNet) erkennen nur 17 Punkte **ohne Ferse und Fußspitze** –
-  der Fußwinkel wäre damit nicht messbar, und die Genauigkeit ist geringer als bei MediaPipe BlazePose.
+- The analysis runs on the PC after recording; MediaPipe manages about 15–40 frames/s on a normal CPU, so a
+  15 s video at 60 fps is done in about 0.5–1 minute.
+- The models available for Coral (MoveNet/PoseNet) detect only 17 points **without heel and toe** – the foot angle
+  could not be measured, and accuracy is lower than with MediaPipe BlazePose.
 
-Die Posen-Erkennung ist über `backend/app/pose/base.py` austauschbar, ein Coral-Backend ließe sich bei Bedarf ergänzen.
+Pose detection is replaceable via `backend/app/pose/base.py`; a Coral backend could be added if needed.
 
-## Ideen für spätere Versionen
+## Ideas for later versions
 
-- Frontalansicht: Knie-Tracking (Knieachse über dem Fuß), Beckenschiefstand
-- Marker-Erkennung (Klebepunkte an den Gelenken) für noch genauere Messungen
-- Import von SMARTfit-Exportdateien
-- PDF-Erzeugung auf dem Server und Versand per E-Mail
+- Front view: knee tracking (knee axis above the foot), pelvic tilt
+- Marker detection (stickers on the joints) for even more accurate measurements
+- Import of SMARTfit export files
+- PDF creation on the server and sending by email
 
-## Lizenz
+## License
 
 Copyright © 2026 Jan-Hendrik Briese
 
-Der Quellcode steht unter der **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)).
-Kurz gesagt: Du darfst die Software frei nutzen, verändern und weitergeben – auch im eigenen Laden.
-Wer eine veränderte Version anderen zur Verfügung stellt (auch nur als Web-Dienst über das Netzwerk),
-muss deren Quellcode unter derselben Lizenz offenlegen.
+The source code is licensed under the **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)).
+In short: you may use, modify and share the software freely – also in your own shop. If you make a modified version
+available to others (even just as a web service over the network), you must publish its source code under the same license.
 
-Ausgenommen sind Name und Logo „BikeFit Assist“, siehe [branding/README.md](branding/README.md).
+The name and logo “BikeFit Assist” are excluded, see [branding/README.md](branding/README.md).
 
-Verwendete Komponenten (eigene Lizenzen): MediaPipe und Posen-Modelle (Apache 2.0), FastAPI (MIT),
-OpenCV (Apache 2.0), NumPy/SciPy (BSD), Pillow (MIT-CMU), FFmpeg über imageio-ffmpeg (LGPL/GPL).
+Components used (own licenses): MediaPipe and pose models (Apache 2.0), FastAPI (MIT), OpenCV (Apache 2.0),
+NumPy/SciPy (BSD), Pillow (MIT-CMU), polib (MIT), FFmpeg via imageio-ffmpeg (LGPL/GPL).

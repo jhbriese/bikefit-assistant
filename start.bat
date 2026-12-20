@@ -1,8 +1,8 @@
 @echo off
-rem BikeFit Assistant unter Windows starten. Beim ersten Start wird alles installiert.
+rem Start BikeFit Assistant on Windows. Everything is installed on the first start.
 cd /d "%~dp0"
 if not exist .venv (
-  echo Erstelle Python-Umgebung ...
+  echo Creating Python environment ...
   py -3.12 -m venv .venv || python -m venv .venv
   .venv\Scripts\python -m pip install --upgrade pip
   .venv\Scripts\python -m pip install -r backend\requirements.txt

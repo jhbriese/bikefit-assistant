@@ -1,4 +1,4 @@
-"""Lädt die MediaPipe-Posen-Modelle beim Bauen des Images herunter."""
+"""Downloads the MediaPipe pose models while the image is built."""
 import os
 import urllib.request
 

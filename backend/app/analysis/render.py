@@ -1,7 +1,7 @@
-"""Strichmännchen-Overlay als Bild rendern (für Bericht und Standbilder).
+"""Render the stick figure overlay as an image (for the report and still images).
 
-Die Darstellung im Browser erfolgt separat in ``frontend/js/overlay.js``; Farben
-hier bei Bedarf entsprechend anpassen.
+The browser draws its own overlay in ``frontend/js/overlay.js``; adjust the
+colours here accordingly if needed.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from ..pose.base import KP_INDEX
 
-# Farben (RGB)
+# Colours (RGB)
 LINE = (255, 255, 255)
 JOINT = (255, 196, 0)
 ANGLE_COLORS = {
@@ -29,7 +29,7 @@ SEGMENTS = [
     ("shoulder", "hip"), ("hip", "knee"), ("knee", "ankle"),
     ("ankle", "heel"), ("heel", "foot_index"), ("ankle", "foot_index"),
 ]
-ANGLE_JOINTS = {  # Winkel -> (a, Scheitel, c)
+ANGLE_JOINTS = {  # angle -> (a, vertex, c)
     "hip": ("shoulder", "hip", "knee"),
     "knee": ("hip", "knee", "ankle"),
     "ankle": ("knee", "ankle", "foot_index"),
@@ -59,7 +59,7 @@ def draw_overlay(bgr: np.ndarray, frame_lm: list | None, side: str, angles: dict
     def ip(p):
         return (int(round(p[0])), int(round(p[1])))
 
-    # Linien (mit dunklem Rand für Kontrast)
+    # Lines (with a dark border for contrast)
     for a, b in SEGMENTS:
         if pts[a] and pts[b]:
             cv2.line(img, ip(pts[a]), ip(pts[b]), (0, 0, 0), lw + 3, cv2.LINE_AA)
@@ -67,7 +67,7 @@ def draw_overlay(bgr: np.ndarray, frame_lm: list | None, side: str, angles: dict
         if pts[a] and pts[b]:
             cv2.line(img, ip(pts[a]), ip(pts[b]), LINE[::-1], lw, cv2.LINE_AA)
 
-    # Winkelbögen
+    # Angle arcs
     r = int(40 * scale)
     for key, (a, v, c) in ANGLE_JOINTS.items():
         if not (pts[a] and pts[v] and pts[c]):
@@ -85,7 +85,7 @@ def draw_overlay(bgr: np.ndarray, frame_lm: list | None, side: str, angles: dict
             cv2.circle(img, ip(p), lw + 3, (0, 0, 0), -1, cv2.LINE_AA)
             cv2.circle(img, ip(p), lw + 1, JOINT[::-1], -1, cv2.LINE_AA)
 
-    # Beschriftungen mit Pillow (Gradzeichen, Kantenglättung)
+    # Labels with Pillow (degree sign, anti-aliasing)
     pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
     draw = ImageDraw.Draw(pil)
     font = ImageFont.load_default(size=max(14, int(26 * scale)))
@@ -94,7 +94,7 @@ def draw_overlay(bgr: np.ndarray, frame_lm: list | None, side: str, angles: dict
         if val is None or not pts[v]:
             continue
         text = f"{val:.0f}°"
-        # Label auf die Außenseite des Winkels setzen
+        # place the label on the outer side of the angle
         ax, ay = pts[a][0] - pts[v][0], pts[a][1] - pts[v][1]
         cx, cy = pts[c][0] - pts[v][0], pts[c][1] - pts[v][1]
         na, nc = math.hypot(ax, ay) or 1, math.hypot(cx, cy) or 1

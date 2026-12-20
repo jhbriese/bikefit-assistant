@@ -1,5 +1,5 @@
-// Dünne Hülle um die REST-API des Servers.
-import { getLang, t } from "./i18n/index.js";
+// Thin wrapper around the server's REST API.
+import { getLang, t } from "./i18n.js";
 
 async function request(method, url, body) {
   const opts = { method, headers: { "X-Lang": getLang() } };
@@ -14,7 +14,7 @@ async function request(method, url, body) {
   if (!res.ok) {
     let msg = res.statusText;
     try { msg = (await res.json()).detail || msg; } catch { /* ignore */ }
-    throw new Error(typeof msg === "string" ? msg : JSON.stringify(msg));
+    throw Object.assign(new Error(typeof msg === "string" ? msg : JSON.stringify(msg)), { status: res.status });
   }
   return res.json();
 }
@@ -32,7 +32,7 @@ export const api = {
     return get;
   })(),
 
-  /** Datei hochladen (multipart) ohne Fortschritt. */
+  /** Upload a file (multipart) without progress. */
   async uploadFile(url, file) {
     const fd = new FormData();
     fd.append("file", file);
@@ -45,7 +45,7 @@ export const api = {
     return res.json();
   },
 
-  /** Video hochladen mit Fortschrittsanzeige (0..1). */
+  /** Upload a video with progress (0..1). */
   upload(fittingId, file, { label = "", notes = "" } = {}, onProgress = () => {}) {
     return new Promise((resolve, reject) => {
       const fd = new FormData();
@@ -61,7 +61,7 @@ export const api = {
         if (xhr.status === 401) window.dispatchEvent(new CustomEvent("auth:required"));
         if (xhr.status === 413) return reject(new Error(t("upload.tooLarge")));
         let msg = xhr.statusText || t("common.errorCode", { code: xhr.status });
-        try { msg = JSON.parse(xhr.responseText).detail || msg; } catch { /* z. B. HTML-Fehlerseite des Proxys */ }
+        try { msg = JSON.parse(xhr.responseText).detail || msg; } catch { /* e.g. HTML error page of the proxy */ }
         reject(new Error(msg));
       };
       xhr.onerror = () => reject(new Error(t("upload.network")));

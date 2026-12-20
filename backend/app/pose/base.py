@@ -1,9 +1,9 @@
-"""Gemeinsame Schnittstelle für Posen-Erkennung.
+"""Common interface for pose detection.
 
-Ein Estimator liefert pro Bild ein Array (len(KEYPOINTS), 3) mit
-normalisierten Koordinaten x, y (0..1, bezogen auf Bildbreite/-höhe) und einer
-Sichtbarkeit/Konfidenz v (0..1) – oder ``None``, wenn keine Person gefunden wurde.
-Weitere Backends (z. B. Google Coral / MoveNet) können diese Klasse implementieren.
+An estimator returns an array (len(KEYPOINTS), 3) per frame with
+normalised coordinates x, y (0..1, relative to image width/height) and a
+visibility/confidence v (0..1) – or ``None`` if no person was found.
+Further backends (e.g. Google Coral / MoveNet) can implement this class.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 
 import numpy as np
 
-# Für das Bike-Fitting relevante Punkte (beide Körperseiten).
+# Points relevant for bike fitting (both sides of the body).
 KEYPOINTS: list[str] = [
     "nose",
     "left_ear", "right_ear",
@@ -32,7 +32,7 @@ class PoseEstimator(ABC):
 
     @abstractmethod
     def process(self, rgb: np.ndarray, timestamp_ms: int) -> np.ndarray | None:
-        """Ein RGB-Bild (H, W, 3, uint8) verarbeiten. Zeitstempel monoton steigend."""
+        """Process an RGB image (H, W, 3, uint8). Timestamps must increase monotonically."""
 
     def close(self) -> None:  # pragma: no cover - optional
         pass

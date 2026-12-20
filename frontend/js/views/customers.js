@@ -1,6 +1,6 @@
-// Kundenliste mit Suche.
+// Customer list with search.
 import { api } from "../api.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { clear, debounce, fmt, h } from "../ui.js";
 
 export async function customersView(app) {

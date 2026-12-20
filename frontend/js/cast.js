@@ -1,13 +1,13 @@
-// Analyse auf einem Display-PC anzeigen ("Casten").
-// Der Zustand der Player (Videos, Bild, Wiedergabe, Tempo, Overlay) wird an den Server geschickt,
-// der ihn an das Display weiterleitet. Das gewählte Display bleibt beim Wechsel zwischen
-// Einzel- und Vergleichsansicht aktiv (sessionStorage).
+// Show the analysis on a display PC ("casting").
+// The state of the players (videos, frame, playback, speed, overlay) is sent to the server,
+// which forwards it to the display. The chosen display stays active when switching between
+// single and comparison view (sessionStorage).
 import { api } from "./api.js";
-import { t } from "./i18n/index.js";
+import { t } from "./i18n.js";
 import { clear, h, toast } from "./ui.js";
 
 const KEY = "bikefit.cast";
-const HEARTBEAT = 1000;   // ms – während der Wiedergabe Position nachführen
+const HEARTBEAT = 1000;   // ms – keep the position in sync during playback
 
 function getTarget() {
   try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; }
@@ -18,7 +18,7 @@ function setTarget(d) {
 }
 
 /**
- * Button + Menü zum Anzeigen auf einem Display. Gibt {el, destroy} zurück.
+ * Button + menu for showing on a display. Returns {el, destroy}.
  * @param players  AnalysisPlayer[]
  * @param mode     "video" | "compare"
  */
@@ -28,7 +28,7 @@ export function castControl(players, mode) {
 
   const label = h("span");
   const icon = h("span.cast-icon");
-  // Bildschirm-Symbol als SVG (Sonderzeichen fehlen in manchen Schriftarten)
+  // screen symbol as SVG (some fonts lack the special character)
   icon.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>';
   const btn = h("button.btn.cast-btn", { type: "button", title: t("cast.hint"), onclick: (e) => { e.stopPropagation(); toggleMenu(); } },
     icon, label);
@@ -54,7 +54,7 @@ export function castControl(players, mode) {
     if (!target) return;
     if (inflight) { again = true; return; }
     const st = state();
-    // nur bei Änderung senden; während der Wiedergabe zusätzlich regelmäßig (Position, force)
+    // send only on changes; during playback also at regular intervals (position, force)
     const sig = JSON.stringify({ ...st, videos: st.videos.map((v) => [v.id, v.rev, st.playing ? 0 : v.frame]) });
     if (!force && sig === lastSent) return;
     lastSent = sig;
@@ -65,7 +65,7 @@ export function castControl(players, mode) {
       btn.title = res.online ? t("cast.hint") : t("cast.offline");
     } catch (e) {
       toast(e.message, "error");
-      if (/404|nicht gefunden|not found/i.test(e.message)) stop(false);
+      if (e.status === 404) stop(false);
     } finally {
       inflight = false;
       if (again) { again = false; send(); }
@@ -76,7 +76,7 @@ export function castControl(players, mode) {
   const events = ["play", "pause", "seeked", "ratechange"];
   function attach() {
     for (const p of players) for (const ev of events) p.videoEl.addEventListener(ev, soon);
-    // Overlay-Schalter, Wechsel zwischen Bildern im Stand und Herzschlag während der Wiedergabe
+    // overlay toggle, stepping through frames while paused, and heartbeat during playback
     let lastBeat = 0;
     beat = setInterval(() => {
       if (!players.some((p) => p.playing)) return send();

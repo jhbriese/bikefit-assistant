@@ -1,4 +1,4 @@
-# Beispiel für Docker Compose (z. B. Unraid "Compose Manager" Plugin).
+# Example for Docker Compose (e.g. Unraid "Compose Manager" plugin).
 #   docker compose up -d --build
 services:
   bikefit:
@@ -12,11 +12,11 @@ services:
       PUID: "99"
       PGID: "100"
       TZ: "Europe/Berlin"
-      # Erster Administrator (nur beim allerersten Start; danach in der App verwaltbar).
-      # Alternativ leer lassen und das Konto im Browser anlegen.
+      # First administrator (very first start only; managed in the app afterwards).
+      # Or leave empty and create the account in the browser.
       BIKEFIT_ADMIN_USER: "admin"
       BIKEFIT_ADMIN_PASSWORD: ""
-      # Proxys, deren X-Forwarded-*-Headern vertraut wird (Nginx Proxy Manager).
+      # Proxies whose X-Forwarded-* headers are trusted (Nginx Proxy Manager).
       FORWARDED_ALLOW_IPS: "*"
     volumes:
       - /mnt/user/appdata/bikefit/data:/data

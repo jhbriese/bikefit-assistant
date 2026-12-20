@@ -1,9 +1,9 @@
-"""Benutzerverwaltung und Anmeldung.
+"""User management and sign-in.
 
-- Passwörter: scrypt (Standardbibliothek), mit Salt
-- Sitzungen: zufälliges Token im HttpOnly-Cookie, in der DB nur als SHA-256-Hash
-- Rollen: ``admin`` (alles inkl. Benutzerverwaltung) und ``fitter``
-- Schutz gegen Durchprobieren: Sperre nach mehreren Fehlversuchen
+- passwords: scrypt (standard library), salted
+- sessions: random token in an HttpOnly cookie, stored in the DB only as SHA-256 hash
+- roles: ``admin`` (everything incl. user management) and ``fitter``
+- protection against guessing: lockout after several failed attempts
 """
 from __future__ import annotations
 
@@ -17,9 +17,9 @@ import threading
 import time
 from datetime import datetime, timedelta
 
-from fastapi import HTTPException, Request, Response
+from fastapi import Request, Response
 
-from . import db
+from . import db, i18n
 
 log = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ SESSION_DAYS = int(os.environ.get("BIKEFIT_SESSION_DAYS", "30"))
 ROLES = ("admin", "fitter")
 MIN_PASSWORD = 8
 
-# --------------------------------------------------------------------------- Passwörter
+# --------------------------------------------------------------------------- passwords
 
 _N, _R, _P = 2**14, 8, 1
 
@@ -49,15 +49,15 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-_DUMMY_HASH = hash_password(secrets.token_hex(8))  # gleiche Laufzeit bei unbekanntem Benutzer
+_DUMMY_HASH = hash_password(secrets.token_hex(8))  # same response time for unknown users
 
 
 def check_password_rules(password: str) -> None:
     if len(password or "") < MIN_PASSWORD:
-        raise HTTPException(400, f"Das Passwort muss mindestens {MIN_PASSWORD} Zeichen lang sein")
+        raise i18n.error(400, "error.password_short", n=MIN_PASSWORD)
 
 
-# --------------------------------------------------------------------------- Fehlversuche
+# --------------------------------------------------------------------------- failed attempts
 
 _fail_lock = threading.Lock()
 _failures: dict[str, list[float]] = {}
@@ -82,7 +82,7 @@ def _clear_failures(key: str) -> None:
         _failures.pop(key, None)
 
 
-# --------------------------------------------------------------------------- Benutzer
+# --------------------------------------------------------------------------- users
 
 def public_user(u: dict) -> dict:
     return {k: u[k] for k in ("id", "username", "display_name", "role", "active", "last_login", "created_at")}
@@ -95,12 +95,12 @@ def user_count() -> int:
 def create_user(username: str, password: str, display_name: str = "", role: str = "fitter") -> dict:
     username = (username or "").strip()
     if not username:
-        raise HTTPException(400, "Benutzername fehlt")
+        raise i18n.error(400, "error.username_missing")
     if role not in ROLES:
-        raise HTTPException(400, "Unbekannte Rolle")
+        raise i18n.error(400, "error.role_unknown")
     check_password_rules(password)
     if db.fetch_one("SELECT id FROM users WHERE username = ?", (username,)):
-        raise HTTPException(409, "Benutzername ist bereits vergeben")
+        raise i18n.error(409, "error.username_taken")
     uid = db.insert("users", {
         "username": username, "display_name": (display_name or username).strip(),
         "password_hash": hash_password(password), "role": role, "active": 1, "created_at": db.now(),
@@ -109,15 +109,15 @@ def create_user(username: str, password: str, display_name: str = "", role: str 
 
 
 def bootstrap_admin() -> None:
-    """Ersten Administrator aus Umgebungsvariablen anlegen (nur wenn noch kein Benutzer existiert)."""
+    """Create the first administrator from environment variables (only if there are no users yet)."""
     pw = os.environ.get("BIKEFIT_ADMIN_PASSWORD")
     if pw and user_count() == 0:
         name = os.environ.get("BIKEFIT_ADMIN_USER", "admin")
         create_user(name, pw, "Administrator", "admin")
-        log.info("Administrator '%s' aus Umgebungsvariablen angelegt", name)
+        log.info("Administrator '%s' created from environment variables", name)
 
 
-# --------------------------------------------------------------------------- Sitzungen
+# --------------------------------------------------------------------------- sessions
 
 def _token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
@@ -126,16 +126,16 @@ def _token_hash(token: str) -> str:
 def login(request: Request, response: Response, username: str, password: str) -> dict:
     ip = request.client.host if request.client else "?"
     key = f"{ip}|{(username or '').lower()}"
-    ukey = f"user|{(username or '').lower()}"  # zusätzlich je Benutzer (falls IPs wechseln)
+    ukey = f"user|{(username or '').lower()}"  # additionally per user (in case the IP changes)
     if _too_many(key) or _too_many(ip, MAX_FAILURES * 2) or _too_many(ukey, MAX_FAILURES * 2):
-        raise HTTPException(429, "Zu viele Fehlversuche – bitte in einigen Minuten erneut versuchen")
+        raise i18n.error(429, "error.too_many_attempts")
     u = db.fetch_one("SELECT * FROM users WHERE username = ?", ((username or "").strip(),))
     ok = verify_password(password or "", u["password_hash"] if u else _DUMMY_HASH)
     if not u or not ok or not u["active"]:
         for k in (key, ip, ukey):
             _register_failure(k)
-        log.warning("Fehlgeschlagene Anmeldung für '%s' von %s", username, ip)
-        raise HTTPException(401, "Benutzername oder Passwort falsch")
+        log.warning("Failed sign-in for '%s' from %s", username, ip)
+        raise i18n.error(401, "error.login_failed")
     _clear_failures(key)
     start_session(request, response, u["id"])
     db.update("users", u["id"], {"last_login": db.now()})
@@ -183,12 +183,12 @@ def current_user(request: Request) -> dict | None:
     return row
 
 
-# --------------------------------------------------------------------------- Abhängigkeiten
+# --------------------------------------------------------------------------- dependencies
 
 def require_user(request: Request) -> dict:
     u = getattr(request.state, "user", None) or current_user(request)
     if not u:
-        raise HTTPException(401, "Nicht angemeldet")
+        raise i18n.error(401, "error.not_signed_in")
     request.state.user = u
     return u
 
@@ -196,5 +196,5 @@ def require_user(request: Request) -> dict:
 def require_admin(request: Request) -> dict:
     u = require_user(request)
     if u["role"] != "admin":
-        raise HTTPException(403, "Nur für Administratoren")
+        raise i18n.error(403, "error.admin_only")
     return u

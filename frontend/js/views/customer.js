@@ -1,6 +1,6 @@
-// Kundendaten bearbeiten und Fittings des Kunden.
+// Edit customer data and list the customer's fittings.
 import { api } from "../api.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { clear, confirmDialog, fmt, formFields, h, toast } from "../ui.js";
 
 const fields = () => [

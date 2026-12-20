@@ -1,8 +1,8 @@
-// Mehrere Videos nebeneinander vergleichen.
+// Compare several videos side by side.
 import { api } from "../api.js";
 import { castControl } from "../cast.js";
 import { lineChart } from "../chart.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
 import { clear, fmt, h } from "../ui.js";
@@ -20,7 +20,7 @@ export async function compareView(app, idList) {
   const colors = themeColors();
   const players = datas.map((d) => new AnalysisPlayer(d));
 
-  // ------------------------------------------------------------ Kacheln
+  // ------------------------------------------------------------ tiles
   const tiles = players.map((p, i) => {
     const live = h("div.mini-angles");
     p.onFrame((f) => {
@@ -43,7 +43,7 @@ export async function compareView(app, idList) {
     p.seekFrame(p.meta.report_frame ?? p.analysis.report_frame ?? p.analysis.cycles[0]?.bdc ?? 0);
   });
 
-  // ------------------------------------------------------------ Profil-Diagramm
+  // ------------------------------------------------------------ profile chart
   const chartBox = h("div");
   let profileKey = "knee";
   function drawProfile() {

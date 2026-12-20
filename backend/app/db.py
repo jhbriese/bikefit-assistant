@@ -1,4 +1,4 @@
-"""SQLite-Datenhaltung (Standardbibliothek, keine zusätzliche Abhängigkeit)."""
+"""SQLite storage (standard library, no additional dependency)."""
 from __future__ import annotations
 
 import json
@@ -117,13 +117,13 @@ def init() -> None:
     config.ensure_dirs()
     _con = _connect()
     with _lock:
-        # eine Transaktion statt vieler einzelner Schreibvorgänge (schneller auf FUSE/Netzlaufwerken)
+        # one transaction instead of many single writes (faster on FUSE/network drives)
         _con.executescript(f"BEGIN;\n{SCHEMA}\nCOMMIT;")
 
 
 @contextmanager
 def cursor() -> Iterator[sqlite3.Cursor]:
-    assert _con is not None, "db.init() wurde nicht aufgerufen"
+    assert _con is not None, "db.init() has not been called"
     with _lock:
         cur = _con.cursor()
         try:

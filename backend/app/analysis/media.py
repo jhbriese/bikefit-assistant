@@ -1,4 +1,4 @@
-"""Video-Hilfsfunktionen: Umwandlung in browserkompatibles H.264-MP4, Frames lesen."""
+"""Video helpers: conversion to browser-compatible H.264 MP4, reading frames."""
 from __future__ import annotations
 
 import shutil
@@ -15,17 +15,17 @@ def ffmpeg_exe() -> str:
     exe = shutil.which("ffmpeg")
     if exe:
         return exe
-    import imageio_ffmpeg  # liefert eine eigene ffmpeg-Binary mit
+    import imageio_ffmpeg  # ships its own ffmpeg binary
 
     return imageio_ffmpeg.get_ffmpeg_exe()
 
 
 def transcode(src: Path, dst: Path) -> None:
-    """iPad-Videos (HEVC/MOV, ggf. gedreht) in H.264-MP4 mit konstanter Bildrate umwandeln.
+    """Convert iPad videos (HEVC/MOV, possibly rotated) to H.264 MP4 with a constant frame rate.
 
-    - Drehung aus den Metadaten wird angewendet (Hoch-/Querformat stimmt immer)
-    - konstante Bildrate, damit Frame-Index = Zeit * fps exakt passt
-    - kein Ton, faststart für schnelles Abspielen im Browser
+    - rotation from the metadata is applied (portrait/landscape is always right)
+    - constant frame rate so that frame index = time * fps is exact
+    - no sound, faststart for quick playback in the browser
     """
     vcfg = config.settings().get("video", {})
     m = int(vcfg.get("max_dimension", 1920))
@@ -45,14 +45,14 @@ def transcode(src: Path, dst: Path) -> None:
     proc = subprocess.run(cmd, capture_output=True, text=True)
     if proc.returncode != 0:
         tmp.unlink(missing_ok=True)
-        raise RuntimeError(f"Video konnte nicht umgewandelt werden: {proc.stderr.strip()[-500:]}")
+        raise RuntimeError(f"error.video_convert|{proc.stderr.strip()[-400:]}")
     tmp.replace(dst)
 
 
 def probe(path: Path) -> dict:
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
-        raise RuntimeError("Video kann nicht geöffnet werden")
+        raise RuntimeError("error.video_open")
     info = {
         "fps": float(cap.get(cv2.CAP_PROP_FPS) or 30.0),
         "width": int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
@@ -64,7 +64,7 @@ def probe(path: Path) -> dict:
 
 
 def read_frame(path: Path, index: int) -> np.ndarray | None:
-    """Einzelbild (BGR) lesen."""
+    """Read a single frame (BGR)."""
     cap = cv2.VideoCapture(str(path))
     try:
         cap.set(cv2.CAP_PROP_POS_FRAMES, max(0, index))

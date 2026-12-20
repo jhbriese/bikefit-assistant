@@ -1,8 +1,8 @@
-"""Display-PC: zeigt die Analyse an, die ein Tablet/Analyse-PC gerade steuert.
+"""Display PC: shows the analysis currently controlled by a tablet/analysis PC.
 
-- Jedes Display hat einen eigenen API-Key (in der DB nur als SHA-256-Hash).
-- Der steuernde Client schickt seinen Zustand (Videos, Bild, Wiedergabe) an den Server,
-  der ihn per Server-Sent Events an alle offenen Seiten dieses Displays verteilt.
+- Every display has its own API key (stored in the DB only as SHA-256 hash).
+- The controlling client sends its state (videos, frame, playback) to the server,
+  which distributes it to all open pages of this display via server-sent events.
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def public(d: dict) -> dict:
 
 
 class Hub:
-    """Aktueller Zustand je Display und offene Verbindungen (Queues der SSE-Streams)."""
+    """Current state per display and open connections (queues of the SSE streams)."""
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -86,7 +86,7 @@ class Hub:
         return state
 
     def kick(self, did: int) -> None:
-        """Display wurde gelöscht oder hat einen neuen Schlüssel: Verbindungen beenden."""
+        """Display was deleted or got a new key: close its connections."""
         with self._lock:
             subs = list(self._subs.get(did, ()))
             self._states.pop(did, None)
@@ -97,7 +97,7 @@ class Hub:
 def _put(q: asyncio.Queue, item) -> None:
     try:
         q.put_nowait(item)
-    except asyncio.QueueFull:  # langsamer Empfänger: ältesten Zustand verwerfen
+    except asyncio.QueueFull:  # slow receiver: drop the oldest state
         try:
             q.get_nowait()
         except asyncio.QueueEmpty:

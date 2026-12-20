@@ -1,4 +1,4 @@
-"""Display-PC: Schlüssel und Verteilung des Zustands."""
+"""Display PC: keys and distribution of the state."""
 import asyncio
 import sys
 import unittest

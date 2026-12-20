@@ -1,4 +1,4 @@
-# Baut das Container-Image und veröffentlicht es in der GitHub Container Registry (ghcr.io).
+# Builds the container image and publishes it to the GitHub Container Registry (ghcr.io).
 name: Docker-Image
 
 on:

@@ -1,12 +1,11 @@
-# Logo und Name
+# Logo and name
 
-Name und Logo **„BikeFit Assist“** (alle Dateien in diesem Ordner sowie die daraus erzeugten
-`frontend/assets/logo-*.png`, `favicon.ico` und `icon-*.png`) sind **nicht** Teil der AGPL-Lizenz
-des Projekts.
+The name and logo **“BikeFit Assist”** (all files in this folder and the files generated from them:
+`frontend/assets/logo-*.png`, `favicon.ico` and `icon-*.png`) are **not** covered by the AGPL license
+of the project.
 
-© Jan-Hendrik Briese. Alle Rechte vorbehalten.
+© Jan-Hendrik Briese. All rights reserved.
 
-Sie dürfen unverändert genutzt werden, um diese Software selbst zu betreiben oder unverändert
-weiterzugeben. Für veränderte Versionen (Forks), die anderen angeboten werden, bitte eigenen Namen
-und eigenes Logo verwenden – die Dateien einfach in diesem Ordner ersetzen und
-`python scripts/make_icons.py` ausführen.
+They may be used unchanged to run this software yourself or to pass it on unchanged. For modified
+versions (forks) offered to others, please use your own name and logo – just replace the files in
+this folder and run `python scripts/make_icons.py`.

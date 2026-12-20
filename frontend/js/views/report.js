@@ -1,8 +1,8 @@
-// Abschlussbericht für den Kunden (druckbar / als PDF speicherbar).
+// Final report for the customer (printable / can be saved as PDF).
 import { api } from "../api.js";
 import { lineChart } from "../chart.js";
-import { t, tl } from "../i18n/index.js";
-import { bikeTypeLabel } from "../i18n/bike.js";
+import { t } from "../i18n.js";
+import { bikeTypeLabel } from "../bike.js";
 import { clear, fmt, h, parseNum, rate } from "../ui.js";
 import { fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
 import { visibleMetrics } from "./shared.js";
@@ -16,7 +16,7 @@ export async function reportView(app, id) {
   const beforeColor = css.getPropertyValue("--v1").trim();
   const afterColor = css.getPropertyValue("--v2").trim();
 
-  // ------------------------------------------------------------ Vermessung
+  // ------------------------------------------------------------ measurements
   const mb = f.measurements_before || {}, ma = f.measurements_after || {};
   const measureRows = cfg.measurements.groups.flatMap((g) => g.fields
     .filter((fl) => mb[fl.key] || ma[fl.key])
@@ -24,18 +24,18 @@ export async function reportView(app, id) {
       const a = parseNum(mb[fl.key]), b = parseNum(ma[fl.key]);
       const d = a != null && b != null ? b - a : null;
       return h("tr",
-        h("td", tl(fl.label)),
+        h("td", fl.label),
         h("td.num", fmtM(mb[fl.key], fl.unit)),
         h("td.num", fmtM(ma[fl.key], fl.unit)),
         h(`td.num.delta${d ? ".changed" : ""}`, d == null ? "" : d === 0 ? "–" : `${d > 0 ? "+" : ""}${fmt.num(d, Number.isInteger(d) ? 0 : 1)} ${fl.unit}`));
     }));
 
-  // ------------------------------------------------------------ Winkel
+  // ------------------------------------------------------------ angles
   const metricRows = visibleMetrics(cfg, f.bike_type).filter((m) => m.key !== "cadence").map((m) => {
     const a = first?.summary?.[m.key]?.mean, b = last?.summary?.[m.key]?.mean;
     if (a == null && b == null) return null;
     return h("tr",
-      h("td", tl(m.label)),
+      h("td", m.label),
       h("td.num.muted", m.target ? `${m.target[0]}–${m.target[1]}°` : ""),
       h(`td.num.val.${rate(a, m.target)}`, a == null ? "–" : `${fmt.num(a, 0)}°`),
       last ? h(`td.num.val.${rate(b, m.target)}`, b == null ? "–" : `${fmt.num(b, 0)}°`) : null,

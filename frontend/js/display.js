@@ -1,7 +1,7 @@
-// Display-PC: zeigt an, was am Tablet/Analyse-PC gerade analysiert wird.
-// Anmeldung per API-Key: display.html#key=bfd_… (wird danach aus der Adresse entfernt).
+// Display PC: shows what is currently being analysed on the tablet/analysis PC.
+// Sign-in by API key: display.html#key=bfd_… (removed from the address afterwards).
 import { api } from "./api.js";
-import { initLang, t } from "./i18n/index.js";
+import { getLang, initLang, t } from "./i18n.js";
 import { themeColors } from "./overlay.js";
 import { AnalysisPlayer, loadVideoData } from "./player.js";
 import { registerServiceWorker } from "./pwa.js";
@@ -17,15 +17,15 @@ const fsBtn = h("button.btn.d-fs", { type: "button", onclick: () => toggleFullsc
 let me = null;
 let es = null;
 let players = [];
-let shownKey = "";     // welche Videos (inkl. Stand der Analyse) gerade aufgebaut sind
+let shownKey = "";     // which videos (incl. analysis revision) are currently set up
 let buildToken = 0;
 let lastState = null;
 
-// --------------------------------------------------------------------------- Start / Anmeldung
+// --------------------------------------------------------------------------- start / sign-in
 
 async function init() {
   const st = await api.get("/api/auth/status").catch(() => null);
-  initLang(st?.language);
+  await initLang(st);
   registerServiceWorker();
   document.body.append(status, fsBtn);
   fsBtn.textContent = t("display.fullscreen");
@@ -33,7 +33,7 @@ async function init() {
 
   const key = new URLSearchParams(location.hash.slice(1)).get("key");
   if (key) {
-    history.replaceState(null, "", location.pathname);  // Schlüssel nicht in der Adresszeile stehen lassen
+    history.replaceState(null, "", location.pathname);  // do not leave the key in the address bar
     return login(key);
   }
   connect();
@@ -52,7 +52,7 @@ async function connect() {
   setStatus("connecting");
   let res;
   try {
-    res = await fetch("/api/display/me", { headers: { "X-Lang": document.documentElement.lang } });
+    res = await fetch("/api/display/me", { headers: { "X-Lang": getLang() } });
   } catch {
     setStatus("offline");
     return setTimeout(connect, 5000);
@@ -77,7 +77,7 @@ function openStream() {
   });
   es.onerror = () => {
     setStatus("offline");
-    // Browser verbindet sich selbst neu; ist die Verbindung endgültig zu (z. B. 401), neu prüfen
+    // the browser reconnects by itself; if the connection is closed for good (e.g. 401), check again
     if (es.readyState === EventSource.CLOSED) setTimeout(connect, 3000);
   };
 }
@@ -96,7 +96,7 @@ function showKeyForm(message) {
   input.focus();
 }
 
-// --------------------------------------------------------------------------- Anzeige
+// --------------------------------------------------------------------------- content
 
 function showIdle() {
   destroyPlayers();
@@ -172,7 +172,7 @@ async function build(st, token) {
   }
 }
 
-/** Wiedergabe an den Zustand des steuernden Geräts angleichen. */
+/** Bring playback in line with the state of the controlling device. */
 function sync(st) {
   if (!st || !players.length) return;
   const lag = Math.min(0.5, Math.max(0, Date.now() / 1000 - (st.server_time || 0)));
@@ -197,7 +197,7 @@ function destroyPlayers() {
   players = [];
 }
 
-// --------------------------------------------------------------------------- Bedienelemente
+// --------------------------------------------------------------------------- controls
 
 function setStatus(s) {
   status.dataset.state = s;
@@ -210,7 +210,7 @@ function toggleFullscreen() {
 }
 
 function setupChrome() {
-  // Vollbild-Knopf nur bei Mausbewegung einblenden
+  // show the full-screen button only when the mouse moves
   let hideTimer;
   const show = () => {
     document.body.classList.add("show-ui");
@@ -222,7 +222,7 @@ function setupChrome() {
   document.addEventListener("fullscreenchange", () => {
     fsBtn.textContent = document.fullscreenElement ? t("display.exitFullscreen") : t("display.fullscreen");
   });
-  // Bildschirm nicht abschalten lassen (nur über HTTPS verfügbar)
+  // keep the screen on (only available over HTTPS)
   const wake = () => navigator.wakeLock?.request("screen").catch(() => {});
   wake();
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake());

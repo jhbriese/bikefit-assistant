@@ -1,4 +1,4 @@
-"""Passwort-Hashing der Benutzerverwaltung."""
+"""Password hashing of the user management."""
 import sys
 import unittest
 from pathlib import Path

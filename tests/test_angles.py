@@ -1,4 +1,4 @@
-"""Prüft Winkel- und Zyklusberechnung mit einer synthetischen Tretbewegung.
+"""Checks angle and cycle calculation with a synthetic pedalling motion.
 
     python -m unittest discover tests
 """
@@ -16,7 +16,7 @@ from app.pose.base import KEYPOINTS, KP_INDEX  # noqa: E402
 
 THIGH, SHANK, CRANK = 0.43, 0.43, 0.17
 HIP = np.array([0.40, 0.30])
-BB = np.array([0.55, 0.92])  # Tretlager (Bildkoordinaten, y nach unten)
+BB = np.array([0.55, 0.92])  # bottom bracket (image coordinates, y downwards)
 
 
 def knee_pos(hip, ankle):
@@ -24,7 +24,7 @@ def knee_pos(hip, ankle):
     a = (THIGH**2 - SHANK**2 + d**2) / (2 * d)
     hgt = math.sqrt(max(THIGH**2 - a**2, 0))
     u = (ankle - hip) / d
-    perp = np.array([u[1], -u[0]])  # Knie zeigt nach vorne (rechts)
+    perp = np.array([u[1], -u[0]])  # knee points forward (right)
     p = hip + a * u + hgt * perp
     if p[0] < hip[0]:
         p = hip + a * u - hgt * perp
@@ -34,7 +34,7 @@ def knee_pos(hip, ankle):
 def synth(fps=60.0, seconds=10.0, rpm=90.0):
     n = int(fps * seconds)
     lm = np.zeros((n, len(KEYPOINTS), 3))
-    lm[:, :, 2] = 0.1  # linke Seite kaum sichtbar
+    lm[:, :, 2] = 0.1  # left side barely visible
     expected = []
     for i in range(n):
         phi = 2 * math.pi * rpm / 60 * i / fps
@@ -71,7 +71,7 @@ class AngleTests(unittest.TestCase):
         lm = A.smooth_landmarks(self.lm, self.fps, 0.5)
         ang = A.compute_angles(lm, 1000, 1000, "right")
         cycles = A.detect_cycles(ang["knee"], self.fps)
-        self.assertGreaterEqual(len(cycles), 13)  # 15 Umdrehungen in 10 s
+        self.assertGreaterEqual(len(cycles), 13)  # 15 strokes in 10 s
         s = A.summarize(ang, cycles, self.fps)
         self.assertAlmostEqual(s["cadence"]["mean"], 90, delta=1.5)
         self.assertAlmostEqual(s["knee_ext"]["mean"], self.expected.max(), delta=0.7)
@@ -80,7 +80,7 @@ class AngleTests(unittest.TestCase):
         self.assertEqual(len(prof["knee"]), 101)
 
     def test_non_square_pixels(self):
-        # Normalisierte Koordinaten bei 16:9 -> Winkel müssen in Pixeln berechnet werden
+        # Normalised coordinates at 16:9 -> angles must be calculated in pixels
         lm = self.lm.copy()
         lm[..., 0] = lm[..., 0] * 1000 / 1920
         ang = A.compute_angles(lm, 1920, 1000, "right")

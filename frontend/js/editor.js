@@ -1,15 +1,15 @@
-// Gelenkpunkte mit Maus oder Finger verschieben.
-// Im Bearbeiten-Modus pausiert das Video; ein Punkt wird angefasst und gezogen.
-// Eine Lupe zeigt den Bereich unter dem Finger vergrößert.
+// Move joint points with mouse or finger.
+// In edit mode the video is paused; a point is grabbed and dragged.
+// A loupe magnifies the area under the finger.
 import { h } from "./ui.js";
 
 const ZOOM = 3;
-const LOUPE = 150; // CSS-Pixel
+const LOUPE = 150; // CSS pixels
 
 export class PoseEditor {
   /**
    * @param player  AnalysisPlayer
-   * @param onChange Aufruf nach jeder Änderung (z. B. Buttons aktivieren)
+   * @param onChange called after every change (e.g. to enable buttons)
    */
   constructor(player, onChange = () => {}) {
     this.player = player;
@@ -72,19 +72,19 @@ export class PoseEditor {
     const p = this.player;
     if (p.playing) p.pause();
     const [x, y] = this._pos(e);
-    // Finger verdecken den Punkt -> größerer Fangradius
+    // fingers cover the point -> larger catch radius
     const name = p.jointAt(x, y, e.pointerType === "mouse" ? 20 : 40);
     if (!name) return;
     e.preventDefault();
     const side = p.analysis.side;
-    // Punkte eines anderen Bildes verwerfen: Korrekturen gelten immer für ein Bild
+    // discard points of another frame: corrections always apply to one frame
     if (p.edits && p.edits.frame !== p.frame) p.edits = null;
     p.edits ??= { frame: p.frame, points: {} };
     const pos = p.rect;
     const kp = `${side}_${name}`;
     const fr = p.frameData();
     const k = p.pose.keypoints.indexOf(kp) * 3;
-    // Abstand Finger <-> Punkt merken, damit der Punkt nicht unter den Finger springt
+    // remember the distance finger <-> point so that the point does not jump under the finger
     const px = pos.x + fr[k] * pos.w, py = pos.y + fr[k + 1] * pos.h;
     this.drag = { kp, name, dx: px - x, dy: py - y, id: e.pointerId };
     p.activeJoint = name;
@@ -124,7 +124,7 @@ export class PoseEditor {
     this.onChange();
   }
 
-  /** Vergrößerter Ausschnitt um den Punkt, in der Ecke gegenüber dem Finger. */
+  /** Magnified section around the point, in the corner opposite the finger. */
   _drawLoupe(cx, cy, fingerX) {
     const p = this.player;
     const v = p.videoEl;
@@ -137,19 +137,19 @@ export class PoseEditor {
     lc.hidden = false;
     const ctx = lc.getContext("2d");
     const r = p.rect;
-    const scale = v.videoWidth / r.w;           // CSS-Pixel -> Videopixel
-    const src = (LOUPE / ZOOM) * scale;         // Ausschnittgröße in Videopixeln
+    const scale = v.videoWidth / r.w;           // CSS pixels -> video pixels
+    const src = (LOUPE / ZOOM) * scale;         // size of the section in video pixels
     const sx = (cx - r.x) * scale - src / 2, sy = (cy - r.y) * scale - src / 2;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = "#000";
     ctx.fillRect(0, 0, lc.width, lc.height);
     ctx.drawImage(v, sx, sy, src, src, 0, 0, lc.width, lc.height);
-    // Overlay-Canvas im selben Ausschnitt darüber legen (Linien und Punkte)
+    // draw the same section of the overlay canvas on top (lines and points)
     const oc = p.canvas;
     const os = oc.width / p.el.clientWidth;
     const osrc = (LOUPE / ZOOM) * os;
     ctx.drawImage(oc, cx * os - osrc / 2, cy * os - osrc / 2, osrc, osrc, 0, 0, lc.width, lc.height);
-    // Fadenkreuz
+    // crosshair
     const m = lc.width / 2;
     ctx.strokeStyle = "rgba(255,255,255,.9)";
     ctx.lineWidth = dpr;
