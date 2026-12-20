@@ -1,8 +1,8 @@
-"""Selbstsigniertes Zertifikat für den optionalen HTTPS-Betrieb erzeugen.
+"""Create a self-signed certificate for optional HTTPS operation.
 
-Benötigt:  pip install cryptography
-Danach:    python run.py --https
-Hinweis:   Für die Videoaufnahme ist HTTPS NICHT nötig (die iPad-Kamera-App wird verwendet).
+Requires:  pip install cryptography
+Then:      python run.py --https
+Note:      HTTPS is NOT needed for recording videos (the iPad camera app is used).
 """
 import datetime
 import ipaddress
@@ -34,4 +34,4 @@ cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_ke
         .sign(key, hashes.SHA256()))
 (out / "key.pem").write_bytes(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL, serialization.NoEncryption()))
 (out / "cert.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
-print(f"Zertifikat erstellt in {out} (gültig für localhost und {ip})")
+print(f"Certificate created in {out} (valid for localhost and {ip})")

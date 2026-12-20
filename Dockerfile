@@ -1,4 +1,4 @@
-# BikeFit Assistant – Container-Image
+# BikeFit Assistant – container image
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -17,7 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PGID=100 \
     UMASK=002
 
-# Laufzeitbibliotheken für MediaPipe/OpenCV (EGL/GLES werden auch ohne GPU geladen)
+# Runtime libraries for MediaPipe/OpenCV (EGL/GLES are loaded even without a GPU)
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libgl1 libegl1 libgles2 libglib2.0-0 \
  && rm -rf /var/lib/apt/lists/*
@@ -26,13 +26,14 @@ WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt
 RUN pip install -r backend/requirements.txt
 
-# Posen-Modelle ins Image legen -> Betrieb komplett offline möglich
+# Put the pose models into the image -> works completely offline
 COPY docker/download_models.py /tmp/download_models.py
 RUN python /tmp/download_models.py && rm /tmp/download_models.py
 
 COPY backend backend
 COPY frontend frontend
 COPY config config
+COPY locales locales
 COPY run.py run.py
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod 755 /entrypoint.sh && python -m compileall -q backend

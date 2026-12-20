@@ -1,0 +1,2045 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BikeFit Assist\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Language-Name: Deutsch\n"
+"X-Locale: de-DE\n"
+
+#. Loading …
+msgid "common.loading"
+msgstr "Lädt …"
+
+#. Error
+msgid "common.error"
+msgstr "Fehler"
+
+#. Error {code}
+msgid "common.errorCode"
+msgstr "Fehler {code}"
+
+#. Back to overview
+msgid "common.toOverview"
+msgstr "Zur Übersicht"
+
+#. Server not reachable
+msgid "common.serverDown"
+msgstr "Server nicht erreichbar"
+
+#. Save
+msgid "common.save"
+msgstr "Speichern"
+
+#. Saved
+msgid "common.saved"
+msgstr "Gespeichert"
+
+#. Saving …
+msgid "common.saving"
+msgstr "Speichert …"
+
+#. Saving failed: {msg}
+msgid "common.saveFailed"
+msgstr "Speichern fehlgeschlagen: {msg}"
+
+#. Cancel
+msgid "common.cancel"
+msgstr "Abbrechen"
+
+#. Delete
+msgid "common.delete"
+msgstr "Löschen"
+
+#. Edit
+msgid "common.edit"
+msgstr "Bearbeiten"
+
+#. Overwrite
+msgid "common.overwrite"
+msgstr "Überschreiben"
+
+#. Before
+msgid "common.before"
+msgstr "Vorher"
+
+#. After
+msgid "common.after"
+msgstr "Nachher"
+
+#. Back to fitting
+msgid "common.backToFitting"
+msgstr "Zurück zum Fitting"
+
+#. Administrators only.
+msgid "common.adminOnly"
+msgstr "Nur für Administratoren."
+
+#. Customers
+msgid "nav.customers"
+msgstr "Kunden"
+
+#. Users
+msgid "nav.users"
+msgstr "Benutzer"
+
+#. Settings
+msgid "nav.settings"
+msgstr "Einstellungen"
+
+#. Sign out
+msgid "nav.logout"
+msgstr "Abmelden"
+
+#. Username
+msgid "login.username"
+msgstr "Benutzername"
+
+#. Password
+msgid "login.password"
+msgstr "Passwort"
+
+#. Repeat password
+msgid "login.passwordRepeat"
+msgstr "Passwort wiederholen"
+
+#. Display name (e.g. first and last name)
+msgid "login.displayName"
+msgstr "Anzeigename (z. B. Vor- und Nachname)"
+
+#. Sign in
+msgid "login.submit"
+msgstr "Anmelden"
+
+#. Create administrator
+msgid "login.createAdmin"
+msgstr "Administrator anlegen"
+
+#. Welcome! First create an administrator account. You can then use it to add more users.
+msgid "login.setupHint"
+msgstr ""
+"Willkommen! Legen Sie zuerst ein Administrator-Konto an. Damit können Sie anschließend weitere Benutzer "
+"anlegen."
+
+#. At least 8 characters.
+msgid "login.min8"
+msgstr "Mindestens 8 Zeichen."
+
+#. Please sign in again
+msgid "login.again"
+msgstr "Bitte erneut anmelden"
+
+#. Administrator
+msgid "role.admin"
+msgstr "Administrator"
+
+#. Fitter
+msgid "role.fitter"
+msgstr "Fitter"
+
+#. Waiting for analysis
+msgid "status.queued"
+msgstr "Wartet auf Analyse"
+
+#. Analysing {p} %
+msgid "status.processing"
+msgstr "Analyse {p} %"
+
+#. Analysed
+msgid "status.done"
+msgstr "Analysiert"
+
+#. Error
+msgid "status.error"
+msgstr "Fehler"
+
+#. File too large – increase the proxy upload limit (client_max_body_size)
+msgid "upload.tooLarge"
+msgstr "Datei zu groß – Upload-Limit des Proxys erhöhen (client_max_body_size)"
+
+#. Network error while uploading
+msgid "upload.network"
+msgstr "Netzwerkfehler beim Hochladen"
+
+#. Customers
+msgid "customers.title"
+msgstr "Kunden"
+
+#. + New customer
+msgid "customers.new"
+msgstr "+ Neuer Kunde"
+
+#. Search customers (name, email, phone) …
+msgid "customers.search"
+msgstr "Kunde suchen (Name, E-Mail, Telefon) …"
+
+#. No customers found.
+msgid "customers.none"
+msgstr "Keine Kunden gefunden."
+
+#. {n} fitting
+msgid "customers.fittingOne"
+msgstr "{n} Fitting"
+
+#. {n} fittings
+msgid "customers.fittingMany"
+msgstr "{n} Fittings"
+
+#. last {date}
+msgid "customers.last"
+msgstr "zuletzt {date}"
+
+#. Unnamed
+msgid "customer.noName"
+msgstr "Ohne Namen"
+
+#. First name
+msgid "customer.firstName"
+msgstr "Vorname"
+
+#. Last name
+msgid "customer.lastName"
+msgstr "Nachname"
+
+#. Email
+msgid "customer.email"
+msgstr "E-Mail"
+
+#. Phone
+msgid "customer.phone"
+msgstr "Telefon"
+
+#. Year of birth
+msgid "customer.birthYear"
+msgstr "Geburtsjahr"
+
+#. Height (cm)
+msgid "customer.height"
+msgstr "Körpergröße (cm)"
+
+#. Inseam (cm)
+msgid "customer.inseam"
+msgstr "Schrittlänge (cm)"
+
+#. Weight (kg)
+msgid "customer.weight"
+msgstr "Gewicht (kg)"
+
+#. Complaints, injuries, special notes
+msgid "customer.notes"
+msgstr "Beschwerden, Verletzungen, Besonderheiten"
+
+#. Customer created
+msgid "customer.created"
+msgstr "Kunde angelegt"
+
+#. Delete customer “{name}” including all fittings and videos?
+msgid "customer.confirmDelete"
+msgstr "Kunde „{name}“ mit allen Fittings und Videos löschen?"
+
+#. Delete customer
+msgid "customer.delete"
+msgstr "Kunde löschen"
+
+#. Create customer
+msgid "customer.create"
+msgstr "Kunde anlegen"
+
+#. New customer
+msgid "customer.newTitle"
+msgstr "Neuer Kunde"
+
+#. + Start new fitting
+msgid "customer.startFitting"
+msgstr "+ Neues Fitting starten"
+
+#. Fittings
+msgid "customer.fittings"
+msgstr "Fittings"
+
+#. Bike not recorded yet
+msgid "customer.noBike"
+msgstr "Fahrrad noch nicht erfasst"
+
+#. {n} videos
+msgid "customer.videos"
+msgstr "{n} Videos"
+
+#. No fitting yet.
+msgid "customer.noFitting"
+msgstr "Noch kein Fitting."
+
+#. Customer details
+msgid "customer.data"
+msgstr "Kundendaten"
+
+#. Fitting on {date}
+msgid "fitting.of"
+msgstr "Fitting vom {date}"
+
+#. Fitting {date}
+msgid "fitting.crumb"
+msgstr "Fitting {date}"
+
+#. Final report
+msgid "fitting.report"
+msgstr "Abschlussbericht"
+
+#. Open final report
+msgid "fitting.openReport"
+msgstr "Abschlussbericht öffnen"
+
+#. Delete fitting
+msgid "fitting.delete"
+msgstr "Fitting löschen"
+
+#. Delete this fitting including all videos?
+msgid "fitting.confirmDelete"
+msgstr "Dieses Fitting mit allen Videos löschen?"
+
+#. Bike & goals
+msgid "fitting.secBike"
+msgstr "Fahrrad & Ziele"
+
+#. SMARTfit measurements
+msgid "fitting.secMeasure"
+msgstr "SMARTfit-Vermessung"
+
+#. Videos & adjustments
+msgid "fitting.secVideos"
+msgstr "Videos & Anpassungen"
+
+#. Result & recommendations
+msgid "fitting.secResult"
+msgstr "Ergebnis & Empfehlungen"
+
+#. Date
+msgid "fitting.date"
+msgstr "Datum"
+
+#. Fitter
+msgid "fitting.fitter"
+msgstr "Fitter"
+
+#. Bike type
+msgid "fitting.bikeType"
+msgstr "Radtyp"
+
+#. Brand
+msgid "fitting.brand"
+msgstr "Marke"
+
+#. Model
+msgid "fitting.model"
+msgstr "Modell"
+
+#. Frame size
+msgid "fitting.size"
+msgstr "Rahmengröße"
+
+#. Customer goals & complaints
+msgid "fitting.goals"
+msgstr "Ziele & Beschwerden des Kunden"
+
+#. Summary & recommendations for the customer (shown in the report)
+msgid "fitting.recommendations"
+msgstr "Zusammenfassung & Empfehlungen für den Kunden (erscheint im Bericht)"
+
+#. Internal notes (not in the report)
+msgid "fitting.internalNotes"
+msgstr "Interne Notizen (nicht im Bericht)"
+
+#. E-bike
+msgid "bike.ebike"
+msgstr "E-Bike"
+
+#. Other
+msgid "bike.other"
+msgstr "Sonstiges"
+
+#. Measurement
+msgid "measure.field"
+msgstr "Maß"
+
+#. Copy before → after
+msgid "measure.copy"
+msgstr "Vorher → Nachher übernehmen"
+
+#. Before: measurement at the start. After: measurement after the fitting. Δ is calculated automatically.
+msgid "measure.hint"
+msgstr "Vorher: Vermessung zu Beginn. Nachher: Vermessung nach dem Fitting. Δ wird automatisch berechnet."
+
+#. Overwrite existing “after” values?
+msgid "measure.confirmOverwrite"
+msgstr "Vorhandene Nachher-Werte überschreiben?"
+
+#. Label
+msgid "videos.label"
+msgstr "Bezeichnung"
+
+#. Change
+msgid "videos.change"
+msgstr "Änderung"
+
+#. Label, e.g. “Saddle +5 mm”
+msgid "videos.labelPlaceholder"
+msgstr "Bezeichnung, z. B. „Sattel +5 mm“"
+
+#. Adjustment {n}, e.g. “Saddle +5 mm”
+msgid "videos.labelPlaceholderN"
+msgstr "Anpassung {n}, z. B. „Sattel +5 mm“"
+
+#. What was changed? (optional)
+msgid "videos.changePlaceholder"
+msgstr "Was wurde geändert? (optional)"
+
+#. Baseline
+msgid "videos.baseline"
+msgstr "Ausgangssituation"
+
+#. Adjustment {n}
+msgid "videos.adjustmentN"
+msgstr "Anpassung {n}"
+
+#. ● Record video
+msgid "videos.record"
+msgstr "● Video aufnehmen"
+
+#. Video from library
+msgid "videos.library"
+msgstr "Video aus Mediathek"
+
+#. Tip: camera from the side at bottom-bracket height, whole bike in frame, 10–20 seconds at a steady cadence,
+#. 60 fps.
+msgid "videos.tip"
+msgstr ""
+"Tipp: Kamera seitlich auf Höhe des Tretlagers, Rad komplett im Bild, 10–20 Sekunden bei gleichmäßiger "
+"Trittfrequenz, 60 fps."
+
+#. Uploading … {p} %
+msgid "videos.uploading"
+msgstr "Hochladen … {p} %"
+
+#. Video uploaded – analysis running
+msgid "videos.uploaded"
+msgstr "Video hochgeladen – Analyse läuft"
+
+#. Upload failed: {msg}
+msgid "videos.uploadFailed"
+msgstr "Upload fehlgeschlagen: {msg}"
+
+#. No videos yet. Start by recording the baseline.
+msgid "videos.none"
+msgstr "Noch keine Videos. Nehmen Sie zuerst die Ausgangssituation auf."
+
+#. Start
+msgid "videos.start"
+msgstr "Start"
+
+#. compare
+msgid "videos.select"
+msgstr "vergleichen"
+
+#. Analyse again
+msgid "videos.reanalyze"
+msgstr "Erneut analysieren"
+
+#. Compare
+msgid "videos.compare"
+msgstr "Vergleichen"
+
+#. Compare {n} videos
+msgid "videos.compareN"
+msgstr "{n} Videos vergleichen"
+
+#. Compare (select 2–4)
+msgid "videos.compareHint"
+msgstr "Vergleichen (2–4 wählen)"
+
+#. Baseline vs. latest video
+msgid "videos.firstVsLast"
+msgstr "Ausgangssituation vs. letztes Video"
+
+#. Please select at most 4 videos
+msgid "videos.max4"
+msgstr "Bitte höchstens 4 Videos auswählen"
+
+#. At least two analysed videos are required
+msgid "videos.need2"
+msgstr "Mindestens zwei analysierte Videos nötig"
+
+#. Play / pause
+msgid "player.playPause"
+msgstr "Abspielen / Pause"
+
+#. Speed
+msgid "player.speed"
+msgstr "Geschwindigkeit"
+
+#. Overlay
+msgid "player.overlay"
+msgstr "Overlay"
+
+#. Bottom
+msgid "player.bottom"
+msgstr "Unten"
+
+#. Previous bottom dead centre
+msgid "player.prevBdc"
+msgstr "Vorheriger unterer Totpunkt"
+
+#. Next bottom dead centre
+msgid "player.nextBdc"
+msgstr "Nächster unterer Totpunkt"
+
+#. 1 frame back
+msgid "player.frameBack"
+msgstr "1 Bild zurück"
+
+#. 1 frame forward
+msgid "player.frameFwd"
+msgstr "1 Bild vor"
+
+#. Synchronise
+msgid "player.sync"
+msgstr "Synchronisieren"
+
+#. Align all videos to maximum knee extension
+msgid "player.syncHint"
+msgstr "Alle Videos auf max. Kniestreckung ausrichten"
+
+#. Knee
+msgid "angle.knee"
+msgstr "Knie"
+
+#. Hip
+msgid "angle.hip"
+msgstr "Hüfte"
+
+#. Shoulder
+msgid "angle.shoulder"
+msgstr "Schulter"
+
+#. Elbow
+msgid "angle.elbow"
+msgstr "Ellenbogen"
+
+#. Foot
+msgid "angle.ankle"
+msgstr "Fuß"
+
+#. Back
+msgid "angle.torso"
+msgstr "Rücken"
+
+#. Metric
+msgid "metrics.metric"
+msgstr "Kennwert"
+
+#. Target
+msgid "metrics.target"
+msgstr "Ziel"
+
+#. rpm
+msgid "unit.rpm"
+msgstr "U/min"
+
+#. Left side
+msgid "video.sideLeft"
+msgstr "Linke Seite"
+
+#. Right side
+msgid "video.sideRight"
+msgstr "Rechte Seite"
+
+#. Side: left
+msgid "video.sideLeftSet"
+msgstr "Seite: links"
+
+#. Side: right
+msgid "video.sideRightSet"
+msgstr "Seite: rechts"
+
+#. Frame {f} / {n} · {s} s
+msgid "video.frameInfo"
+msgstr "Bild {f} / {n} · {s} s"
+
+#. Report image: frame {f}
+msgid "video.reportFrame"
+msgstr "Berichtsbild: Bild {f}"
+
+#. Report image: frame {f} (automatic, max. knee extension)
+msgid "video.reportFrameAuto"
+msgstr "Berichtsbild: Bild {f} (automatisch, max. Kniestreckung)"
+
+#. Report image saved
+msgid "video.reportFrameSaved"
+msgstr "Bild für den Bericht gespeichert"
+
+#. Use for report
+msgid "video.useForReport"
+msgstr "Bild für Bericht"
+
+#. Person detected in only {p} % of frames. For better results: camera from the side, good lighting, plain
+#. background.
+msgid "video.lowDetection"
+msgstr ""
+"Person nur in {p} % der Bilder erkannt. Bessere Ergebnisse: seitliche Kamera, gute Beleuchtung, ruhiger "
+"Hintergrund."
+
+#. No pedal strokes detected – metrics refer to the whole video.
+msgid "video.noCycles"
+msgstr "Keine Kurbelumdrehungen erkannt – Kennwerte beziehen sich auf das gesamte Video."
+
+#. Angles over time
+msgid "video.angleCourse"
+msgstr "Winkelverlauf"
+
+#. Metrics
+msgid "video.metrics"
+msgstr "Kennwerte"
+
+#. {n} pedal strokes analysed · mean ± spread
+msgid "video.metricsHint"
+msgstr "{n} Kurbelumdrehungen ausgewertet · Mittelwert ± Streuung"
+
+#. Value
+msgid "video.value"
+msgstr "Wert"
+
+#. Video
+msgid "video.video"
+msgstr "Video"
+
+#. Delete video “{name}”?
+msgid "video.confirmDelete"
+msgstr "Video „{name}“ löschen?"
+
+#. Analyse this video again with the current analysis settings? A selected report image is kept.
+msgid "video.confirmReanalyze"
+msgstr ""
+"Video mit den aktuellen Analyse-Einstellungen neu auswerten? Ein gewähltes Berichtsbild bleibt erhalten."
+
+#. Comparison
+msgid "compare.title"
+msgstr "Vergleich"
+
+#. Metrics compared
+msgid "compare.metrics"
+msgstr "Kennwerte im Vergleich"
+
+#. Means over all detected pedal strokes. Green = within target, orange = below, red = above. Δ = last column
+#. minus first.
+msgid "compare.metricsHint"
+msgstr ""
+"Mittelwerte über alle erkannten Kurbelumdrehungen. Grün = im Zielbereich, Orange = darunter, Rot = darüber. "
+"Δ = letzte Spalte minus erste."
+
+#. Angles over one pedal stroke
+msgid "compare.profile"
+msgstr "Winkelverlauf über eine Kurbelumdrehung"
+
+#. 0 % = maximum knee extension (bottom). Mean of all strokes.
+msgid "compare.profileHint"
+msgstr "0 % = maximale Kniestreckung (unten). Mittelwert aller Umdrehungen."
+
+#. No pedal strokes detected.
+msgid "compare.noCycles"
+msgstr "Keine Kurbelumdrehungen erkannt."
+
+#. Bike Fitting Report
+msgid "report.title"
+msgstr "Bike-Fitting Bericht"
+
+#. Bike
+msgid "report.bike"
+msgstr "Fahrrad"
+
+#. size {s}
+msgid "report.size"
+msgstr "Gr. {s}"
+
+#. Height
+msgid "report.height"
+msgstr "Körpergröße"
+
+#. Inseam
+msgid "report.inseam"
+msgstr "Schrittlänge"
+
+#. Starting point & goals
+msgid "report.goals"
+msgstr "Ausgangslage & Ziele"
+
+#. Riding position before / after
+msgid "report.position"
+msgstr "Sitzposition vorher / nachher"
+
+#. Joint angles
+msgid "report.angles"
+msgstr "Gelenkwinkel"
+
+#. Angle
+msgid "report.angle"
+msgstr "Winkel"
+
+#. Guide value
+msgid "report.guide"
+msgstr "Richtwert"
+
+#. Change
+msgid "report.change"
+msgstr "Änderung"
+
+#. Means over all recorded pedal strokes, measured by video analysis from the side. Guide values are for
+#. orientation; the optimal position depends on anatomy, flexibility and goals.
+msgid "report.anglesNote"
+msgstr ""
+"Mittelwerte über alle erfassten Kurbelumdrehungen, gemessen per Videoanalyse in der Seitenansicht. "
+"Richtwerte sind Orientierungswerte; die optimale Position hängt von Körperbau, Beweglichkeit und Zielen ab."
+
+#. Movement over one pedal stroke
+msgid "report.profile"
+msgstr "Bewegungsablauf über eine Kurbelumdrehung"
+
+#. Knee angle
+msgid "report.kneeAngle"
+msgstr "Kniewinkel"
+
+#. Hip angle
+msgid "report.hipAngle"
+msgstr "Hüftwinkel"
+
+#. Bike measurements (SMARTfit)
+msgid "report.measurements"
+msgstr "Vermessung des Fahrrads (SMARTfit)"
+
+#. Adjustments made
+msgid "report.adjustments"
+msgstr "Durchgeführte Anpassungen"
+
+#. Summary & recommendations
+msgid "report.recommendations"
+msgstr "Zusammenfassung & Empfehlungen"
+
+#. Note: the before/after comparison requires at least two analysed videos.
+msgid "report.need2"
+msgstr "Hinweis: Für den Vorher/Nachher-Vergleich werden mindestens zwei analysierte Videos benötigt."
+
+#. Print / save as PDF
+msgid "report.print"
+msgstr "Drucken / als PDF speichern"
+
+#. Users
+msgid "users.title"
+msgstr "Benutzer"
+
+#. + New user
+msgid "users.add"
+msgstr "+ Neuer Benutzer"
+
+#. New user
+msgid "users.new"
+msgstr "Neuer Benutzer"
+
+#. Edit user
+msgid "users.edit"
+msgstr "Benutzer bearbeiten"
+
+#. you
+msgid "users.you"
+msgstr "Sie"
+
+#. deactivated
+msgid "users.inactive"
+msgstr "deaktiviert"
+
+#. last signed in {date}
+msgid "users.lastLogin"
+msgstr "zuletzt angemeldet {date}"
+
+#. Display name
+msgid "users.displayName"
+msgstr "Anzeigename"
+
+#. Role
+msgid "users.role"
+msgstr "Rolle"
+
+#. New password
+msgid "users.newPassword"
+msgstr "Neues Passwort"
+
+#. leave empty = unchanged
+msgid "users.pwUnchanged"
+msgstr "leer lassen = unverändert"
+
+#. Active (may sign in)
+msgid "users.activeHint"
+msgstr "Aktiv (darf sich anmelden)"
+
+#. Administrators can also manage users and settings.
+msgid "users.roleHint"
+msgstr "Administratoren dürfen zusätzlich Benutzer und Einstellungen verwalten."
+
+#. User created
+msgid "users.created"
+msgstr "Benutzer angelegt"
+
+#. Delete user “{name}”?
+msgid "users.confirmDelete"
+msgstr "Benutzer „{name}“ löschen?"
+
+#. My account
+msgid "account.title"
+msgstr "Mein Konto"
+
+#. Language
+msgid "account.language"
+msgstr "Sprache"
+
+#. Language of the interface and the final report on this device.
+msgid "account.languageHint"
+msgstr "Sprache der Oberfläche und des Abschlussberichts auf diesem Gerät."
+
+#. Change password
+msgid "account.changePw"
+msgstr "Passwort ändern"
+
+#. Current password
+msgid "account.currentPw"
+msgstr "Aktuelles Passwort"
+
+#. New password (min. 8 characters)
+msgid "account.newPw"
+msgstr "Neues Passwort (mind. 8 Zeichen)"
+
+#. Repeat new password
+msgid "account.newPwRepeat"
+msgstr "Neues Passwort wiederholen"
+
+#. The passwords do not match
+msgid "account.mismatch"
+msgstr "Die Passwörter stimmen nicht überein"
+
+#. Password changed – other devices have been signed out
+msgid "account.pwChanged"
+msgstr "Passwort geändert – andere Geräte wurden abgemeldet"
+
+#. General
+msgid "settings.general"
+msgstr "Allgemein"
+
+#. Fitting
+msgid "settings.fitting"
+msgstr "Fitting"
+
+#. Shop
+msgid "settings.shop"
+msgstr "Shop"
+
+#. Shown in the header and in the final report.
+msgid "settings.shopHint"
+msgstr "Erscheint in der Kopfzeile und im Abschlussbericht."
+
+#. Name
+msgid "settings.shopName"
+msgstr "Name"
+
+#. Address
+msgid "settings.address"
+msgstr "Adresse"
+
+#. Website
+msgid "settings.website"
+msgstr "Website"
+
+#. Default language
+msgid "settings.defaultLang"
+msgstr "Standardsprache"
+
+#. Logo
+msgid "settings.logo"
+msgstr "Logo"
+
+#. PNG, JPG, WebP or SVG, max. 2 MB. Ideally square or landscape with a transparent background.
+msgid "settings.logoHint"
+msgstr ""
+"PNG, JPG, WebP oder SVG, max. 2 MB. Am besten quadratisch oder im Querformat mit transparentem Hintergrund."
+
+#. Upload logo
+msgid "settings.logoUpload"
+msgstr "Logo hochladen"
+
+#. Default logo
+msgid "settings.logoDefault"
+msgstr "Standardlogo"
+
+#. Logo saved
+msgid "settings.logoSaved"
+msgstr "Logo gespeichert"
+
+#. Default logo restored
+msgid "settings.logoReset"
+msgstr "Standardlogo wiederhergestellt"
+
+#. Appearance (CSS)
+msgid "settings.css"
+msgstr "Darstellung (CSS)"
+
+#. Advanced: adjust colours, fonts and the report layout. Changes take effect immediately; “Reset to default”
+#. restores the original state.
+msgid "settings.cssHint"
+msgstr ""
+"Für Fortgeschrittene: Farben, Schriften und das Layout des Berichts anpassen. Änderungen wirken sofort; „Auf"
+" Standard zurücksetzen“ stellt den Auslieferungszustand wieder her."
+
+#. Theme – colours, font, spacing
+msgid "settings.cssTheme"
+msgstr "Theme – Farben, Schrift, Abstände"
+
+#. Report – layout and print
+msgid "settings.cssReport"
+msgstr "Bericht – Layout und Druck"
+
+#. customised
+msgid "settings.cssCustom"
+msgstr "angepasst"
+
+#. default
+msgid "settings.cssDefault"
+msgstr "Standard"
+
+#. Reset to default
+msgid "settings.cssReset"
+msgstr "Auf Standard zurücksetzen"
+
+#. CSS saved
+msgid "settings.cssSaved"
+msgstr "CSS gespeichert"
+
+#. CSS reset
+msgid "settings.cssWasReset"
+msgstr "CSS zurückgesetzt"
+
+#. Discard your changes to {name}?
+msgid "settings.cssConfirmReset"
+msgstr "Eigene Änderungen an {name} verwerfen?"
+
+#. Analysis: accuracy vs. speed
+msgid "settings.analysis"
+msgstr "Analyse: Genauigkeit vs. Tempo"
+
+#. Applies to newly uploaded videos. Re-run existing videos with “Analyse again” in the video view.
+msgid "settings.analysisHint"
+msgstr ""
+"Gilt für neu hochgeladene Videos. Bestehende Videos über „Erneut analysieren“ in der Videoansicht neu "
+"auswerten."
+
+#. Fast
+msgid "settings.model.lite"
+msgstr "Schnell"
+
+#. Smallest model – about twice as fast, slightly less accurate. For weak hardware.
+msgid "settings.model.lite.hint"
+msgstr "Kleinstes Modell – etwa doppelt so schnell, etwas ungenauer. Für schwache Hardware."
+
+#. Balanced (recommended)
+msgid "settings.model.full"
+msgstr "Ausgewogen (empfohlen)"
+
+#. Good accuracy at a reasonable processing time.
+msgid "settings.model.full.hint"
+msgstr "Gute Genauigkeit bei vertretbarer Rechenzeit."
+
+#. Accurate
+msgid "settings.model.heavy"
+msgstr "Genau"
+
+#. Largest model – more accurate with difficult footage, but about 3× slower.
+msgid "settings.model.heavy.hint"
+msgstr "Größtes Modell – genauer bei schwierigen Aufnahmen, aber etwa 3× langsamer."
+
+#. SMARTfit fields
+msgid "settings.measureFields"
+msgstr "SMARTfit-Felder"
+
+#. Measurement fields, grouped. Removing a field keeps stored values in the database, but they are no longer
+#. shown.
+msgid "settings.measureHint"
+msgstr ""
+"Felder der Vermessung, gruppiert. Beim Entfernen eines Felds bleiben gespeicherte Werte in der Datenbank "
+"erhalten, werden aber nicht mehr angezeigt."
+
+#. Group name
+msgid "settings.groupName"
+msgstr "Gruppenname"
+
+#. Label
+msgid "settings.label"
+msgstr "Bezeichnung"
+
+#. Unit
+msgid "settings.unit"
+msgstr "Einheit"
+
+#. Type
+msgid "settings.type"
+msgstr "Typ"
+
+#. Number
+msgid "settings.typeNumber"
+msgstr "Zahl"
+
+#. Text
+msgid "settings.typeText"
+msgstr "Text"
+
+#. Internal key: {key}
+msgid "settings.key"
+msgstr "Interner Schlüssel: {key}"
+
+#. New field
+msgid "settings.newField"
+msgstr "Neues Feld"
+
+#. + Field
+msgid "settings.addField"
+msgstr "+ Feld"
+
+#. + Group
+msgid "settings.addGroup"
+msgstr "+ Gruppe"
+
+#. Remove field
+msgid "settings.removeField"
+msgstr "Feld entfernen"
+
+#. Remove group
+msgid "settings.removeGroup"
+msgstr "Gruppe entfernen"
+
+#. Remove group “{name}” with all its fields?
+msgid "settings.confirmRemoveGroup"
+msgstr "Gruppe „{name}“ mit allen Feldern entfernen?"
+
+#. Move up
+msgid "settings.up"
+msgstr "Nach oben"
+
+#. Move down
+msgid "settings.down"
+msgstr "Nach unten"
+
+#. Metrics & target ranges
+msgid "settings.metrics"
+msgstr "Kennwerte & Zielbereiche"
+
+#. Show
+msgid "settings.show"
+msgstr "Anzeigen"
+
+#. Explanation
+msgid "settings.help"
+msgstr "Erklärung"
+
+#. Target min.
+msgid "settings.targetMin"
+msgstr "Ziel min."
+
+#. Target max.
+msgid "settings.targetMax"
+msgstr "Ziel max."
+
+#. Target range for “{name}” is incomplete (enter minimum and maximum or leave both empty)
+msgid "settings.targetIncomplete"
+msgstr "Zielbereich für „{name}“ unvollständig (Minimum und Maximum angeben oder beide leer lassen)"
+
+#. Save changes
+msgid "settings.saveChanges"
+msgstr "Änderungen speichern"
+
+#. Unsaved changes
+msgid "settings.unsaved"
+msgstr "Ungespeicherte Änderungen"
+
+#. Reset to defaults
+msgid "settings.resetDefaults"
+msgstr "Auf Standard zurücksetzen"
+
+#. Reset SMARTfit fields and metrics to the defaults? Custom fields are removed (stored values stay in the
+#. database).
+msgid "settings.confirmResetFitting"
+msgstr ""
+"SMARTfit-Felder und Kennwerte auf die Standardwerte zurücksetzen? Eigene Felder werden entfernt "
+"(gespeicherte Werte bleiben in der Datenbank)."
+
+#. Reset to defaults
+msgid "settings.wasReset"
+msgstr "Auf Standard zurückgesetzt"
+
+#. Displays
+msgid "settings.displays"
+msgstr "Displays"
+
+#. Correct points
+msgid "edit.button"
+msgstr "Punkte korrigieren"
+
+#. Correct joint points
+msgid "edit.title"
+msgstr "Gelenkpunkte korrigieren"
+
+#. Grab a point with the mouse or your finger and drag it to the right place. Angles are recalculated
+#. instantly.
+msgid "edit.hint"
+msgstr ""
+"Punkt mit Maus oder Finger anfassen und an die richtige Stelle ziehen. Die Winkel werden sofort neu "
+"berechnet."
+
+#. Applies to:
+msgid "edit.scope"
+msgstr "Gilt für:"
+
+#. Whole video
+msgid "edit.scope.video"
+msgstr "Ganzes Video"
+
+#. This frame only
+msgid "edit.scope.frame"
+msgstr "Nur dieses Bild"
+
+#. Moves the point by the same amount in every frame – ideal when a joint is consistently detected in the
+#. wrong place (e.g. hip too high). All metrics are recalculated.
+msgid "edit.scopeHint.video"
+msgstr ""
+"Verschiebt den Punkt in allen Bildern um denselben Betrag – ideal, wenn ein Gelenk durchgehend falsch "
+"erkannt wird (z. B. Hüfte zu hoch). Alle Kennwerte werden neu berechnet."
+
+#. Sets the point in this frame only – e.g. for the report image.
+msgid "edit.scopeHint.frame"
+msgstr "Setzt den Punkt nur in diesem Bild – z. B. für das Berichtsbild."
+
+#. Save
+msgid "edit.save"
+msgstr "Speichern"
+
+#. Save {n} point(s)
+msgid "edit.saveN"
+msgstr "{n} Punkt(e) speichern"
+
+#. Discard
+msgid "edit.discard"
+msgstr "Verwerfen"
+
+#. Done
+msgid "edit.done"
+msgstr "Fertig"
+
+#. Correction saved – metrics recalculated
+msgid "edit.savedVideo"
+msgstr "Korrektur gespeichert – Kennwerte neu berechnet"
+
+#. Point saved for this frame
+msgid "edit.savedFrame"
+msgstr "Punkt für dieses Bild gespeichert"
+
+#. Saved corrections: {o} for the whole video, {f} in single frames
+msgid "edit.existing"
+msgstr "Gespeicherte Korrekturen: {o} für das ganze Video, {f} in Einzelbildern"
+
+#. Reset all corrections
+msgid "edit.reset"
+msgstr "Alle Korrekturen zurücksetzen"
+
+#. Remove all corrections for this video? The automatically detected points will apply again.
+msgid "edit.confirmReset"
+msgstr "Alle Korrekturen an diesem Video entfernen? Es gelten dann wieder die automatisch erkannten Punkte."
+
+#. Corrections removed
+msgid "edit.resetDone"
+msgstr "Korrekturen entfernt"
+
+#. Show on display
+msgid "cast.button"
+msgstr "Auf Display zeigen"
+
+#. Display: {name}
+msgid "cast.on"
+msgstr "Display: {name}"
+
+#. Show the analysis on a display PC – seeking and playback are mirrored
+msgid "cast.hint"
+msgstr "Analyse auf einem Display-PC anzeigen – Vorspulen und Abspielen werden übernommen"
+
+#. The display is not connected right now
+msgid "cast.offline"
+msgstr "Das Display ist gerade nicht verbunden"
+
+#. connected
+msgid "cast.online"
+msgstr "verbunden"
+
+#. not connected
+msgid "cast.offlineShort"
+msgstr "nicht verbunden"
+
+#. No display set up yet (Settings → Displays).
+msgid "cast.none"
+msgstr "Noch kein Display eingerichtet (Einstellungen → Displays)."
+
+#. Stop showing
+msgid "cast.stop"
+msgstr "Anzeige beenden"
+
+#. Connect display
+msgid "display.setupTitle"
+msgstr "Display verbinden"
+
+#. Enter the display key or open the link from Settings → Displays.
+msgid "display.setupHint"
+msgstr "Gib den Display-Schlüssel ein oder öffne den Link aus Einstellungen → Displays."
+
+#. Display key
+msgid "display.key"
+msgstr "Display-Schlüssel"
+
+#. Connect
+msgid "display.connect"
+msgstr "Verbinden"
+
+#. This display was deleted or received a new key.
+msgid "display.revoked"
+msgstr "Dieses Display wurde gelöscht oder hat einen neuen Schlüssel bekommen."
+
+#. Ready – choose “Show on display” on the tablet.
+msgid "display.idle"
+msgstr "Bereit – am Tablet „Auf Display zeigen“ wählen."
+
+#. Fullscreen
+msgid "display.fullscreen"
+msgstr "Vollbild"
+
+#. Exit fullscreen
+msgid "display.exitFullscreen"
+msgstr "Vollbild beenden"
+
+#. Connecting …
+msgid "display.status.connecting"
+msgstr "Verbinde …"
+
+#. Connected
+msgid "display.status.online"
+msgstr "Verbunden"
+
+#. No connection to the server – reconnecting …
+msgid "display.status.offline"
+msgstr "Keine Verbindung zum Server – verbinde neu …"
+
+#. A display PC shows the analysis in large format, e.g. on a TV in front of the trainer. When you seek on the
+#. tablet or analysis PC, the display follows automatically.
+msgid "displays.intro"
+msgstr ""
+"Ein Display-PC zeigt die Analyse groß an, z. B. auf einem Fernseher vor dem Trainer. Spult man am Tablet "
+"oder Analyse-PC vor, folgt das Display automatisch."
+
+#. Create a display and copy the link.
+msgid "displays.step1"
+msgstr "Display anlegen und den Link kopieren."
+
+#. Open the link in the browser on the display PC (Chrome/Edge: then install it as an app or use fullscreen).
+msgid "displays.step2"
+msgstr ""
+"Den Link am Display-PC im Browser öffnen (Chrome/Edge: danach als App installieren oder im Vollbild nutzen)."
+
+#. On the tablet, choose “Show on display” in the video or compare view.
+msgid "displays.step3"
+msgstr "Am Tablet in der Video- oder Vergleichsansicht „Auf Display zeigen“ wählen."
+
+#. Name
+msgid "displays.name"
+msgstr "Name"
+
+#. Status
+msgid "displays.status"
+msgstr "Status"
+
+#. Last connected
+msgid "displays.lastSeen"
+msgstr "Zuletzt verbunden"
+
+#. Key
+msgid "displays.keyCol"
+msgstr "Schlüssel"
+
+#. No displays yet.
+msgid "displays.empty"
+msgstr "Noch keine Displays angelegt."
+
+#. New display
+msgid "displays.newName"
+msgstr "Neues Display"
+
+#. e.g. TV fitting room
+msgid "displays.namePlaceholder"
+msgstr "z. B. Fernseher Fitting-Raum"
+
+#. Create
+msgid "displays.create"
+msgstr "Anlegen"
+
+#. Access for “{name}”
+msgid "displays.keyTitle"
+msgstr "Zugang für „{name}“"
+
+#. The key is shown only now. Open the link on the display PC – the browser remembers the login.
+msgid "displays.keyHint"
+msgstr ""
+"Der Schlüssel wird nur jetzt angezeigt. Öffne den Link am Display-PC – der Browser merkt sich die Anmeldung."
+
+#. Link for the display PC
+msgid "displays.link"
+msgstr "Link für den Display-PC"
+
+#. Key
+msgid "displays.key"
+msgstr "Schlüssel"
+
+#. Copy link
+msgid "displays.copyLink"
+msgstr "Link kopieren"
+
+#. Copy key
+msgid "displays.copyKey"
+msgstr "Schlüssel kopieren"
+
+#. Hide
+msgid "displays.hideKey"
+msgstr "Ausblenden"
+
+#. Copied
+msgid "displays.copied"
+msgstr "Kopiert"
+
+#. Select to copy:
+msgid "displays.copyManual"
+msgstr "Zum Kopieren markieren:"
+
+#. New key
+msgid "displays.newKey"
+msgstr "Neuer Schlüssel"
+
+#. Create a new key for “{name}”? The old key stops working and the display has to be reconnected.
+msgid "displays.confirmNewKey"
+msgstr ""
+"Neuen Schlüssel für „{name}“ erzeugen? Der alte Schlüssel funktioniert dann nicht mehr und das Display muss "
+"neu verbunden werden."
+
+#. Delete display “{name}”? It is disconnected immediately.
+msgid "displays.confirmDelete"
+msgstr "Display „{name}“ löschen? Es wird sofort getrennt."
+
+#. Install app
+msgid "install.title"
+msgstr "App installieren"
+
+#. BikeFit Assist can be added to the home screen or start menu like an app – with its own icon and without
+#. browser bars.
+msgid "install.intro"
+msgstr ""
+"BikeFit Assist lässt sich wie eine App auf den Home-Bildschirm bzw. in das Startmenü legen – mit eigenem "
+"Symbol und ohne Browser-Leisten."
+
+#. Already running as an installed app.
+msgid "install.installed"
+msgstr "Läuft bereits als installierte App."
+
+#. Install now
+msgid "install.button"
+msgstr "Jetzt installieren"
+
+#. App installed
+msgid "install.done"
+msgstr "App installiert"
+
+#. In Safari, tap “Share” (square with arrow).
+msgid "install.ios1"
+msgstr "In Safari unten bzw. oben auf „Teilen“ (Quadrat mit Pfeil) tippen."
+
+#. Choose “Add to Home Screen”.
+msgid "install.ios2"
+msgstr "„Zum Home-Bildschirm“ wählen."
+
+#. Confirm with “Add” – the app appears with the BikeFit icon.
+msgid "install.ios3"
+msgstr "Mit „Hinzufügen“ bestätigen – die App erscheint mit dem BikeFit-Symbol."
+
+#. Installing is only possible over HTTPS (e.g. via Nginx Proxy Manager with an SSL certificate).
+msgid "install.insecure"
+msgstr "Die Installation ist nur über HTTPS möglich (z. B. über den Nginx Proxy Manager mit SSL-Zertifikat)."
+
+#. In Chrome or Edge open the menu (⋮) and choose “Install app” or “Cast, save and share → Install page as
+#. app”.
+msgid "install.manual"
+msgstr ""
+"In Chrome oder Edge im Menü (⋮) „App installieren“ bzw. „Streamen, speichern und teilen → Seite als App "
+"installieren“ wählen."
+
+#. Target ranges for: {name}
+msgid "metrics.profile"
+msgstr "Zielbereiche für: {name}"
+
+#. New bike type
+msgid "settings.profileNew"
+msgstr "Neuer Radtyp"
+
+#. + Bike type
+msgid "settings.profileAdd"
+msgstr "+ Radtyp"
+
+#. At least one bike type must remain.
+msgid "settings.profileLast"
+msgstr "Mindestens ein Radtyp muss bleiben."
+
+#. Delete bike type “{name}”? Fittings with this bike type will then use the target ranges of the first bike
+#. type.
+msgid "settings.profileConfirmDelete"
+msgstr ""
+"Radtyp „{name}“ löschen? Fittings mit diesem Radtyp verwenden dann die Zielbereiche des ersten Radtyps."
+
+#. Name of the bike type
+msgid "settings.profileName"
+msgstr "Bezeichnung des Radtyps"
+
+#. Move left
+msgid "settings.profileLeft"
+msgstr "Nach links"
+
+#. Move right
+msgid "settings.profileRight"
+msgstr "Nach rechts"
+
+#. Delete bike type
+msgid "settings.profileDelete"
+msgstr "Radtyp löschen"
+
+#. Notes / sources
+msgid "settings.profileNotes"
+msgstr "Bemerkungen / Quellen"
+
+#. Please give every bike type a name.
+msgid "settings.profileNoName"
+msgstr "Bitte jedem Radtyp eine Bezeichnung geben."
+
+#. Target ranges per bike type: choose, add or delete a bike type above. The ranges used depend on the bike
+#. type selected in the fitting. Values within the range appear green, below orange, above red. Em
+msgid "settings.metricsHint"
+msgstr ""
+"Zielbereiche je Radtyp: oben den Radtyp wählen, hinzufügen oder löschen. Die Zielbereiche richten sich nach "
+"dem Radtyp, der im Fitting gewählt ist. Werte im Zielbereich erscheinen grün, darunter orange, darüber rot. "
+"Leerer Zielbereich = keine Bewertung."
+
+#. First bike type = default for fittings without a bike type. Name, explanation and “Show” apply to all bike
+#. types, the target ranges only to the selected one.
+msgid "settings.profileDefault"
+msgstr ""
+"Erster Radtyp = Standard für Fittings ohne Radtyp. Bezeichnung, Erklärung und „Anzeigen“ gelten für alle "
+"Radtypen, die Zielbereiche nur für den gewählten."
+
+#. Name, explanation and “Show” apply to all bike types, the target ranges only to the selected one.
+msgid "settings.profileHint"
+msgstr ""
+"Bezeichnung, Erklärung und „Anzeigen“ gelten für alle Radtypen, die Zielbereiche nur für den gewählten."
+
+#. Used on devices where no language has been chosen yet. Everyone can change the language under “My account”.
+msgid "settings.defaultLangHint"
+msgstr ""
+"Gilt für Geräte, auf denen noch keine Sprache gewählt wurde. Jeder kann die Sprache unter „Mein Konto“ "
+"ändern."
+
+#. Localisation
+msgid "settings.localization"
+msgstr "Lokalisierung"
+
+#. Names and remarks are edited in your current language ({lang}). Translations: Settings → Localisation.
+msgid "settings.textLangHint"
+msgstr ""
+"Bezeichnungen und Bemerkungen bearbeitest du in deiner aktuellen Sprache ({lang}). Übersetzungen: "
+"Einstellungen → Lokalisierung."
+
+#. Languages
+msgid "l10n.languages"
+msgstr "Sprachen"
+
+#. Language packs are gettext files (.po). Change texts here, or export a pack, translate it with a program
+#. such as Poedit and import it again. Your changes survive updates.
+msgid "l10n.languagesHint"
+msgstr ""
+"Sprachpakete sind gettext-Dateien (.po). Ändere Texte direkt hier oder exportiere ein Paket, übersetze es z."
+" B. mit Poedit und importiere es wieder. Deine Änderungen bleiben bei Updates erhalten."
+
+#. Language
+msgid "l10n.language"
+msgstr "Sprache"
+
+#. Code
+msgid "l10n.code"
+msgstr "Kürzel"
+
+#. e.g. fr or pt-BR
+msgid "l10n.codeHint"
+msgstr "z. B. fr oder pt-BR"
+
+#. Name of the language
+msgid "l10n.name"
+msgstr "Name der Sprache"
+
+#. Number and date format
+msgid "l10n.locale"
+msgstr "Zahlen- und Datumsformat"
+
+#. e.g. fr-FR
+msgid "l10n.localeHint"
+msgstr "z. B. fr-FR"
+
+#. Translated
+msgid "l10n.progress"
+msgstr "Übersetzt"
+
+#. Customised
+msgid "l10n.customized"
+msgstr "Angepasst"
+
+#. Default
+msgid "l10n.default"
+msgstr "Standard"
+
+#. Add language
+msgid "l10n.add"
+msgstr "Sprache anlegen"
+
+#. Texts without a translation are shown in English.
+msgid "l10n.addHint"
+msgstr "Texte ohne Übersetzung erscheinen auf Englisch."
+
+#. Language added
+msgid "l10n.added"
+msgstr "Sprache angelegt"
+
+#. Export
+msgid "l10n.export"
+msgstr "Exportieren"
+
+#. Import
+msgid "l10n.import"
+msgstr "Importieren"
+
+#. {n} texts imported
+msgid "l10n.imported"
+msgstr "{n} Texte importiert"
+
+#. {n} texts imported, {s} skipped (unknown key or wrong placeholders)
+msgid "l10n.importedSkipped"
+msgstr "{n} Texte importiert, {s} übersprungen (unbekannter Schlüssel oder falsche Platzhalter)"
+
+#. Reset
+msgid "l10n.reset"
+msgstr "Zurücksetzen"
+
+#. Discard all customised texts for “{name}” and restore the supplied texts? Names of fields and bike types
+#. you created yourself are kept.
+msgid "l10n.confirmReset"
+msgstr ""
+"Alle angepassten Texte für „{name}“ verwerfen und die mitgelieferten Texte wiederherstellen? Bezeichnungen "
+"selbst angelegter Felder und Radtypen bleiben erhalten."
+
+#. Delete the language “{name}” with all its translations?
+msgid "l10n.confirmDelete"
+msgstr "Sprache „{name}“ mit allen Übersetzungen löschen?"
+
+#. Discard unsaved changes?
+msgid "l10n.confirmDiscard"
+msgstr "Ungespeicherte Änderungen verwerfen?"
+
+#. Discard
+msgid "l10n.discard"
+msgstr "Verwerfen"
+
+#. Edit texts: {name}
+msgid "l10n.editTitle"
+msgstr "Texte bearbeiten: {name}"
+
+#. Keep placeholders such as {name}. Leave a field empty to use the original text, or English if there is no
+#. translation.
+msgid "l10n.editHint"
+msgstr ""
+"Platzhalter wie {name} beibehalten. Leeres Feld = Originaltext bzw. Englisch, wenn es keine "
+"Übersetzung gibt."
+
+#. Search key or text …
+msgid "l10n.search"
+msgstr "Schlüssel oder Text suchen …"
+
+#. Filter
+msgid "l10n.filter"
+msgstr "Filter"
+
+#. All texts
+msgid "l10n.filter.all"
+msgstr "Alle Texte"
+
+#. Not translated
+msgid "l10n.filter.missing"
+msgstr "Nicht übersetzt"
+
+#. Customised
+msgid "l10n.filter.custom"
+msgstr "Angepasst"
+
+#. No matching texts.
+msgid "l10n.none"
+msgstr "Keine passenden Texte."
+
+#. General & messages
+msgid "l10n.group.general"
+msgstr "Allgemein & Meldungen"
+
+#. Sign-in, users & account
+msgid "l10n.group.account"
+msgstr "Anmeldung, Benutzer & Konto"
+
+#. Customers
+msgid "l10n.group.customers"
+msgstr "Kunden"
+
+#. Fitting
+msgid "l10n.group.fitting"
+msgstr "Fitting"
+
+#. Videos & analysis
+msgid "l10n.group.videos"
+msgstr "Videos & Analyse"
+
+#. Report
+msgid "l10n.group.report"
+msgstr "Bericht"
+
+#. Displays
+msgid "l10n.group.displays"
+msgstr "Displays"
+
+#. Settings
+msgid "l10n.group.settings"
+msgstr "Einstellungen"
+
+#. Fields, metrics & bike types
+msgid "l10n.group.config"
+msgstr "Felder, Kennwerte & Radtypen"
+
+#. Server not reachable
+msgid "offline.title"
+msgstr "Server nicht erreichbar"
+
+#. Please check that the BikeFit server is running and this device is on the right network.
+msgid "offline.text"
+msgstr "Bitte prüfe, ob der BikeFit-Server läuft und das Gerät im richtigen WLAN ist."
+
+#. Try again
+msgid "offline.retry"
+msgstr "Erneut versuchen"
+
+#. Current password is incorrect
+msgid "error.password_wrong"
+msgstr "Aktuelles Passwort ist falsch"
+
+#. Username is missing
+msgid "error.username_missing"
+msgstr "Benutzername fehlt"
+
+#. At least one active administrator must remain
+msgid "error.last_admin"
+msgstr "Es muss mindestens ein aktiver Administrator bleiben"
+
+#. You cannot delete yourself
+msgid "error.delete_self"
+msgstr "Du kannst dich nicht selbst löschen"
+
+#. Unknown role
+msgid "error.role_unknown"
+msgstr "Unbekannte Rolle"
+
+#. Incorrect username or password
+msgid "error.login_failed"
+msgstr "Benutzername oder Passwort falsch"
+
+#. Not signed in
+msgid "error.not_signed_in"
+msgstr "Nicht angemeldet"
+
+#. Setup has already been completed
+msgid "error.setup_done"
+msgstr "Einrichtung bereits abgeschlossen"
+
+#. Administrators only
+msgid "error.admin_only"
+msgstr "Nur für Administratoren"
+
+#. User not found
+msgid "error.user_not_found"
+msgstr "Benutzer nicht gefunden"
+
+#. File not available yet
+msgid "error.file_not_ready"
+msgstr "Datei noch nicht vorhanden"
+
+#. Not found
+msgid "error.not_found"
+msgstr "Nicht gefunden"
+
+#. Username is already taken
+msgid "error.username_taken"
+msgstr "Benutzername ist bereits vergeben"
+
+#. Too many failed attempts – please try again in a few minutes
+msgid "error.too_many_attempts"
+msgstr "Zu viele Fehlversuche – bitte in einigen Minuten erneut versuchen"
+
+#. File type not allowed (PNG, JPG, WebP or SVG)
+msgid "error.file_type"
+msgstr "Dateityp nicht erlaubt (PNG, JPG, WebP oder SVG)"
+
+#. Unknown CSS file
+msgid "error.css_unknown"
+msgstr "Unbekannte CSS-Datei"
+
+#. Unknown metric
+msgid "error.metric_unknown"
+msgstr "Unbekannter Kennwert"
+
+#. Target range: minimum must be less than maximum
+msgid "error.target_order"
+msgstr "Zielbereich: Minimum muss kleiner als Maximum sein"
+
+#. Duplicate field key
+msgid "error.duplicate_key"
+msgstr "Doppelter Feldschlüssel"
+
+#. Unknown point
+msgid "error.point_unknown"
+msgstr "Unbekannter Punkt"
+
+#. Bike type without a name
+msgid "error.profile_no_name"
+msgstr "Radtyp ohne Bezeichnung"
+
+#. Target range incomplete
+msgid "error.target_incomplete"
+msgstr "Zielbereich unvollständig"
+
+#. Point lies outside the image
+msgid "error.point_outside"
+msgstr "Punkt liegt außerhalb des Bildes"
+
+#. The video has not been analysed yet
+msgid "error.video_not_analysed"
+msgstr "Das Video ist noch nicht analysiert"
+
+#. Invalid correction
+msgid "error.correction_invalid"
+msgstr "Ungültige Korrektur"
+
+#. Invalid display key
+msgid "error.display_key_invalid"
+msgstr "Display-Schlüssel ungültig"
+
+#. Video is not shown on this display
+msgid "error.display_video_denied"
+msgstr "Video wird auf diesem Display nicht gezeigt"
+
+#. The password must be at least {n} characters long
+msgid "error.password_short"
+msgstr "Das Passwort muss mindestens {n} Zeichen lang sein"
+
+#. File too large (max. {max})
+msgid "error.file_too_large"
+msgstr "Datei zu groß (max. {max})"
+
+#. The original video is missing
+msgid "error.original_missing"
+msgstr "Originalvideo fehlt"
+
+#. The video contains no readable frames
+msgid "error.video_unreadable"
+msgstr "Video enthält keine lesbaren Bilder"
+
+#. The video could not be converted: {detail}
+msgid "error.video_convert"
+msgstr "Video konnte nicht umgewandelt werden: {detail}"
+
+#. The video cannot be opened
+msgid "error.video_open"
+msgstr "Video kann nicht geöffnet werden"
+
+#. Frame not available
+msgid "error.frame_missing"
+msgstr "Bild nicht vorhanden"
+
+#. Unknown language
+msgid "error.language_unknown"
+msgstr "Unbekannte Sprache"
+
+#. This language already exists
+msgid "error.language_exists"
+msgstr "Diese Sprache gibt es bereits"
+
+#. Invalid language code (e.g. fr or pt-BR)
+msgid "error.language_code"
+msgstr "Ungültiges Sprachkürzel (z. B. fr oder pt-BR)"
+
+#. Please enter a name for the language
+msgid "error.language_name"
+msgstr "Bitte einen Namen für die Sprache angeben"
+
+#. Invalid number and date format (e.g. fr-FR)
+msgid "error.language_locale"
+msgstr "Ungültiges Zahlen- und Datumsformat (z. B. fr-FR)"
+
+#. The default language cannot be deleted
+msgid "error.language_default"
+msgstr "Die Standardsprache kann nicht gelöscht werden"
+
+#. Unknown text: {key}
+msgid "error.text_unknown"
+msgstr "Unbekannter Text: {key}"
+
+#. {key}: placeholders do not match (expected: {expected})
+msgid "error.placeholders"
+msgstr "{key}: Platzhalter stimmen nicht (erwartet: {expected})"
+
+#. Text too long: {key}
+msgid "error.text_too_long"
+msgstr "Text zu lang: {key}"
+
+#. The file is not a valid .po language file
+msgid "error.po_invalid"
+msgstr "Die Datei ist keine gültige .po-Sprachdatei"
+
+#. Saddle
+msgid "config.group.saddle"
+msgstr "Sattel"
+
+#. Saddle height (BB – top of saddle)
+msgid "config.field.saddle_height"
+msgstr "Sattelhöhe (Tretlager – Satteloberkante)"
+
+#. Saddle setback
+msgid "config.field.saddle_setback"
+msgstr "Sattelversatz (Setback)"
+
+#. Saddle tilt
+msgid "config.field.saddle_tilt"
+msgstr "Sattelneigung"
+
+#. Saddle model
+msgid "config.field.saddle_model"
+msgstr "Sattelmodell"
+
+#. Cockpit
+msgid "config.group.cockpit"
+msgstr "Cockpit"
+
+#. Saddle nose – handlebar centre
+msgid "config.field.saddle_bar_reach"
+msgstr "Sattelspitze – Lenkermitte"
+
+#. Saddle-to-bar drop
+msgid "config.field.saddle_bar_drop"
+msgstr "Überhöhung Sattel – Lenker"
+
+#. Handlebar reach (BB – bar, horizontal)
+msgid "config.field.bar_reach"
+msgstr "Lenker Reach (Tretlager – Lenker horizontal)"
+
+#. Handlebar stack (BB – bar, vertical)
+msgid "config.field.bar_stack"
+msgstr "Lenker Stack (Tretlager – Lenker vertikal)"
+
+#. Saddle nose – hoods
+msgid "config.field.hood_reach"
+msgstr "Sattelspitze – Bremsgriff"
+
+#. Stem length
+msgid "config.field.stem_length"
+msgstr "Vorbaulänge"
+
+#. Stem angle
+msgid "config.field.stem_angle"
+msgstr "Vorbauwinkel"
+
+#. Spacers under stem
+msgid "config.field.spacer"
+msgstr "Spacer unter Vorbau"
+
+#. Handlebar width
+msgid "config.field.bar_width"
+msgstr "Lenkerbreite"
+
+#. Drivetrain & shoes
+msgid "config.group.drivetrain_shoes"
+msgstr "Antrieb & Schuhe"
+
+#. Crank length
+msgid "config.field.crank_length"
+msgstr "Kurbellänge"
+
+#. Cleat position left
+msgid "config.field.cleat_left"
+msgstr "Cleat-Position links"
+
+#. Cleat position right
+msgid "config.field.cleat_right"
+msgstr "Cleat-Position rechts"
+
+#. Insoles / wedges
+msgid "config.field.insoles_wedges"
+msgstr "Einlagen / Keile"
+
+#. Knee angle extended (bottom)
+msgid "config.metric.knee_ext"
+msgstr "Kniewinkel gestreckt (unten)"
+
+#. Maximum knee angle per pedal stroke (hip–knee–ankle)
+msgid "config.metric.knee_ext.help"
+msgstr "Maximaler Kniewinkel je Kurbelumdrehung (Innenwinkel Hüfte–Knie–Knöchel)"
+
+#. Knee angle flexed (top)
+msgid "config.metric.knee_flex"
+msgstr "Kniewinkel gebeugt (oben)"
+
+#. Minimum knee angle per pedal stroke
+msgid "config.metric.knee_flex.help"
+msgstr "Minimaler Kniewinkel je Kurbelumdrehung"
+
+#. Hip angle closed (top)
+msgid "config.metric.hip_closed"
+msgstr "Hüftwinkel geschlossen (oben)"
+
+#. Minimum shoulder–hip–knee angle
+msgid "config.metric.hip_closed.help"
+msgstr "Minimaler Winkel Schulter–Hüfte–Knie"
+
+#. Hip angle open (bottom)
+msgid "config.metric.hip_open"
+msgstr "Hüftwinkel offen (unten)"
+
+#. Ankle angle at bottom
+msgid "config.metric.ankle_bdc"
+msgstr "Sprunggelenkwinkel unten"
+
+#. Knee–ankle–toe angle at maximum knee extension
+msgid "config.metric.ankle_bdc.help"
+msgstr "Winkel Knie–Knöchel–Fußspitze bei maximaler Kniestreckung"
+
+#. Ankle range of motion
+msgid "config.metric.ankle_range"
+msgstr "Sprunggelenk Bewegungsumfang"
+
+#. Foot angle at bottom (to horizontal)
+msgid "config.metric.foot_bdc"
+msgstr "Fußwinkel unten (zur Horizontalen)"
+
+#. Positive = toes pointing down
+msgid "config.metric.foot_bdc.help"
+msgstr "Positiv = Fußspitze zeigt nach unten"
+
+#. Torso angle (to horizontal)
+msgid "config.metric.torso"
+msgstr "Oberkörperwinkel (zur Horizontalen)"
+
+#. Shoulder angle
+msgid "config.metric.shoulder"
+msgstr "Schulterwinkel"
+
+#. Hip–shoulder–elbow angle
+msgid "config.metric.shoulder.help"
+msgstr "Winkel Hüfte–Schulter–Ellenbogen"
+
+#. Elbow angle
+msgid "config.metric.elbow"
+msgstr "Ellenbogenwinkel"
+
+#. Shoulder–elbow–wrist angle
+msgid "config.metric.elbow.help"
+msgstr "Winkel Schulter–Ellenbogen–Handgelenk"
+
+#. Cadence
+msgid "config.metric.cadence"
+msgstr "Trittfrequenz"
+
+#. Road (endurance)
+msgid "config.profile.road_endurance"
+msgstr "Rennrad (Endurance)"
+
+#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
+#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
+msgid "config.profile.road_endurance.notes"
+msgstr ""
+"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte geschlossen 55–68°: Rennrad-Richtwert 55–65° am oberen Totpunkt (Erfahrungswert, in [3] zusammengefasst), für Endurance leicht erweitert. Oberkörper 40–50°, Schulter 80–100°, Ellenbogen 150–165° (≈ 15–30° Beugung; trainierte Fahrer im Mittel 19° [3]): verbreitete Fitting-Richtwerte, keine Studienwerte. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
+"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+#. Road (race)
+msgid "config.profile.road_race"
+msgstr "Rennrad (Race)"
+
+#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
+#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
+msgid "config.profile.road_race.notes"
+msgstr ""
+"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte geschlossen 50–62°: etwas enger als der Rennrad-Richtwert 55–65° [3], wegen der gestreckteren Position. Oberkörper 30–42°: verbreiteter Richtwert für Rennfahrer (ca. 30–45°). Schulter 85–110°: trainierte Fahrer lagen im Mittel bei 112 ± 7° [3] (Messdefinition kann abweichen). Ellenbogen 150–165° (Beugung im Mittel 19° [3]). Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
+"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+#. Gravel
+msgid "config.profile.gravel"
+msgstr "Gravel"
+
+#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
+#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
+msgid "config.profile.gravel.notes"
+msgstr ""
+"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte 55–68° und Oberkörper 38–50° wie Endurance (Rennrad-Richtwert Hüfte 55–65° [3]). Ellenbogen 145–165°: etwas mehr Beugung zur Dämpfung im Gelände. Für Gravel gibt es keine eigenen Studienwerte – Richtwerte aus der Fitting-Praxis. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
+"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+#. Triathlon / time trial
+msgid "config.profile.tt"
+msgstr "Triathlon / Zeitfahren"
+
+#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
+#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
+msgid "config.profile.tt.notes"
+msgstr ""
+"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Oberkörper 10–25°: untersucht wurden 0–24°; der optimale Winkel hängt vom Tempo ab, unter etwa 30 km/h ist eine aufrechtere Position günstiger, ganz flach ist nie optimal [4]. Hüfte geschlossen 45–58°: Richtwert – durch Sattel weiter vorn wird die Hüfte trotz flachem Oberkörper nicht zu stark geschlossen. Schulter 80–100° (Oberarm etwa senkrecht unter der Schulter) und Ellenbogen 85–110° (Unterarme auf den Auflagen): Richtwerte aus der Fitting-Praxis. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
+"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898."
+
+#. Mountain bike
+msgid "config.profile.mtb"
+msgstr "Mountainbike"
+
+#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
+#. from the side. Knee extended 137–148°: slightly more flexion than on a road bike (saddle ofte
+msgid "config.profile.mtb.notes"
+msgstr ""
+"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 137–148°: etwas mehr Beugung als beim Rennrad (Sattel oft minimal tiefer für Kontrolle im Gelände; Basis 30–40° Beugung dynamisch [1]). Hüfte 55–70°, Oberkörper 40–55°, Schulter 75–100°, Ellenbogen 145–165°: Richtwerte aus der Fitting-Praxis – zur MTB-Sitzposition gibt es kaum Studien, viel Fahrzeit findet außerdem im Stehen statt. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
+"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+#. Trekking / city
+msgid "config.profile.trekking"
+msgstr "Trekking / City"
+
+#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
+#. from the side. Knee extended 137–148°: slightly more flexion for comfort and easy stopping (b
+msgid "config.profile.trekking.notes"
+msgstr ""
+"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 137–148°: etwas mehr Beugung zugunsten von Komfort und sicherem Absteigen (Basis 30–40° Beugung dynamisch [1]). Oberkörper 50–70°: Freizeit-Richtwert etwa 50–60°, City-Räder aufrechter. Hüfte 65–85°, Schulter 60–90°, Ellenbogen 150–175°: Richtwerte aus der Fitting-Praxis für aufrechte Positionen, keine Studienwerte. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
+"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."

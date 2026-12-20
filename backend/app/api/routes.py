@@ -1,4 +1,4 @@
-"""REST-API (JSON) für Web-Oberfläche."""
+"""REST API (JSON) for the web interface."""
 from __future__ import annotations
 
 import json
@@ -8,12 +8,11 @@ from datetime import date
 from pathlib import Path
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from .. import auth, config, db, worker
-from ..i18n import tr
+from .. import auth, config, db, i18n, labels, worker
 from ..analysis import corrections, pipeline
 
 router = APIRouter(prefix="/api")
@@ -22,25 +21,25 @@ router = APIRouter(prefix="/api")
 def _get(table: str, row_id: int) -> dict:
     row = db.fetch_one(f"SELECT * FROM {table} WHERE id = ?", (row_id,))
     if not row:
-        raise HTTPException(404, "Nicht gefunden")
+        raise i18n.error(404, "error.not_found")
     return row
 
 
-# --------------------------------------------------------------------------- Konfiguration
+# --------------------------------------------------------------------------- configuration
 
 @router.get("/config")
 def get_config():
     s = config.settings()
     return {
         "shop": s.get("shop", {}),
-        "language": s.get("language", "de"),
+        "language": i18n.default_lang(),
         "pose_model": s.get("pose", {}).get("model", "full"),
-        "measurements": config.measurements_config(),
-        "metrics": config.metrics_config(),
+        "measurements": labels.measurements(),
+        "metrics": labels.metrics(),
     }
 
 
-# --------------------------------------------------------------------------- Kunden
+# --------------------------------------------------------------------------- customers
 
 class CustomerIn(BaseModel):
     first_name: str = ""
@@ -97,7 +96,7 @@ def delete_customer(cid: int):
     return {"ok": True}
 
 
-# --------------------------------------------------------------------------- Fittings
+# --------------------------------------------------------------------------- fittings
 
 class FittingIn(BaseModel):
     date: Optional[str] = None
@@ -151,7 +150,7 @@ def _delete_fitting_files(fid: int) -> None:
         shutil.rmtree(pipeline.video_dir(v["id"]), ignore_errors=True)
 
 
-# --------------------------------------------------------------------------- Videos
+# --------------------------------------------------------------------------- videos
 
 @router.get("/fittings/{fid}/videos")
 def list_videos(fid: int):
@@ -161,6 +160,9 @@ def list_videos(fid: int):
 
 def _video_out(v: dict) -> dict:
     d = pipeline.video_dir(v["id"])
+    if v["error"].startswith("error."):   # "<message key>|<detail>", see worker.py
+        key, _, detail = v["error"].partition("|")
+        v["error"] = i18n.tr(key, detail=detail)
     v["has_thumb"] = (d / "thumb.jpg").exists()
     return v
 
@@ -171,7 +173,7 @@ def upload_video(fid: int, file: UploadFile = File(...), label: str = Form(""), 
     row = db.fetch_one("SELECT COALESCE(MAX(step), -1) AS s FROM videos WHERE fitting_id = ?", (fid,))
     step = int(row["s"]) + 1
     if not label.strip():
-        label = tr("Ausgangssituation") if step == 0 else tr("Anpassung {n}", n=step)
+        label = i18n.tr("videos.baseline") if step == 0 else i18n.tr("videos.adjustmentN", n=step)
     vid = db.insert("videos", {
         "fitting_id": fid, "step": step, "label": label.strip(), "notes": notes,
         "original_name": file.filename or "", "status": "queued", "created_at": db.now(),
@@ -218,7 +220,7 @@ def delete_video(vid: int):
     return {"ok": True}
 
 
-# --------------------------------------------------------------------------- Punkte korrigieren
+# --------------------------------------------------------------------------- point corrections
 
 _corr_lock = threading.Lock()
 
@@ -232,16 +234,16 @@ class CorrectionIn(BaseModel):
 def _done_video(vid: int) -> dict:
     v = _get("videos", vid)
     if v["status"] != "done":
-        raise HTTPException(409, "Das Video ist noch nicht analysiert")
+        raise i18n.error(409, "error.video_not_analysed")
     return v
 
 
 @router.put("/videos/{vid}/corrections")
 def save_corrections(vid: int, data: CorrectionIn):
-    """Gelenkpunkte verschieben (ein Bild oder ganzes Video) und Kennwerte neu berechnen."""
+    """Move joint points (one frame or whole video) and recalculate the metrics."""
     v = _done_video(vid)
     if not 0 <= data.frame < (v["frame_count"] or 0) or not data.points or len(data.points) > 20:
-        raise HTTPException(400, "Ungültige Korrektur")
+        raise i18n.error(400, "error.correction_invalid")
     d = pipeline.video_dir(vid)
     with _corr_lock:
         pose = json.loads((d / "pose.json").read_text(encoding="utf-8"))
@@ -250,7 +252,7 @@ def save_corrections(vid: int, data: CorrectionIn):
         try:
             corr = corrections.update(corrections.load(d), data.scope, data.frame, data.points, current)
         except ValueError as exc:
-            raise HTTPException(400, str(exc)) from exc
+            raise i18n.error(400, str(exc)) from exc
         corrections.save(d, corr)
         pipeline.analyze(vid)
     return _video_out(_get("videos", vid))
@@ -276,7 +278,7 @@ def reanalyze(vid: int):
 def _file(vid: int, name: str, media_type: str) -> FileResponse:
     path = pipeline.video_dir(vid) / name
     if not path.exists():
-        raise HTTPException(404, "Datei noch nicht vorhanden")
+        raise i18n.error(404, "error.file_not_ready")
     return FileResponse(path, media_type=media_type, headers={"Cache-Control": "no-cache"})
 
 
@@ -306,11 +308,11 @@ def video_frame(vid: int, index: int, overlay: bool = True):
     try:
         path = pipeline.render_frame(vid, index, overlay)
     except FileNotFoundError as exc:
-        raise HTTPException(404, str(exc)) from exc
+        raise i18n.error(404, str(exc)) from exc
     return FileResponse(path, media_type="image/jpeg")
 
 
-# --------------------------------------------------------------------------- Bericht
+# --------------------------------------------------------------------------- report
 
 @router.get("/fittings/{fid}/report")
 def report(fid: int):

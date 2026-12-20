@@ -1,4 +1,4 @@
-/* Abschlussbericht – Bildschirm & Druck (A4) */
+/* Final report – screen & print (A4) */
 .report-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
 
 .report {

@@ -1,7 +1,7 @@
-// Kleine UI-Helfer ohne Framework.
-import { locale, t } from "./i18n/index.js";
+// Small UI helpers without a framework.
+import { locale, t } from "./i18n.js";
 
-/** Element erzeugen: h("div.card#id", {onclick, ...}, ...kinder) */
+/** Create an element: h("div.card#id", {onclick, ...}, ...children) */
 export function h(sel, attrs, ...children) {
   if (attrs == null || typeof attrs !== "object" || attrs instanceof Node || Array.isArray(attrs)) {
     if (attrs != null) children.unshift(attrs);
@@ -72,7 +72,7 @@ export function debounce(fn, ms = 600) {
     pending = a;
     t = setTimeout(() => { pending = null; fn(...a); }, ms);
   };
-  /** Ausstehenden Aufruf sofort ausführen (z. B. beim Verlassen der Seite). */
+  /** Run a pending call immediately (e.g. when leaving the page). */
   d.flush = () => {
     clearTimeout(t);
     if (pending) { const a = pending; pending = null; fn(...a); }
@@ -83,19 +83,19 @@ export function debounce(fn, ms = 600) {
 export const fmt = {
   date: (s) => (s ? new Date(s).toLocaleDateString(locale()) : "–"),
   num: (v, d = 0) => (v == null || Number.isNaN(v) ? "–" : Number(v).toLocaleString(locale(), { maximumFractionDigits: d, minimumFractionDigits: d })),
-  /** Zahl für ein Eingabefeld (Dezimaltrennzeichen der Sprache) */
-  input: (v) => (locale().startsWith("de") ? String(v).replace(".", ",") : String(v)),
+  /** Number for an input field (decimal separator of the language) */
+  input: (v) => String(v).replace(".", (1.5).toLocaleString(locale()).includes(",") ? "," : "."),
   name: (c) => [c.first_name, c.last_name].filter(Boolean).join(" ") || t("customer.noName"),
 };
 
-/** "12,5" -> 12.5 ; nicht-numerisch -> null */
+/** "12,5" -> 12.5 ; not numeric -> null */
 export function parseNum(s) {
   if (s == null || s === "") return null;
   const n = Number(String(s).trim().replace(",", "."));
   return Number.isFinite(n) ? n : null;
 }
 
-/** Formularfelder aus einer Spezifikation erzeugen und gebündelt speichern. */
+/** Create form fields from a specification and save them together. */
 export function formFields(spec, values, onChange) {
   return spec.map((f) => {
     const val = values[f.key] ?? "";
@@ -120,13 +120,13 @@ export function formFields(spec, values, onChange) {
   });
 }
 
-/** Status in Worten */
+/** Status in words */
 export function statusText(v) {
   if (v.status === "processing") return t("status.processing", { p: Math.round((v.progress || 0) * 100) });
   return t(`status.${v.status}`);
 }
 
-/** Einordnung eines Werts relativ zum Zielbereich: "ok" | "low" | "high" | "" */
+/** Rating of a value relative to the target range: "ok" | "low" | "high" | "" */
 export function rate(value, target) {
   if (value == null || !target) return "";
   if (value < target[0]) return "low";

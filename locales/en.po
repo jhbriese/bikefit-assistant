@@ -1,0 +1,1524 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BikeFit Assist\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Language-Name: English\n"
+"X-Locale: en-GB\n"
+
+msgid "common.loading"
+msgstr "Loading …"
+
+msgid "common.error"
+msgstr "Error"
+
+msgid "common.errorCode"
+msgstr "Error {code}"
+
+msgid "common.toOverview"
+msgstr "Back to overview"
+
+msgid "common.serverDown"
+msgstr "Server not reachable"
+
+msgid "common.save"
+msgstr "Save"
+
+msgid "common.saved"
+msgstr "Saved"
+
+msgid "common.saving"
+msgstr "Saving …"
+
+msgid "common.saveFailed"
+msgstr "Saving failed: {msg}"
+
+msgid "common.cancel"
+msgstr "Cancel"
+
+msgid "common.delete"
+msgstr "Delete"
+
+msgid "common.edit"
+msgstr "Edit"
+
+msgid "common.overwrite"
+msgstr "Overwrite"
+
+msgid "common.before"
+msgstr "Before"
+
+msgid "common.after"
+msgstr "After"
+
+msgid "common.backToFitting"
+msgstr "Back to fitting"
+
+msgid "common.adminOnly"
+msgstr "Administrators only."
+
+msgid "nav.customers"
+msgstr "Customers"
+
+msgid "nav.users"
+msgstr "Users"
+
+msgid "nav.settings"
+msgstr "Settings"
+
+msgid "nav.logout"
+msgstr "Sign out"
+
+msgid "login.username"
+msgstr "Username"
+
+msgid "login.password"
+msgstr "Password"
+
+msgid "login.passwordRepeat"
+msgstr "Repeat password"
+
+msgid "login.displayName"
+msgstr "Display name (e.g. first and last name)"
+
+msgid "login.submit"
+msgstr "Sign in"
+
+msgid "login.createAdmin"
+msgstr "Create administrator"
+
+msgid "login.setupHint"
+msgstr "Welcome! First create an administrator account. You can then use it to add more users."
+
+msgid "login.min8"
+msgstr "At least 8 characters."
+
+msgid "login.again"
+msgstr "Please sign in again"
+
+msgid "role.admin"
+msgstr "Administrator"
+
+msgid "role.fitter"
+msgstr "Fitter"
+
+msgid "status.queued"
+msgstr "Waiting for analysis"
+
+msgid "status.processing"
+msgstr "Analysing {p} %"
+
+msgid "status.done"
+msgstr "Analysed"
+
+msgid "status.error"
+msgstr "Error"
+
+msgid "upload.tooLarge"
+msgstr "File too large – increase the proxy upload limit (client_max_body_size)"
+
+msgid "upload.network"
+msgstr "Network error while uploading"
+
+msgid "customers.title"
+msgstr "Customers"
+
+msgid "customers.new"
+msgstr "+ New customer"
+
+msgid "customers.search"
+msgstr "Search customers (name, email, phone) …"
+
+msgid "customers.none"
+msgstr "No customers found."
+
+msgid "customers.fittingOne"
+msgstr "{n} fitting"
+
+msgid "customers.fittingMany"
+msgstr "{n} fittings"
+
+msgid "customers.last"
+msgstr "last {date}"
+
+msgid "customer.noName"
+msgstr "Unnamed"
+
+msgid "customer.firstName"
+msgstr "First name"
+
+msgid "customer.lastName"
+msgstr "Last name"
+
+msgid "customer.email"
+msgstr "Email"
+
+msgid "customer.phone"
+msgstr "Phone"
+
+msgid "customer.birthYear"
+msgstr "Year of birth"
+
+msgid "customer.height"
+msgstr "Height (cm)"
+
+msgid "customer.inseam"
+msgstr "Inseam (cm)"
+
+msgid "customer.weight"
+msgstr "Weight (kg)"
+
+msgid "customer.notes"
+msgstr "Complaints, injuries, special notes"
+
+msgid "customer.created"
+msgstr "Customer created"
+
+msgid "customer.confirmDelete"
+msgstr "Delete customer “{name}” including all fittings and videos?"
+
+msgid "customer.delete"
+msgstr "Delete customer"
+
+msgid "customer.create"
+msgstr "Create customer"
+
+msgid "customer.newTitle"
+msgstr "New customer"
+
+msgid "customer.startFitting"
+msgstr "+ Start new fitting"
+
+msgid "customer.fittings"
+msgstr "Fittings"
+
+msgid "customer.noBike"
+msgstr "Bike not recorded yet"
+
+msgid "customer.videos"
+msgstr "{n} videos"
+
+msgid "customer.noFitting"
+msgstr "No fitting yet."
+
+msgid "customer.data"
+msgstr "Customer details"
+
+msgid "fitting.of"
+msgstr "Fitting on {date}"
+
+msgid "fitting.crumb"
+msgstr "Fitting {date}"
+
+msgid "fitting.report"
+msgstr "Final report"
+
+msgid "fitting.openReport"
+msgstr "Open final report"
+
+msgid "fitting.delete"
+msgstr "Delete fitting"
+
+msgid "fitting.confirmDelete"
+msgstr "Delete this fitting including all videos?"
+
+msgid "fitting.secBike"
+msgstr "Bike & goals"
+
+msgid "fitting.secMeasure"
+msgstr "SMARTfit measurements"
+
+msgid "fitting.secVideos"
+msgstr "Videos & adjustments"
+
+msgid "fitting.secResult"
+msgstr "Result & recommendations"
+
+msgid "fitting.date"
+msgstr "Date"
+
+msgid "fitting.fitter"
+msgstr "Fitter"
+
+msgid "fitting.bikeType"
+msgstr "Bike type"
+
+msgid "fitting.brand"
+msgstr "Brand"
+
+msgid "fitting.model"
+msgstr "Model"
+
+msgid "fitting.size"
+msgstr "Frame size"
+
+msgid "fitting.goals"
+msgstr "Customer goals & complaints"
+
+msgid "fitting.recommendations"
+msgstr "Summary & recommendations for the customer (shown in the report)"
+
+msgid "fitting.internalNotes"
+msgstr "Internal notes (not in the report)"
+
+msgid "bike.ebike"
+msgstr "E-bike"
+
+msgid "bike.other"
+msgstr "Other"
+
+msgid "measure.field"
+msgstr "Measurement"
+
+msgid "measure.copy"
+msgstr "Copy before → after"
+
+msgid "measure.hint"
+msgstr ""
+"Before: measurement at the start. After: measurement after the fitting. Δ is calculated automatically."
+
+msgid "measure.confirmOverwrite"
+msgstr "Overwrite existing “after” values?"
+
+msgid "videos.label"
+msgstr "Label"
+
+msgid "videos.change"
+msgstr "Change"
+
+msgid "videos.labelPlaceholder"
+msgstr "Label, e.g. “Saddle +5 mm”"
+
+msgid "videos.labelPlaceholderN"
+msgstr "Adjustment {n}, e.g. “Saddle +5 mm”"
+
+msgid "videos.changePlaceholder"
+msgstr "What was changed? (optional)"
+
+msgid "videos.baseline"
+msgstr "Baseline"
+
+msgid "videos.adjustmentN"
+msgstr "Adjustment {n}"
+
+msgid "videos.record"
+msgstr "● Record video"
+
+msgid "videos.library"
+msgstr "Video from library"
+
+msgid "videos.tip"
+msgstr ""
+"Tip: camera from the side at bottom-bracket height, whole bike in frame, 10–20 seconds at a steady cadence, "
+"60 fps."
+
+msgid "videos.uploading"
+msgstr "Uploading … {p} %"
+
+msgid "videos.uploaded"
+msgstr "Video uploaded – analysis running"
+
+msgid "videos.uploadFailed"
+msgstr "Upload failed: {msg}"
+
+msgid "videos.none"
+msgstr "No videos yet. Start by recording the baseline."
+
+msgid "videos.start"
+msgstr "Start"
+
+msgid "videos.select"
+msgstr "compare"
+
+msgid "videos.reanalyze"
+msgstr "Analyse again"
+
+msgid "videos.compare"
+msgstr "Compare"
+
+msgid "videos.compareN"
+msgstr "Compare {n} videos"
+
+msgid "videos.compareHint"
+msgstr "Compare (select 2–4)"
+
+msgid "videos.firstVsLast"
+msgstr "Baseline vs. latest video"
+
+msgid "videos.max4"
+msgstr "Please select at most 4 videos"
+
+msgid "videos.need2"
+msgstr "At least two analysed videos are required"
+
+msgid "player.playPause"
+msgstr "Play / pause"
+
+msgid "player.speed"
+msgstr "Speed"
+
+msgid "player.overlay"
+msgstr "Overlay"
+
+msgid "player.bottom"
+msgstr "Bottom"
+
+msgid "player.prevBdc"
+msgstr "Previous bottom dead centre"
+
+msgid "player.nextBdc"
+msgstr "Next bottom dead centre"
+
+msgid "player.frameBack"
+msgstr "1 frame back"
+
+msgid "player.frameFwd"
+msgstr "1 frame forward"
+
+msgid "player.sync"
+msgstr "Synchronise"
+
+msgid "player.syncHint"
+msgstr "Align all videos to maximum knee extension"
+
+msgid "angle.knee"
+msgstr "Knee"
+
+msgid "angle.hip"
+msgstr "Hip"
+
+msgid "angle.shoulder"
+msgstr "Shoulder"
+
+msgid "angle.elbow"
+msgstr "Elbow"
+
+msgid "angle.ankle"
+msgstr "Foot"
+
+msgid "angle.torso"
+msgstr "Back"
+
+msgid "metrics.metric"
+msgstr "Metric"
+
+msgid "metrics.target"
+msgstr "Target"
+
+msgid "unit.rpm"
+msgstr "rpm"
+
+msgid "video.sideLeft"
+msgstr "Left side"
+
+msgid "video.sideRight"
+msgstr "Right side"
+
+msgid "video.sideLeftSet"
+msgstr "Side: left"
+
+msgid "video.sideRightSet"
+msgstr "Side: right"
+
+msgid "video.frameInfo"
+msgstr "Frame {f} / {n} · {s} s"
+
+msgid "video.reportFrame"
+msgstr "Report image: frame {f}"
+
+msgid "video.reportFrameAuto"
+msgstr "Report image: frame {f} (automatic, max. knee extension)"
+
+msgid "video.reportFrameSaved"
+msgstr "Report image saved"
+
+msgid "video.useForReport"
+msgstr "Use for report"
+
+msgid "video.lowDetection"
+msgstr ""
+"Person detected in only {p} % of frames. For better results: camera from the side, good lighting, plain "
+"background."
+
+msgid "video.noCycles"
+msgstr "No pedal strokes detected – metrics refer to the whole video."
+
+msgid "video.angleCourse"
+msgstr "Angles over time"
+
+msgid "video.metrics"
+msgstr "Metrics"
+
+msgid "video.metricsHint"
+msgstr "{n} pedal strokes analysed · mean ± spread"
+
+msgid "video.value"
+msgstr "Value"
+
+msgid "video.video"
+msgstr "Video"
+
+msgid "video.confirmDelete"
+msgstr "Delete video “{name}”?"
+
+msgid "video.confirmReanalyze"
+msgstr "Analyse this video again with the current analysis settings? A selected report image is kept."
+
+msgid "compare.title"
+msgstr "Comparison"
+
+msgid "compare.metrics"
+msgstr "Metrics compared"
+
+msgid "compare.metricsHint"
+msgstr ""
+"Means over all detected pedal strokes. Green = within target, orange = below, red = above. Δ = last column "
+"minus first."
+
+msgid "compare.profile"
+msgstr "Angles over one pedal stroke"
+
+msgid "compare.profileHint"
+msgstr "0 % = maximum knee extension (bottom). Mean of all strokes."
+
+msgid "compare.noCycles"
+msgstr "No pedal strokes detected."
+
+msgid "report.title"
+msgstr "Bike Fitting Report"
+
+msgid "report.bike"
+msgstr "Bike"
+
+msgid "report.size"
+msgstr "size {s}"
+
+msgid "report.height"
+msgstr "Height"
+
+msgid "report.inseam"
+msgstr "Inseam"
+
+msgid "report.goals"
+msgstr "Starting point & goals"
+
+msgid "report.position"
+msgstr "Riding position before / after"
+
+msgid "report.angles"
+msgstr "Joint angles"
+
+msgid "report.angle"
+msgstr "Angle"
+
+msgid "report.guide"
+msgstr "Guide value"
+
+msgid "report.change"
+msgstr "Change"
+
+msgid "report.anglesNote"
+msgstr ""
+"Means over all recorded pedal strokes, measured by video analysis from the side. Guide values are for "
+"orientation; the optimal position depends on anatomy, flexibility and goals."
+
+msgid "report.profile"
+msgstr "Movement over one pedal stroke"
+
+msgid "report.kneeAngle"
+msgstr "Knee angle"
+
+msgid "report.hipAngle"
+msgstr "Hip angle"
+
+msgid "report.measurements"
+msgstr "Bike measurements (SMARTfit)"
+
+msgid "report.adjustments"
+msgstr "Adjustments made"
+
+msgid "report.recommendations"
+msgstr "Summary & recommendations"
+
+msgid "report.need2"
+msgstr "Note: the before/after comparison requires at least two analysed videos."
+
+msgid "report.print"
+msgstr "Print / save as PDF"
+
+msgid "users.title"
+msgstr "Users"
+
+msgid "users.add"
+msgstr "+ New user"
+
+msgid "users.new"
+msgstr "New user"
+
+msgid "users.edit"
+msgstr "Edit user"
+
+msgid "users.you"
+msgstr "you"
+
+msgid "users.inactive"
+msgstr "deactivated"
+
+msgid "users.lastLogin"
+msgstr "last signed in {date}"
+
+msgid "users.displayName"
+msgstr "Display name"
+
+msgid "users.role"
+msgstr "Role"
+
+msgid "users.newPassword"
+msgstr "New password"
+
+msgid "users.pwUnchanged"
+msgstr "leave empty = unchanged"
+
+msgid "users.activeHint"
+msgstr "Active (may sign in)"
+
+msgid "users.roleHint"
+msgstr "Administrators can also manage users and settings."
+
+msgid "users.created"
+msgstr "User created"
+
+msgid "users.confirmDelete"
+msgstr "Delete user “{name}”?"
+
+msgid "account.title"
+msgstr "My account"
+
+msgid "account.language"
+msgstr "Language"
+
+msgid "account.languageHint"
+msgstr "Language of the interface and the final report on this device."
+
+msgid "account.changePw"
+msgstr "Change password"
+
+msgid "account.currentPw"
+msgstr "Current password"
+
+msgid "account.newPw"
+msgstr "New password (min. 8 characters)"
+
+msgid "account.newPwRepeat"
+msgstr "Repeat new password"
+
+msgid "account.mismatch"
+msgstr "The passwords do not match"
+
+msgid "account.pwChanged"
+msgstr "Password changed – other devices have been signed out"
+
+msgid "settings.general"
+msgstr "General"
+
+msgid "settings.fitting"
+msgstr "Fitting"
+
+msgid "settings.shop"
+msgstr "Shop"
+
+msgid "settings.shopHint"
+msgstr "Shown in the header and in the final report."
+
+msgid "settings.shopName"
+msgstr "Name"
+
+msgid "settings.address"
+msgstr "Address"
+
+msgid "settings.website"
+msgstr "Website"
+
+msgid "settings.defaultLang"
+msgstr "Default language"
+
+msgid "settings.logo"
+msgstr "Logo"
+
+msgid "settings.logoHint"
+msgstr "PNG, JPG, WebP or SVG, max. 2 MB. Ideally square or landscape with a transparent background."
+
+msgid "settings.logoUpload"
+msgstr "Upload logo"
+
+msgid "settings.logoDefault"
+msgstr "Default logo"
+
+msgid "settings.logoSaved"
+msgstr "Logo saved"
+
+msgid "settings.logoReset"
+msgstr "Default logo restored"
+
+msgid "settings.css"
+msgstr "Appearance (CSS)"
+
+msgid "settings.cssHint"
+msgstr ""
+"Advanced: adjust colours, fonts and the report layout. Changes take effect immediately; “Reset to default” "
+"restores the original state."
+
+msgid "settings.cssTheme"
+msgstr "Theme – colours, font, spacing"
+
+msgid "settings.cssReport"
+msgstr "Report – layout and print"
+
+msgid "settings.cssCustom"
+msgstr "customised"
+
+msgid "settings.cssDefault"
+msgstr "default"
+
+msgid "settings.cssReset"
+msgstr "Reset to default"
+
+msgid "settings.cssSaved"
+msgstr "CSS saved"
+
+msgid "settings.cssWasReset"
+msgstr "CSS reset"
+
+msgid "settings.cssConfirmReset"
+msgstr "Discard your changes to {name}?"
+
+msgid "settings.analysis"
+msgstr "Analysis: accuracy vs. speed"
+
+msgid "settings.analysisHint"
+msgstr "Applies to newly uploaded videos. Re-run existing videos with “Analyse again” in the video view."
+
+msgid "settings.model.lite"
+msgstr "Fast"
+
+msgid "settings.model.lite.hint"
+msgstr "Smallest model – about twice as fast, slightly less accurate. For weak hardware."
+
+msgid "settings.model.full"
+msgstr "Balanced (recommended)"
+
+msgid "settings.model.full.hint"
+msgstr "Good accuracy at a reasonable processing time."
+
+msgid "settings.model.heavy"
+msgstr "Accurate"
+
+msgid "settings.model.heavy.hint"
+msgstr "Largest model – more accurate with difficult footage, but about 3× slower."
+
+msgid "settings.measureFields"
+msgstr "SMARTfit fields"
+
+msgid "settings.measureHint"
+msgstr ""
+"Measurement fields, grouped. Removing a field keeps stored values in the database, but they are no longer "
+"shown."
+
+msgid "settings.groupName"
+msgstr "Group name"
+
+msgid "settings.label"
+msgstr "Label"
+
+msgid "settings.unit"
+msgstr "Unit"
+
+msgid "settings.type"
+msgstr "Type"
+
+msgid "settings.typeNumber"
+msgstr "Number"
+
+msgid "settings.typeText"
+msgstr "Text"
+
+msgid "settings.key"
+msgstr "Internal key: {key}"
+
+msgid "settings.newField"
+msgstr "New field"
+
+msgid "settings.addField"
+msgstr "+ Field"
+
+msgid "settings.addGroup"
+msgstr "+ Group"
+
+msgid "settings.removeField"
+msgstr "Remove field"
+
+msgid "settings.removeGroup"
+msgstr "Remove group"
+
+msgid "settings.confirmRemoveGroup"
+msgstr "Remove group “{name}” with all its fields?"
+
+msgid "settings.up"
+msgstr "Move up"
+
+msgid "settings.down"
+msgstr "Move down"
+
+msgid "settings.metrics"
+msgstr "Metrics & target ranges"
+
+msgid "settings.show"
+msgstr "Show"
+
+msgid "settings.help"
+msgstr "Explanation"
+
+msgid "settings.targetMin"
+msgstr "Target min."
+
+msgid "settings.targetMax"
+msgstr "Target max."
+
+msgid "settings.targetIncomplete"
+msgstr "Target range for “{name}” is incomplete (enter minimum and maximum or leave both empty)"
+
+msgid "settings.saveChanges"
+msgstr "Save changes"
+
+msgid "settings.unsaved"
+msgstr "Unsaved changes"
+
+msgid "settings.resetDefaults"
+msgstr "Reset to defaults"
+
+msgid "settings.confirmResetFitting"
+msgstr ""
+"Reset SMARTfit fields and metrics to the defaults? Custom fields are removed (stored values stay in the "
+"database)."
+
+msgid "settings.wasReset"
+msgstr "Reset to defaults"
+
+msgid "settings.displays"
+msgstr "Displays"
+
+msgid "edit.button"
+msgstr "Correct points"
+
+msgid "edit.title"
+msgstr "Correct joint points"
+
+msgid "edit.hint"
+msgstr ""
+"Grab a point with the mouse or your finger and drag it to the right place. Angles are recalculated "
+"instantly."
+
+msgid "edit.scope"
+msgstr "Applies to:"
+
+msgid "edit.scope.video"
+msgstr "Whole video"
+
+msgid "edit.scope.frame"
+msgstr "This frame only"
+
+msgid "edit.scopeHint.video"
+msgstr ""
+"Moves the point by the same amount in every frame – ideal when a joint is consistently detected in the wrong"
+" place (e.g. hip too high). All metrics are recalculated."
+
+msgid "edit.scopeHint.frame"
+msgstr "Sets the point in this frame only – e.g. for the report image."
+
+msgid "edit.save"
+msgstr "Save"
+
+msgid "edit.saveN"
+msgstr "Save {n} point(s)"
+
+msgid "edit.discard"
+msgstr "Discard"
+
+msgid "edit.done"
+msgstr "Done"
+
+msgid "edit.savedVideo"
+msgstr "Correction saved – metrics recalculated"
+
+msgid "edit.savedFrame"
+msgstr "Point saved for this frame"
+
+msgid "edit.existing"
+msgstr "Saved corrections: {o} for the whole video, {f} in single frames"
+
+msgid "edit.reset"
+msgstr "Reset all corrections"
+
+msgid "edit.confirmReset"
+msgstr "Remove all corrections for this video? The automatically detected points will apply again."
+
+msgid "edit.resetDone"
+msgstr "Corrections removed"
+
+msgid "cast.button"
+msgstr "Show on display"
+
+msgid "cast.on"
+msgstr "Display: {name}"
+
+msgid "cast.hint"
+msgstr "Show the analysis on a display PC – seeking and playback are mirrored"
+
+msgid "cast.offline"
+msgstr "The display is not connected right now"
+
+msgid "cast.online"
+msgstr "connected"
+
+msgid "cast.offlineShort"
+msgstr "not connected"
+
+msgid "cast.none"
+msgstr "No display set up yet (Settings → Displays)."
+
+msgid "cast.stop"
+msgstr "Stop showing"
+
+msgid "display.setupTitle"
+msgstr "Connect display"
+
+msgid "display.setupHint"
+msgstr "Enter the display key or open the link from Settings → Displays."
+
+msgid "display.key"
+msgstr "Display key"
+
+msgid "display.connect"
+msgstr "Connect"
+
+msgid "display.revoked"
+msgstr "This display was deleted or received a new key."
+
+msgid "display.idle"
+msgstr "Ready – choose “Show on display” on the tablet."
+
+msgid "display.fullscreen"
+msgstr "Fullscreen"
+
+msgid "display.exitFullscreen"
+msgstr "Exit fullscreen"
+
+msgid "display.status.connecting"
+msgstr "Connecting …"
+
+msgid "display.status.online"
+msgstr "Connected"
+
+msgid "display.status.offline"
+msgstr "No connection to the server – reconnecting …"
+
+msgid "displays.intro"
+msgstr ""
+"A display PC shows the analysis in large format, e.g. on a TV in front of the trainer. When you seek on the "
+"tablet or analysis PC, the display follows automatically."
+
+msgid "displays.step1"
+msgstr "Create a display and copy the link."
+
+msgid "displays.step2"
+msgstr ""
+"Open the link in the browser on the display PC (Chrome/Edge: then install it as an app or use fullscreen)."
+
+msgid "displays.step3"
+msgstr "On the tablet, choose “Show on display” in the video or compare view."
+
+msgid "displays.name"
+msgstr "Name"
+
+msgid "displays.status"
+msgstr "Status"
+
+msgid "displays.lastSeen"
+msgstr "Last connected"
+
+msgid "displays.keyCol"
+msgstr "Key"
+
+msgid "displays.empty"
+msgstr "No displays yet."
+
+msgid "displays.newName"
+msgstr "New display"
+
+msgid "displays.namePlaceholder"
+msgstr "e.g. TV fitting room"
+
+msgid "displays.create"
+msgstr "Create"
+
+msgid "displays.keyTitle"
+msgstr "Access for “{name}”"
+
+msgid "displays.keyHint"
+msgstr "The key is shown only now. Open the link on the display PC – the browser remembers the login."
+
+msgid "displays.link"
+msgstr "Link for the display PC"
+
+msgid "displays.key"
+msgstr "Key"
+
+msgid "displays.copyLink"
+msgstr "Copy link"
+
+msgid "displays.copyKey"
+msgstr "Copy key"
+
+msgid "displays.hideKey"
+msgstr "Hide"
+
+msgid "displays.copied"
+msgstr "Copied"
+
+msgid "displays.copyManual"
+msgstr "Select to copy:"
+
+msgid "displays.newKey"
+msgstr "New key"
+
+msgid "displays.confirmNewKey"
+msgstr "Create a new key for “{name}”? The old key stops working and the display has to be reconnected."
+
+msgid "displays.confirmDelete"
+msgstr "Delete display “{name}”? It is disconnected immediately."
+
+msgid "install.title"
+msgstr "Install app"
+
+msgid "install.intro"
+msgstr ""
+"BikeFit Assist can be added to the home screen or start menu like an app – with its own icon and without "
+"browser bars."
+
+msgid "install.installed"
+msgstr "Already running as an installed app."
+
+msgid "install.button"
+msgstr "Install now"
+
+msgid "install.done"
+msgstr "App installed"
+
+msgid "install.ios1"
+msgstr "In Safari, tap “Share” (square with arrow)."
+
+msgid "install.ios2"
+msgstr "Choose “Add to Home Screen”."
+
+msgid "install.ios3"
+msgstr "Confirm with “Add” – the app appears with the BikeFit icon."
+
+msgid "install.insecure"
+msgstr "Installing is only possible over HTTPS (e.g. via Nginx Proxy Manager with an SSL certificate)."
+
+msgid "install.manual"
+msgstr ""
+"In Chrome or Edge open the menu (⋮) and choose “Install app” or “Cast, save and share → Install page as "
+"app”."
+
+msgid "metrics.profile"
+msgstr "Target ranges for: {name}"
+
+msgid "settings.profileNew"
+msgstr "New bike type"
+
+msgid "settings.profileAdd"
+msgstr "+ Bike type"
+
+msgid "settings.profileLast"
+msgstr "At least one bike type must remain."
+
+msgid "settings.profileConfirmDelete"
+msgstr ""
+"Delete bike type “{name}”? Fittings with this bike type will then use the target ranges of the first bike "
+"type."
+
+msgid "settings.profileName"
+msgstr "Name of the bike type"
+
+msgid "settings.profileLeft"
+msgstr "Move left"
+
+msgid "settings.profileRight"
+msgstr "Move right"
+
+msgid "settings.profileDelete"
+msgstr "Delete bike type"
+
+msgid "settings.profileNotes"
+msgstr "Notes / sources"
+
+msgid "settings.profileNoName"
+msgstr "Please give every bike type a name."
+
+msgid "settings.metricsHint"
+msgstr ""
+"Target ranges per bike type: choose, add or delete a bike type above. The ranges used depend on the bike "
+"type selected in the fitting. Values within the range appear green, below orange, above red. Empty range = "
+"no rating."
+
+msgid "settings.profileDefault"
+msgstr ""
+"First bike type = default for fittings without a bike type. Name, explanation and “Show” apply to all bike "
+"types, the target ranges only to the selected one."
+
+msgid "settings.profileHint"
+msgstr "Name, explanation and “Show” apply to all bike types, the target ranges only to the selected one."
+
+msgid "settings.defaultLangHint"
+msgstr ""
+"Used on devices where no language has been chosen yet. Everyone can change the language under “My account”."
+
+msgid "settings.localization"
+msgstr "Localisation"
+
+msgid "settings.textLangHint"
+msgstr ""
+"Names and remarks are edited in your current language ({lang}). Translations: Settings → Localisation."
+
+msgid "l10n.languages"
+msgstr "Languages"
+
+msgid "l10n.languagesHint"
+msgstr ""
+"Language packs are gettext files (.po). Change texts here, or export a pack, translate it with a program "
+"such as Poedit and import it again. Your changes survive updates."
+
+msgid "l10n.language"
+msgstr "Language"
+
+msgid "l10n.code"
+msgstr "Code"
+
+msgid "l10n.codeHint"
+msgstr "e.g. fr or pt-BR"
+
+msgid "l10n.name"
+msgstr "Name of the language"
+
+msgid "l10n.locale"
+msgstr "Number and date format"
+
+msgid "l10n.localeHint"
+msgstr "e.g. fr-FR"
+
+msgid "l10n.progress"
+msgstr "Translated"
+
+msgid "l10n.customized"
+msgstr "Customised"
+
+msgid "l10n.default"
+msgstr "Default"
+
+msgid "l10n.add"
+msgstr "Add language"
+
+msgid "l10n.addHint"
+msgstr "Texts without a translation are shown in English."
+
+msgid "l10n.added"
+msgstr "Language added"
+
+msgid "l10n.export"
+msgstr "Export"
+
+msgid "l10n.import"
+msgstr "Import"
+
+msgid "l10n.imported"
+msgstr "{n} texts imported"
+
+msgid "l10n.importedSkipped"
+msgstr "{n} texts imported, {s} skipped (unknown key or wrong placeholders)"
+
+msgid "l10n.reset"
+msgstr "Reset"
+
+msgid "l10n.confirmReset"
+msgstr ""
+"Discard all customised texts for “{name}” and restore the supplied texts? Names of fields and bike types you"
+" created yourself are kept."
+
+msgid "l10n.confirmDelete"
+msgstr "Delete the language “{name}” with all its translations?"
+
+msgid "l10n.confirmDiscard"
+msgstr "Discard unsaved changes?"
+
+msgid "l10n.discard"
+msgstr "Discard"
+
+msgid "l10n.editTitle"
+msgstr "Edit texts: {name}"
+
+msgid "l10n.editHint"
+msgstr ""
+"Keep placeholders such as {name}. Leave a field empty to use the original text, or English if there is no "
+"translation."
+
+msgid "l10n.search"
+msgstr "Search key or text …"
+
+msgid "l10n.filter"
+msgstr "Filter"
+
+msgid "l10n.filter.all"
+msgstr "All texts"
+
+msgid "l10n.filter.missing"
+msgstr "Not translated"
+
+msgid "l10n.filter.custom"
+msgstr "Customised"
+
+msgid "l10n.none"
+msgstr "No matching texts."
+
+msgid "l10n.group.general"
+msgstr "General & messages"
+
+msgid "l10n.group.account"
+msgstr "Sign-in, users & account"
+
+msgid "l10n.group.customers"
+msgstr "Customers"
+
+msgid "l10n.group.fitting"
+msgstr "Fitting"
+
+msgid "l10n.group.videos"
+msgstr "Videos & analysis"
+
+msgid "l10n.group.report"
+msgstr "Report"
+
+msgid "l10n.group.displays"
+msgstr "Displays"
+
+msgid "l10n.group.settings"
+msgstr "Settings"
+
+msgid "l10n.group.config"
+msgstr "Fields, metrics & bike types"
+
+msgid "offline.title"
+msgstr "Server not reachable"
+
+msgid "offline.text"
+msgstr "Please check that the BikeFit server is running and this device is on the right network."
+
+msgid "offline.retry"
+msgstr "Try again"
+
+msgid "error.password_wrong"
+msgstr "Current password is incorrect"
+
+msgid "error.username_missing"
+msgstr "Username is missing"
+
+msgid "error.last_admin"
+msgstr "At least one active administrator must remain"
+
+msgid "error.delete_self"
+msgstr "You cannot delete yourself"
+
+msgid "error.role_unknown"
+msgstr "Unknown role"
+
+msgid "error.login_failed"
+msgstr "Incorrect username or password"
+
+msgid "error.not_signed_in"
+msgstr "Not signed in"
+
+msgid "error.setup_done"
+msgstr "Setup has already been completed"
+
+msgid "error.admin_only"
+msgstr "Administrators only"
+
+msgid "error.user_not_found"
+msgstr "User not found"
+
+msgid "error.file_not_ready"
+msgstr "File not available yet"
+
+msgid "error.not_found"
+msgstr "Not found"
+
+msgid "error.username_taken"
+msgstr "Username is already taken"
+
+msgid "error.too_many_attempts"
+msgstr "Too many failed attempts – please try again in a few minutes"
+
+msgid "error.file_type"
+msgstr "File type not allowed (PNG, JPG, WebP or SVG)"
+
+msgid "error.css_unknown"
+msgstr "Unknown CSS file"
+
+msgid "error.metric_unknown"
+msgstr "Unknown metric"
+
+msgid "error.target_order"
+msgstr "Target range: minimum must be less than maximum"
+
+msgid "error.duplicate_key"
+msgstr "Duplicate field key"
+
+msgid "error.point_unknown"
+msgstr "Unknown point"
+
+msgid "error.profile_no_name"
+msgstr "Bike type without a name"
+
+msgid "error.target_incomplete"
+msgstr "Target range incomplete"
+
+msgid "error.point_outside"
+msgstr "Point lies outside the image"
+
+msgid "error.video_not_analysed"
+msgstr "The video has not been analysed yet"
+
+msgid "error.correction_invalid"
+msgstr "Invalid correction"
+
+msgid "error.display_key_invalid"
+msgstr "Invalid display key"
+
+msgid "error.display_video_denied"
+msgstr "Video is not shown on this display"
+
+msgid "error.password_short"
+msgstr "The password must be at least {n} characters long"
+
+msgid "error.file_too_large"
+msgstr "File too large (max. {max})"
+
+msgid "error.original_missing"
+msgstr "The original video is missing"
+
+msgid "error.video_unreadable"
+msgstr "The video contains no readable frames"
+
+msgid "error.video_convert"
+msgstr "The video could not be converted: {detail}"
+
+msgid "error.video_open"
+msgstr "The video cannot be opened"
+
+msgid "error.frame_missing"
+msgstr "Frame not available"
+
+msgid "error.language_unknown"
+msgstr "Unknown language"
+
+msgid "error.language_exists"
+msgstr "This language already exists"
+
+msgid "error.language_code"
+msgstr "Invalid language code (e.g. fr or pt-BR)"
+
+msgid "error.language_name"
+msgstr "Please enter a name for the language"
+
+msgid "error.language_locale"
+msgstr "Invalid number and date format (e.g. fr-FR)"
+
+msgid "error.language_default"
+msgstr "The default language cannot be deleted"
+
+msgid "error.text_unknown"
+msgstr "Unknown text: {key}"
+
+msgid "error.placeholders"
+msgstr "{key}: placeholders do not match (expected: {expected})"
+
+msgid "error.text_too_long"
+msgstr "Text too long: {key}"
+
+msgid "error.po_invalid"
+msgstr "The file is not a valid .po language file"
+
+msgid "config.group.saddle"
+msgstr "Saddle"
+
+msgid "config.field.saddle_height"
+msgstr "Saddle height (BB – top of saddle)"
+
+msgid "config.field.saddle_setback"
+msgstr "Saddle setback"
+
+msgid "config.field.saddle_tilt"
+msgstr "Saddle tilt"
+
+msgid "config.field.saddle_model"
+msgstr "Saddle model"
+
+msgid "config.group.cockpit"
+msgstr "Cockpit"
+
+msgid "config.field.saddle_bar_reach"
+msgstr "Saddle nose – handlebar centre"
+
+msgid "config.field.saddle_bar_drop"
+msgstr "Saddle-to-bar drop"
+
+msgid "config.field.bar_reach"
+msgstr "Handlebar reach (BB – bar, horizontal)"
+
+msgid "config.field.bar_stack"
+msgstr "Handlebar stack (BB – bar, vertical)"
+
+msgid "config.field.hood_reach"
+msgstr "Saddle nose – hoods"
+
+msgid "config.field.stem_length"
+msgstr "Stem length"
+
+msgid "config.field.stem_angle"
+msgstr "Stem angle"
+
+msgid "config.field.spacer"
+msgstr "Spacers under stem"
+
+msgid "config.field.bar_width"
+msgstr "Handlebar width"
+
+msgid "config.group.drivetrain_shoes"
+msgstr "Drivetrain & shoes"
+
+msgid "config.field.crank_length"
+msgstr "Crank length"
+
+msgid "config.field.cleat_left"
+msgstr "Cleat position left"
+
+msgid "config.field.cleat_right"
+msgstr "Cleat position right"
+
+msgid "config.field.insoles_wedges"
+msgstr "Insoles / wedges"
+
+msgid "config.metric.knee_ext"
+msgstr "Knee angle extended (bottom)"
+
+msgid "config.metric.knee_ext.help"
+msgstr "Maximum knee angle per pedal stroke (hip–knee–ankle)"
+
+msgid "config.metric.knee_flex"
+msgstr "Knee angle flexed (top)"
+
+msgid "config.metric.knee_flex.help"
+msgstr "Minimum knee angle per pedal stroke"
+
+msgid "config.metric.hip_closed"
+msgstr "Hip angle closed (top)"
+
+msgid "config.metric.hip_closed.help"
+msgstr "Minimum shoulder–hip–knee angle"
+
+msgid "config.metric.hip_open"
+msgstr "Hip angle open (bottom)"
+
+msgid "config.metric.ankle_bdc"
+msgstr "Ankle angle at bottom"
+
+msgid "config.metric.ankle_bdc.help"
+msgstr "Knee–ankle–toe angle at maximum knee extension"
+
+msgid "config.metric.ankle_range"
+msgstr "Ankle range of motion"
+
+msgid "config.metric.foot_bdc"
+msgstr "Foot angle at bottom (to horizontal)"
+
+msgid "config.metric.foot_bdc.help"
+msgstr "Positive = toes pointing down"
+
+msgid "config.metric.torso"
+msgstr "Torso angle (to horizontal)"
+
+msgid "config.metric.shoulder"
+msgstr "Shoulder angle"
+
+msgid "config.metric.shoulder.help"
+msgstr "Hip–shoulder–elbow angle"
+
+msgid "config.metric.elbow"
+msgstr "Elbow angle"
+
+msgid "config.metric.elbow.help"
+msgstr "Shoulder–elbow–wrist angle"
+
+msgid "config.metric.cadence"
+msgstr "Cadence"
+
+msgid "config.profile.road_endurance"
+msgstr "Road (endurance)"
+
+msgid "config.profile.road_endurance.notes"
+msgstr ""
+"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 55–68°: road guide value 55–65° at top dead centre (practitioner value, summarised in [3]), widened slightly for endurance. Torso 40–50°, shoulder 80–100°, elbow 150–165° (≈ 15–30° flexion; trained riders averaged 19° [3]): common fitting guide values, not study results. Ankle and foot angle: general guide values, identical for all bike types.\n"
+"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+msgid "config.profile.road_race"
+msgstr "Road (race)"
+
+msgid "config.profile.road_race.notes"
+msgstr ""
+"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 50–62°: slightly tighter than the road guide value 55–65° [3] because of the more stretched position. Torso 30–42°: common guide value for racers (approx. 30–45°). Shoulder 85–110°: trained riders averaged 112 ± 7° [3] (measurement definition may differ). Elbow 150–165° (mean flexion 19° [3]). Ankle and foot angle: general guide values, identical for all bike types.\n"
+"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+msgid "config.profile.gravel"
+msgstr "Gravel"
+
+msgid "config.profile.gravel.notes"
+msgstr ""
+"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip 55–68° and torso 38–50° as for endurance (road guide value hip 55–65° [3]). Elbow 145–165°: a little more flexion to absorb rough terrain. There are no gravel-specific study values – practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\n"
+"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+msgid "config.profile.tt"
+msgstr "Triathlon / time trial"
+
+msgid "config.profile.tt.notes"
+msgstr ""
+"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Torso 10–25°: 0–24° were studied; the optimal angle depends on speed, below about 30 km/h a more upright position is better, completely flat is never optimal [4]. Hip closed 45–58°: guide value – moving the saddle forward keeps the hip from closing too much despite the flat torso. Shoulder 80–100° (upper arm roughly vertical below the shoulder) and elbow 85–110° (forearms on the pads): practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\n"
+"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898."
+
+msgid "config.profile.mtb"
+msgstr "Mountain bike"
+
+msgid "config.profile.mtb.notes"
+msgstr ""
+"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion than on a road bike (saddle often a little lower for control off-road; based on 30–40° dynamic flexion [1]). Hip 55–70°, torso 40–55°, shoulder 75–100°, elbow 145–165°: practitioner guide values – there are few studies on MTB seated position, and much riding happens standing. Ankle and foot angle: general guide values, identical for all bike types.\n"
+"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+
+msgid "config.profile.trekking"
+msgstr "Trekking / city"
+
+msgid "config.profile.trekking.notes"
+msgstr ""
+"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion for comfort and easy stopping (based on 30–40° dynamic flexion [1]). Torso 50–70°: leisure guide value about 50–60°, city bikes more upright. Hip 65–85°, shoulder 60–90°, elbow 150–175°: practitioner guide values for upright positions, not study results. Ankle and foot angle: general guide values, identical for all bike types.\n"
+"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."

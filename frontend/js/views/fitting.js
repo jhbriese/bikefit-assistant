@@ -1,15 +1,15 @@
-// Fitting-Arbeitsbereich: Fahrrad, SMARTfit-Vermessung, Videos, Ergebnis.
+// Fitting workspace: bike, SMARTfit measurements, videos, result.
 import { api } from "../api.js";
-import { t, tl } from "../i18n/index.js";
-import { bikeProfiles, bikeTypeKey, bikeTypeLabel } from "../i18n/bike.js";
+import { t } from "../i18n.js";
+import { bikeProfiles, bikeTypeLabel } from "../bike.js";
 import { clear, confirmDialog, debounce, fmt, formFields, h, parseNum, statusText, toast } from "../ui.js";
 
 const PAYLOAD_KEYS = ["date", "fitter", "bike_brand", "bike_model", "bike_size", "bike_type",
   "goals", "notes", "recommendations", "measurements_before", "measurements_after"];
 
 const bikeFields = (cfg, current) => {
-  // Radtypen aus den Einstellungen; ein nicht mehr vorhandener Wert bleibt wählbar
-  const opts = [["", ""], ...bikeProfiles(cfg).map((p) => [p.key, tl(p.label)])];
+  // bike types from the settings; a value that no longer exists stays selectable
+  const opts = [["", ""], ...bikeProfiles(cfg).map((p) => [p.key, p.label])];
   if (current && !opts.some(([k]) => k === current)) opts.push([current, bikeTypeLabel(cfg, current)]);
   return [
     { key: "date", label: t("fitting.date"), type: "date" },
@@ -25,11 +25,10 @@ const bikeFields = (cfg, current) => {
 export async function fittingView(app, id) {
   const [f, cfg] = await Promise.all([api.get(`/api/fittings/${id}`), api.config()]);
   const state = Object.fromEntries(PAYLOAD_KEYS.map((k) => [k, f[k]]));
-  state.bike_type = bikeTypeKey(state.bike_type);
   const selected = new Set();
   let videos = f.videos;
 
-  // ------------------------------------------------------------ Speichern
+  // ------------------------------------------------------------ save
   const saveState = h("span.save-state", "");
   const save = debounce(async () => {
     saveState.textContent = t("common.saving");
@@ -43,7 +42,7 @@ export async function fittingView(app, id) {
   }, 700);
   const set = (k, v) => { state[k] = v; saveState.textContent = "…"; save(); };
 
-  // ------------------------------------------------------------ Vermessung
+  // ------------------------------------------------------------ measurements
   function measurementTable() {
     const deltas = {};
     const delta = (key) => {
@@ -65,9 +64,9 @@ export async function fittingView(app, id) {
     return h("table.measure",
       h("thead", h("tr", h("th", t("measure.field")), h("th", t("common.before")), h("th", t("common.after")), h("th", "Δ"))),
       cfg.measurements.groups.map((g) => h("tbody",
-        h("tr.group", h("th", { colSpan: 4 }, tl(g.label))),
+        h("tr.group", h("th", { colSpan: 4 }, g.label)),
         g.fields.map((fl) => h("tr",
-          h("td", tl(fl.label), fl.unit ? h("small", ` (${fl.unit})`) : ""),
+          h("td", fl.label, fl.unit ? h("small", ` (${fl.unit})`) : ""),
           h("td", input("measurements_before", fl)),
           h("td", input("measurements_after", fl)),
           h("td.delta", (deltas[fl.key] = h("span", fl.type === "text" ? "" : delta(fl.key)))))))));
@@ -80,7 +79,7 @@ export async function fittingView(app, id) {
     clear(measureBox, measurementTable());
   };
 
-  // ------------------------------------------------------------ Videos
+  // ------------------------------------------------------------ videos
   const grid = h("div.video-grid");
   const compareBtn = h("button.btn.primary", { onclick: () => compare([...selected]) }, t("videos.compare"));
   const labelIn = h("input", { placeholder: t("videos.labelPlaceholder") });
@@ -176,7 +175,7 @@ export async function fittingView(app, id) {
     location.hash = `#/customers/${f.customer_id}`;
   }
 
-  // ------------------------------------------------------------ Layout
+  // ------------------------------------------------------------ layout
   const c = f.customer;
   clear(app,
     h("nav.crumbs",

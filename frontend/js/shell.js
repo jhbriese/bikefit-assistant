@@ -1,22 +1,22 @@
-// Kopfzeile: Shop-Name und Logo (auch nach Änderung in den Einstellungen).
+// Header: shop name and logo (also after changes in the settings).
 import { session } from "./session.js";
 
 export const APP_NAME = "BikeFit Assist";
 
-/** Kein eigenes Logo hochgeladen? (leer oder mitgeliefertes Logo aus assets/) */
+/** No own logo uploaded? (empty or supplied logo from assets/) */
 export function isDefaultLogo(shop) {
   return !shop?.logo || shop.logo.startsWith("assets/");
 }
 
-/** Logo-URL; bg = Hintergrund, auf dem es steht ("dark" Kopfzeile, "light" Bericht/Anmeldung). */
+/** Logo URL; bg = background it is placed on ("dark" header, "light" report/sign-in). */
 export function logoSrc(shop, bg = "light") {
   return isDefaultLogo(shop) ? `assets/logo-${bg}.png` : shop.logo;
 }
 
-// --------------------------------------------------------------- eigenes Logo
+// --------------------------------------------------------------- own logo
 const toneCache = new Map();
 
-/** Helligkeit eines Logos: "light" (z. B. weiß), "dark" (z. B. schwarz) oder null (farbig/gemischt). */
+/** Brightness of a logo: "light" (e.g. white), "dark" (e.g. black) or null (coloured/mixed). */
 function logoTone(img) {
   const key = img.currentSrc || img.src;
   if (!toneCache.has(key)) {
@@ -34,27 +34,27 @@ function logoTone(img) {
         sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
         n++;
       }
-      // nur bei (teil)transparenten Logos sinnvoll – ein Logo mit eigenem Hintergrund bleibt wie es ist
+      // only useful for (partly) transparent logos – a logo with its own background stays as it is
       if (n && opaque < (d.length / 4) * 0.97) {
         const lum = sum / n;
         tone = lum > 200 ? "light" : lum < 55 ? "dark" : null;
       }
-    } catch { /* z. B. SVG ohne Größe – dann unverändert anzeigen */ }
+    } catch { /* e.g. SVG without a size – show it unchanged */ }
     toneCache.set(key, tone);
   }
   return toneCache.get(key);
 }
 
 /**
- * Eigenes Logo an den Hintergrund anpassen: Seitenverhältnis behalten (breite Logos als Schriftzug),
- * weiße Logos auf hellem bzw. dunkle Logos auf dunklem Grund einfarbig umfärben.
+ * Adapt an own logo to the background: keep the aspect ratio (wide logos as a wordmark),
+ * recolour white logos on light and dark logos on dark backgrounds.
  */
 export function fitLogo(img, bg) {
   const apply = () => {
     if (!img.naturalWidth) return;
     img.classList.toggle("wide", img.naturalWidth / img.naturalHeight > 1.6);
     img.classList.remove("recolor-dark", "recolor-light");
-    if (img.classList.contains("wordmark")) return;          // mitgeliefertes Logo hat eigene Varianten
+    if (img.classList.contains("wordmark")) return;          // the supplied logo has its own variants
     const tone = logoTone(img);
     if (tone === "light" && bg === "light") img.classList.add("recolor-dark");
     if (tone === "dark" && bg === "dark") img.classList.add("recolor-light");
@@ -78,7 +78,7 @@ export function applyShop(shop) {
   document.title = shop.name ? `${APP_NAME} · ${shop.name}` : APP_NAME;
 }
 
-/** Stylesheet neu laden (nach Änderung von theme.css/report.css). */
+/** Reload a stylesheet (after changing theme.css/report.css). */
 export function reloadStylesheet(name) {
   const link = document.querySelector(`link[href^="css/${name}"]`);
   if (link) link.href = `css/${name}?v=${Date.now()}`;

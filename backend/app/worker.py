@@ -1,4 +1,4 @@
-"""Hintergrund-Verarbeitung: Videos nacheinander analysieren (eine CPU-intensive Aufgabe zur Zeit)."""
+"""Background processing: analyse videos one after the other (one CPU-intensive task at a time)."""
 from __future__ import annotations
 
 import logging
@@ -24,7 +24,7 @@ def start() -> None:
     global _thread
     if _thread and _thread.is_alive():
         return
-    # nach einem Neustart unterbrochene Aufträge wieder aufnehmen
+    # resume jobs interrupted by a restart
     for row in db.fetch_all("SELECT id FROM videos WHERE status IN ('queued', 'processing') ORDER BY id"):
         _queue.put(row["id"])
     _thread = threading.Thread(target=_run, name="video-worker", daemon=True)
@@ -35,8 +35,8 @@ def _run() -> None:
     while True:
         vid = _queue.get()
         if not db.fetch_one("SELECT id FROM videos WHERE id = ?", (vid,)):
-            continue  # inzwischen gelöscht
-        log.info("Analysiere Video %s", vid)
+            continue  # deleted in the meantime
+        log.info("Analysing video %s", vid)
         db.update("videos", vid, {"status": "processing", "progress": 0, "error": ""})
         last = [0.0]
 
@@ -49,8 +49,8 @@ def _run() -> None:
         try:
             pipeline.process_video(vid, progress)
             db.update("videos", vid, {"status": "done", "progress": 1.0})
-            log.info("Video %s fertig", vid)
+            log.info("Video %s done", vid)
         except Exception as exc:  # noqa: BLE001
-            log.exception("Analyse von Video %s fehlgeschlagen", vid)
+            log.exception("Analysis of video %s failed", vid)
             if db.fetch_one("SELECT id FROM videos WHERE id = ?", (vid,)):
                 db.update("videos", vid, {"status": "error", "error": str(exc)[:500]})

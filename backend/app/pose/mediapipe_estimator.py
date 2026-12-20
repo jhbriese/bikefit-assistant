@@ -1,7 +1,7 @@
-"""Posen-Erkennung mit Google MediaPipe Pose Landmarker (BlazePose, 33 Punkte).
+"""Pose detection with Google MediaPipe Pose Landmarker (BlazePose, 33 points).
 
-BlazePose liefert – anders als MoveNet – auch Ferse und Fußspitze, die für den
-Fußwinkel benötigt werden.
+Unlike MoveNet, BlazePose also returns heel and toe, which are needed
+for the foot angle.
 """
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ MODEL_URL = (
     "pose_landmarker_{v}/float16/latest/pose_landmarker_{v}.task"
 )
 
-# Index der Punkte im 33er BlazePose-Modell
+# Index of the points in the 33-point BlazePose model
 _MP_INDEX = {
     "nose": 0,
     "left_ear": 7, "right_ear": 8,
@@ -42,7 +42,7 @@ def model_path(variant: str) -> Path:
     if not path.exists():
         config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
         url = MODEL_URL.format(v=variant)
-        log.info("Lade Posen-Modell %s herunter …", url)
+        log.info("Downloading pose model %s …", url)
         tmp = path.with_suffix(".part")
         urllib.request.urlretrieve(url, tmp)
         tmp.rename(path)

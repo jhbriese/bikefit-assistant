@@ -1,5 +1,5 @@
-// Strichmännchen-Overlay auf einem Canvas zeichnen.
-// Farben kommen aus CSS-Variablen (css/theme.css: --c-knee, --c-hip, ...).
+// Draw the stick figure overlay on a canvas.
+// Colours come from CSS variables (css/theme.css: --c-knee, --c-hip, ...).
 
 const SEGMENTS = [
   ["ear", "shoulder"],
@@ -16,12 +16,12 @@ export const ANGLE_JOINTS = {
   elbow: ["shoulder", "elbow", "wrist"],
 };
 
-/** Punkte einer Körperseite, die gezeichnet (und verschoben) werden können. */
+/** Points of one side of the body that can be drawn (and moved). */
 export const SIDE_JOINTS = ["ear", "shoulder", "elbow", "wrist", "hip", "knee", "ankle", "heel", "foot_index"];
 
 const kpIndexOf = (pose) => (pose._kpIndex ??= Object.fromEntries(pose.keypoints.map((k, i) => [k, i])));
 
-/** Bildschirmpositionen der Gelenke {name: [x, y] | null} für ein Bild (flaches Array wie in pose.json). */
+/** Screen positions of the joints {name: [x, y] | null} for one frame (flat array as in pose.json). */
 export function jointPositions(pose, fr, side, rect) {
   const kpIndex = kpIndexOf(pose);
   const P = {};
@@ -33,7 +33,7 @@ export function jointPositions(pose, fr, side, rect) {
   return P;
 }
 
-/** Winkel wie im Server (analysis/angles.py) aus einem Bild berechnen – für die Vorschau beim Verschieben. */
+/** Calculate angles of a frame as on the server (analysis/angles.py) – for the preview while dragging. */
 export function computeAngles(pose, fr, side) {
   const P = jointPositions(pose, fr, side, { x: 0, y: 0, w: pose.width, h: pose.height });
   const ang3 = (a, b, c) => {
@@ -55,7 +55,7 @@ export function computeAngles(pose, fr, side) {
 }
 
 let colors;
-/** Nach Änderung der Theme-Farben neu einlesen. */
+/** Read the theme colours again after they were changed. */
 export function resetThemeColors() { colors = null; }
 
 export function themeColors() {
@@ -79,11 +79,11 @@ export function themeColors() {
 /**
  * @param ctx      CanvasRenderingContext2D
  * @param pose     {keypoints:[...], frames:[[x,y,v,...]|null]}
- * @param index    Frame-Index
+ * @param index    frame index
  * @param side     "left" | "right"
- * @param angles   {knee: Zahl|null, ...} für diesen Frame
- * @param rect     {x, y, w, h} Bildbereich des Videos auf dem Canvas
- * @param opts     {scale, labels: true, frame: Bilddaten statt pose.frames[index], active: Punktname, edited: Set}
+ * @param angles   {knee: number|null, ...} for this frame
+ * @param rect     {x, y, w, h} area of the video picture on the canvas
+ * @param opts     {scale, labels: true, frame: frame data instead of pose.frames[index], active: point name, edited: Set}
  */
 export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
   const fr = opts.frame ?? pose.frames[index];
@@ -97,7 +97,7 @@ export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  // Linien mit dunkler Kontur
+  // Lines with a dark outline
   for (const [stroke, width] of [["rgba(0,0,0,.6)", lw + 3], [c.line, lw]]) {
     ctx.strokeStyle = stroke;
     ctx.lineWidth = width;
@@ -110,7 +110,7 @@ export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
     ctx.stroke();
   }
 
-  // Winkelbögen
+  // Angle arcs
   const r = 30 * s;
   for (const [key, [a, v, b]] of Object.entries(ANGLE_JOINTS)) {
     if (!P[a] || !P[v] || !P[b]) continue;
@@ -131,7 +131,7 @@ export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
     ctx.stroke();
   }
 
-  // Gelenkpunkte (im Bearbeiten-Modus größer, verschobene Punkte markiert)
+  // Joint points (larger in edit mode, moved points highlighted)
   const big = opts.editing ? 2.2 : 1;
   for (const [name, p] of Object.entries(P)) {
     if (!p) continue;
@@ -147,7 +147,7 @@ export function drawPose(ctx, pose, index, side, angles, rect, opts = {}) {
     }
   }
 
-  // Beschriftungen
+  // Labels
   if (opts.labels !== false && angles) {
     ctx.font = `600 ${Math.round(Math.max(12, 17 * s))}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = "center";

@@ -1,6 +1,6 @@
-// Eigenes Konto: Sprache, App installieren, Passwort ändern.
+// Own account: language, install app, change password.
 import { api } from "../api.js";
-import { LANGUAGES, getLang, setLang, t } from "../i18n/index.js";
+import { getLang, getLanguages, setLang, t } from "../i18n.js";
 import { install, installState, onInstallChange } from "../pwa.js";
 import { session } from "../session.js";
 import { clear, h, toast } from "../ui.js";
@@ -22,7 +22,7 @@ export function accountView(app) {
     } catch (ex) { err.textContent = ex.message; err.hidden = false; }
   }
 
-  // ------------------------------------------------------------ App installieren
+  // ------------------------------------------------------------ install app
   const installBox = h("div.card");
   function renderInstall() {
     const st = installState();
@@ -50,7 +50,7 @@ export function accountView(app) {
       h("h2", t("account.language")),
       h("div.card",
         h("p.muted", t("account.languageHint")),
-        h("div.segmented", Object.entries(LANGUAGES).map(([code, label]) =>
+        h("div.segmented", getLanguages().map(({ code, name: label }) =>
           h("button", { class: code === getLang() ? "active" : "", onclick: () => setLang(code) }, label))))),
     h("section", h("h2", t("install.title")), installBox),
     h("section",

@@ -1,6 +1,6 @@
-// Benutzerverwaltung (nur Administratoren).
+// User management (administrators only).
 import { api } from "../api.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { session } from "../session.js";
 import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
 

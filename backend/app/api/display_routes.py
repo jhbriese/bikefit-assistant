@@ -1,8 +1,8 @@
-"""API für Display-PCs.
+"""API for display PCs.
 
-/api/display/...        das Display selbst (angemeldet per API-Key -> Cookie)
-/api/displays/...       Tablet/Analyse-PC: Displays auflisten und steuern (Benutzer-Anmeldung)
-/api/admin/displays/... Displays anlegen, Schlüssel erneuern, löschen (nur Admins)
+/api/display/...        the display itself (signed in by API key -> cookie)
+/api/displays/...       tablet/analysis PC: list and control displays (user sign-in)
+/api/admin/displays/... create displays, renew keys, delete (admins only)
 """
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ import asyncio
 import json
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from .. import auth, config, db
+from .. import auth, config, db, i18n
 from ..display import COOKIE, find_by_key, hub, key_hash, new_key, public
 from . import routes as data
 
@@ -22,15 +22,15 @@ display_router = APIRouter(prefix="/api/display")
 control_router = APIRouter(prefix="/api/displays", dependencies=[Depends(auth.require_user)])
 admin_router = APIRouter(prefix="/api/admin/displays", dependencies=[Depends(auth.require_admin)])
 
-KEEPALIVE = 15  # Sekunden – hält die Verbindung durch Proxys (Nginx Proxy Manager) offen
+KEEPALIVE = 15  # seconds – keeps the connection open through proxies (Nginx Proxy Manager)
 
 
-# --------------------------------------------------------------------------- Display selbst
+# --------------------------------------------------------------------------- the display itself
 
 def require_display(request: Request) -> dict:
     d = find_by_key(request.cookies.get(COOKIE))
     if not d:
-        raise HTTPException(401, "Display-Schlüssel ungültig")
+        raise i18n.error(401, "error.display_key_invalid")
     return d
 
 
@@ -43,11 +43,11 @@ def display_login(data: KeyIn, request: Request, response: Response):
     ip = request.client.host if request.client else "?"
     rk = f"display|{ip}"
     if auth._too_many(rk):
-        raise HTTPException(429, "Zu viele Fehlversuche – bitte in einigen Minuten erneut versuchen")
+        raise i18n.error(429, "error.too_many_attempts")
     d = find_by_key(data.key.strip())
     if not d:
         auth._register_failure(rk)
-        raise HTTPException(401, "Display-Schlüssel ungültig")
+        raise i18n.error(401, "error.display_key_invalid")
     auth._clear_failures(rk)
     response.set_cookie(COOKIE, data.key.strip(), max_age=400 * 86400, httponly=True, samesite="lax",
                         secure=request.url.scheme == "https", path="/api/display")
@@ -91,7 +91,7 @@ async def display_stream(request: Request, d: dict = Depends(require_display)):
             hub.unsubscribe(did, q)
 
     return StreamingResponse(events(), media_type="text/event-stream", headers={
-        "Cache-Control": "no-cache", "X-Accel-Buffering": "no",  # Nginx: nicht puffern
+        "Cache-Control": "no-cache", "X-Accel-Buffering": "no",  # Nginx: do not buffer
     })
 
 
@@ -100,9 +100,9 @@ def _sse(kind: str, payload: dict) -> str:
 
 
 def _allowed(d: dict, vid: int) -> None:
-    """Ein Display darf nur die Videos lesen, die gerade darauf gezeigt werden."""
+    """A display may only read the videos currently shown on it."""
     if vid not in hub.video_ids(d["id"]):
-        raise HTTPException(403, "Video wird auf diesem Display nicht gezeigt")
+        raise i18n.error(403, "error.display_video_denied")
 
 
 @display_router.get("/videos/{vid}")
@@ -120,7 +120,7 @@ def display_video_file(vid: int, name: Literal["video.mp4", "pose.json", "analys
     return data._file(vid, name, media)
 
 
-# --------------------------------------------------------------------------- Steuerung (Tablet/PC)
+# --------------------------------------------------------------------------- control (tablet/PC)
 
 class CastVideo(BaseModel):
     id: int
@@ -140,7 +140,7 @@ class CastState(BaseModel):
 def _display(did: int) -> dict:
     d = db.fetch_one("SELECT * FROM displays WHERE id = ?", (did,))
     if not d:
-        raise HTTPException(404, "Nicht gefunden")
+        raise i18n.error(404, "error.not_found")
     return d
 
 
@@ -157,12 +157,12 @@ def set_state(did: int, state: CastState, request: Request):
     for v in state.videos:
         row = db.fetch_one("SELECT status FROM videos WHERE id = ?", (v.id,))
         if not row or row["status"] != "done":
-            raise HTTPException(400, "Video ist nicht analysiert")
+            raise i18n.error(400, "error.video_not_analysed")
     out = hub.publish(did, {**state.model_dump(), "by": request.state.user["display_name"]})
     return {"seq": out["seq"], "online": hub.online(did)}
 
 
-# --------------------------------------------------------------------------- Verwaltung (Admin)
+# --------------------------------------------------------------------------- administration (admin)
 
 class DisplayIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)

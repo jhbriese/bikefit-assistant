@@ -1,6 +1,6 @@
-// Anmeldung bzw. Ersteinrichtung (erster Administrator).
+// Sign-in or first setup (first administrator).
 import { api } from "../api.js";
-import { LANGUAGES, getLang, setLang, t } from "../i18n/index.js";
+import { getLang, getLanguages, setLang, t } from "../i18n.js";
 import { session } from "../session.js";
 import { APP_NAME, fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
 import { clear, h } from "../ui.js";
@@ -50,7 +50,7 @@ export function loginView(app, setup, onSuccess) {
       setup && h("small.muted", t("login.min8")),
       err,
       btn,
-      h("div.lang-switch", Object.entries(LANGUAGES).map(([code, label]) =>
+      h("div.lang-switch", getLanguages().map(({ code, name: label }) =>
         h("button.linklike.small", { type: "button", class: code === getLang() ? "active" : "", onclick: () => setLang(code) }, label))))));
   user.focus();
 }

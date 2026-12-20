@@ -1,16 +1,16 @@
-// Einzelvideo analysieren: Overlay, Live-Winkel, Kennwerte, Zeitverlauf.
+// Analyse a single video: overlay, live angles, metrics, angle curves.
 import { api } from "../api.js";
 import { castControl } from "../cast.js";
 import { lineChart } from "../chart.js";
 import { PoseEditor } from "../editor.js";
-import { t } from "../i18n/index.js";
+import { t } from "../i18n.js";
 import { themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
 import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
 import { LIVE_ANGLES, controlBar, metricsTable, profileNote, visibleMetrics } from "./shared.js";
 
 export async function videoView(app, id) {
-  // Nach dem Speichern von Korrekturen wird die Ansicht am selben Bild neu aufgebaut.
+  // After saving corrections the view is rebuilt at the same frame.
   let cleanup = await build(app, id, {}, (o) => rebuild(o));
   async function rebuild(opts) {
     cleanup();
@@ -19,7 +19,7 @@ export async function videoView(app, id) {
   return () => cleanup();
 }
 
-/** opts: {frame, editScope} – Startbild und ggf. Bearbeiten-Modus wieder öffnen */
+/** opts: {frame, editScope} – initial frame and, if set, reopen edit mode */
 async function build(app, id, opts, rebuild) {
   const [data, cfg] = await Promise.all([loadVideoData(id), api.config()]);
   const fitting = await api.get(`/api/fittings/${data.video.fitting_id}`);
@@ -27,13 +27,13 @@ async function build(app, id, opts, rebuild) {
   const colors = themeColors();
   const v = data.video;
 
-  // ------------------------------------------------------------ Live-Winkel
+  // ------------------------------------------------------------ live angles
   const live = {};
   const livePanel = h("div.live-angles", LIVE_ANGLES.map((k) =>
     h("div.live", { style: { "--c": colors[k] } }, h("span", t(`angle.${k}`)), (live[k] = h("strong", "–")))));
   const frameInfo = h("span.frame-info");
 
-  // ------------------------------------------------------------ Verlauf
+  // ------------------------------------------------------------ angle curves
   const n = player.frameCount;
   const chart = lineChart([
     { label: t("angle.knee"), color: colors.knee, values: data.analysis.angles.knee },
@@ -52,7 +52,7 @@ async function build(app, id, opts, rebuild) {
     chart.setCursor(f);
   });
 
-  // ------------------------------------------------------------ Aktionen
+  // ------------------------------------------------------------ actions
   async function setSide(side) {
     try {
       await api.put(`/api/videos/${id}`, { side_override: side });
@@ -80,7 +80,7 @@ async function build(app, id, opts, rebuild) {
     location.hash = `#/fittings/${v.fitting_id}`;
   }
 
-  // ------------------------------------------------------------ Punkte korrigieren
+  // ------------------------------------------------------------ correct points
   const corr = data.analysis.corrections || { offsets: 0, frames: 0 };
   let scope = opts.editScope || "video";
   const editor = new PoseEditor(player, () => updateEditBar());

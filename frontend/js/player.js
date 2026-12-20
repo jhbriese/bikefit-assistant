@@ -1,9 +1,9 @@
-// Videoplayer mit Overlay und bildgenauer Steuerung.
+// Video player with overlay and frame-accurate control.
 import { h } from "./ui.js";
 import { computeAngles, drawPose, jointPositions } from "./overlay.js";
 import { api } from "./api.js";
 
-/** base: "/api/videos" (angemeldet) oder "/api/display/videos" (Display-PC) */
+/** base: "/api/videos" (signed in) or "/api/display/videos" (display PC) */
 export async function loadVideoData(id, base = "/api/videos") {
   const [video, pose, analysis] = await Promise.all([
     api.get(`${base}/${id}`),
@@ -23,7 +23,7 @@ export class AnalysisPlayer {
     this.frame = 0;
     this.listeners = new Set();
     this.clickToPlay = true;
-    /** Verschobene Punkte (noch nicht gespeichert): {frame, points: {name: [x, y]}} */
+    /** Moved points (not saved yet): {frame, points: {name: [x, y]}} */
     this.edits = null;
     this.editing = false;
     this.activeJoint = null;
@@ -62,14 +62,14 @@ export class AnalysisPlayer {
     n = Math.max(0, Math.min(this.frameCount - 1, Math.round(n)));
     this.pause();
     this.frame = n;
-    // Mitte des Frames ansteuern -> eindeutiges Bild
+    // seek to the middle of the frame -> unambiguous picture
     this.videoEl.currentTime = (n + 0.5) / this.fps;
     this.redraw();
     this._emit();
   }
   step(d) { this.seekFrame(this.frame + d); }
 
-  /** Nächster/vorheriger unterer Totpunkt (max. Kniestreckung). */
+  /** Next/previous bottom dead centre (max. knee extension). */
   jumpBDC(dir = 1) {
     const bdcs = (this.analysis.cycles || []).map((c) => c.bdc);
     if (!bdcs.length) return;
@@ -78,7 +78,7 @@ export class AnalysisPlayer {
     this.seekFrame(next);
   }
 
-  /** Bilddaten inkl. noch nicht gespeicherter Verschiebungen. */
+  /** Frame data including moves that have not been saved yet. */
   frameData(i = this.frame) {
     const fr = this.pose.frames[i];
     if (!fr || !this.edits || this.edits.frame !== i) return fr;
@@ -126,10 +126,10 @@ export class AnalysisPlayer {
 
   _emit() { for (const fn of this.listeners) fn(this.frame, this); }
 
-  /** Bildschirmrechteck des Videos im Element (CSS-Pixel). */
+  /** Screen rectangle of the video inside the element (CSS pixels). */
   get rect() { return this._rect(this.el.clientWidth, this.el.clientHeight); }
 
-  /** Nächstgelegenes Gelenk der Messseite an einer Position (CSS-Pixel relativ zum Element). */
+  /** Closest joint of the measured side at a position (CSS pixels relative to the element). */
   jointAt(x, y, radius = 32) {
     const P = jointPositions(this.pose, this.frameData(), this.analysis.side, this.rect);
     let best = null, bestD = radius;
@@ -141,13 +141,13 @@ export class AnalysisPlayer {
     return best;
   }
 
-  /** CSS-Pixel -> normalisierte Bildkoordinaten (0..1). */
+  /** CSS pixels -> normalised image coordinates (0..1). */
   toNorm(x, y) {
     const r = this.rect;
     return [(x - r.x) / r.w, (y - r.y) / r.h];
   }
 
-  /** Bildbereich des Videos innerhalb des Elements (object-fit: contain). */
+  /** Area of the video picture inside the element (object-fit: contain). */
   _rect(cw, ch) {
     const vw = this.videoEl.videoWidth || this.pose.width;
     const vh = this.videoEl.videoHeight || this.pose.height;

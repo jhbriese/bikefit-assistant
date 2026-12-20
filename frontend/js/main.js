@@ -1,6 +1,6 @@
-// Einstiegspunkt: Sprache, Anmeldung prüfen, Hash-Router.
+// Entry point: language, sign-in check, hash router.
 import { api } from "./api.js";
-import { initLang, t } from "./i18n/index.js";
+import { initLang, t } from "./i18n.js";
 import { registerServiceWorker } from "./pwa.js";
 import { session } from "./session.js";
 import { applyShop } from "./shell.js";
@@ -25,7 +25,7 @@ const routes = [
   [/^#\/report\/(\d+)$/, reportView],
   [/^#\/users$/, usersView],
   [/^#\/account$/, accountView],
-  [/^#\/settings(?:\/(general|fitting|displays))?$/, settingsView],
+  [/^#\/settings(?:\/(general|fitting|displays|localization))?$/, settingsView],
 ];
 
 const app = document.getElementById("app");
@@ -97,16 +97,19 @@ window.addEventListener("auth:required", () => {
   showLogin();
 });
 
+// texts were changed in the settings
+window.addEventListener("i18n:changed", () => session.user && renderUserMenu());
+
 async function init() {
   let st;
   try {
     st = await api.get("/api/auth/status");
   } catch {
-    initLang();
+    await initLang();
     toast(t("common.serverDown"), "error");
     return;
   }
-  initLang(st.language);
+  await initLang(st);
   registerServiceWorker();
   session.user = st.user;
   session.setupRequired = st.setup_required;

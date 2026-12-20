@@ -1,26 +1,26 @@
-// Gemeinsame Bausteine für Einzel-, Vergleichs- und Berichtsansicht.
-import { t, tl } from "../i18n/index.js";
-import { profileFor } from "../i18n/bike.js";
+// Building blocks shared by the single, comparison and report views.
+import { t } from "../i18n.js";
+import { profileFor } from "../bike.js";
 import { fmt, h, rate } from "../ui.js";
 
-/** Winkel, die live während der Wiedergabe angezeigt werden. */
+/** Angles shown live during playback. */
 export const LIVE_ANGLES = ["knee", "hip", "shoulder", "elbow", "ankle", "torso"];
 
-/** Sichtbare Kennwerte mit den Zielbereichen des Radtyps (Profil) eines Fittings. */
+/** Visible metrics with the target ranges of a fitting's bike type (profile). */
 export function visibleMetrics(cfg, bikeType) {
   const targets = profileFor(cfg, bikeType)?.targets || {};
   return cfg.metrics.metrics.filter((m) => !m.hidden).map((m) => ({ ...m, target: targets[m.key] || null }));
 }
 
-/** Hinweis, welche Zielbereiche gelten (Radtyp). */
+/** Note stating which target ranges apply (bike type). */
 export function profileNote(cfg, bikeType) {
   const p = profileFor(cfg, bikeType);
-  return p ? h("p.muted.small.profile-note", t("metrics.profile", { name: tl(p.label) })) : null;
+  return p ? h("p.muted.small.profile-note", t("metrics.profile", { name: p.label })) : null;
 }
 
 export const metricUnit = (m) => (m.key === "cadence" ? ` ${t("unit.rpm")}` : "°");
 
-/** Steuerleiste für einen oder mehrere Player (synchron). */
+/** Control bar for one or more players (in sync). */
 export function controlBar(players, { extra = [], onSync } = {}) {
   const all = (fn) => players.forEach(fn);
   const playBtn = h("button.btn.icon.primary", { title: t("player.playPause"), onclick: () => {
@@ -54,8 +54,8 @@ export function controlBar(players, { extra = [], onSync } = {}) {
 const fmtVal = (m, s) => (s ? `${fmt.num(s.mean, m.key === "cadence" ? 0 : 1)}` : "–");
 
 /**
- * Tabelle der Kennwerte.
- * columns: [{label, summary}] – erste Spalte ist die Referenz für Δ.
+ * Table of metrics.
+ * columns: [{label, summary}] – the first column is the reference for Δ.
  */
 export function metricsTable(metrics, columns, { showStd = false, delta = false, colors } = {}) {
   const head = h("tr",
@@ -70,7 +70,7 @@ export function metricsTable(metrics, columns, { showStd = false, delta = false,
     const first = vals[0]?.mean, last = vals.at(-1)?.mean;
     const d = first != null && last != null ? last - first : null;
     return h("tr",
-      h("td", { title: tl(m.help) }, tl(m.label)),
+      h("td", { title: m.help }, m.label),
       h("td.target", m.target ? `${m.target[0]}–${m.target[1]}${metricUnit(m)}` : ""),
       vals.map((s) => h(`td.val.${rate(s?.mean, m.target)}`,
         fmtVal(m, s), s ? metricUnit(m) : "",

@@ -1,15 +1,15 @@
-"""Zentrale Pfade und Einstellungen.
+"""Central paths and settings.
 
-Fachliche Einstellungen (Shop-Daten, Messfelder, Zielbereiche, Analyse) liegen als
-JSON im Konfigurationsordner. Sie werden über die Einstellungsseite der App
-(nur Administratoren) bearbeitet, können aber auch direkt geändert werden.
+Domain settings (shop data, measurement fields, target ranges, analysis) are stored as
+JSON in the config folder. They are edited on the settings page of the app
+(administrators only) but can also be changed directly.
 
-Umgebungsvariablen (v. a. für den Docker-Betrieb):
-  BIKEFIT_DATA_DIR     Datenbank und Videos            (Standard: ./data)
-  BIKEFIT_CONFIG_DIR   eigene Konfiguration            (Standard: ./data/config)
-  BIKEFIT_MODELS_DIR   Posen-Modelle                   (Standard: ./models)
-Fehlende Dateien im Konfigurationsordner werden beim Start aus ``config/``
-(Standardwerte im Programm) ergänzt.
+Environment variables (mainly for Docker):
+  BIKEFIT_DATA_DIR     database and videos             (default: ./data)
+  BIKEFIT_CONFIG_DIR   own configuration               (default: ./data/config)
+  BIKEFIT_MODELS_DIR   pose models                     (default: ./models)
+Files missing in the config folder are added at startup from ``config/``
+(defaults shipped with the program).
 """
 from __future__ import annotations
 
@@ -24,14 +24,15 @@ FRONTEND_DIR = ROOT_DIR / "frontend"
 DEFAULT_CONFIG_DIR = ROOT_DIR / "config"
 DATA_DIR = Path(os.environ.get("BIKEFIT_DATA_DIR", ROOT_DIR / "data"))
 CONFIG_DIR = Path(os.environ.get("BIKEFIT_CONFIG_DIR", DATA_DIR / "config"))
-ASSETS_DIR = CONFIG_DIR / "assets"   # eigenes Logo, eigene CSS-Dateien; erreichbar unter /custom/
+ASSETS_DIR = CONFIG_DIR / "assets"   # own logo, own CSS files; served under /custom/
 CUSTOM_CSS_DIR = ASSETS_DIR / "css"
+LOCALES_DIR = ROOT_DIR / "locales"            # supplied language packs (.po)
+CUSTOM_LOCALES_DIR = CONFIG_DIR / "locales"   # customised texts and added languages
 MODELS_DIR = Path(os.environ.get("BIKEFIT_MODELS_DIR", ROOT_DIR / "models"))
 
 DB_PATH = DATA_DIR / "bikefit.sqlite3"
 VIDEOS_DIR = DATA_DIR / "videos"
 
-LANGUAGES = ("de", "en")
 POSE_MODELS = ("lite", "full", "heavy")
 
 _lock = threading.Lock()
@@ -39,7 +40,7 @@ _settings_cache: dict | None = None
 
 
 def ensure_dirs() -> None:
-    for d in (DATA_DIR, VIDEOS_DIR, MODELS_DIR, CONFIG_DIR, ASSETS_DIR):
+    for d in (DATA_DIR, VIDEOS_DIR, MODELS_DIR, CONFIG_DIR, ASSETS_DIR, CUSTOM_LOCALES_DIR):
         d.mkdir(parents=True, exist_ok=True)
     if CONFIG_DIR.resolve() != DEFAULT_CONFIG_DIR.resolve():
         for src in DEFAULT_CONFIG_DIR.glob("*.json"):
@@ -57,7 +58,7 @@ def _load_json(name: str, default: bool = False) -> dict:
 
 
 def write_json(name: str, data: dict) -> None:
-    """Konfigurationsdatei atomar schreiben."""
+    """Write a config file atomically."""
     global _settings_cache
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     path = CONFIG_DIR / name
@@ -74,7 +75,7 @@ def settings() -> dict:
     with _lock:
         if _settings_cache is None:
             data = _load_json("settings.json")
-            # neue Standardwerte ergänzen, falls die eigene Datei älter ist
+            # add new defaults if the own file is older
             defaults = _load_json("settings.json", default=True)
             for k, v in defaults.items():
                 if isinstance(v, dict):
@@ -90,10 +91,10 @@ def measurements_config(default: bool = False) -> dict:
 
 
 def metrics_config(default: bool = False) -> dict:
-    """Kennwerte (Bezeichnung, Sichtbarkeit) und Radtyp-Profile mit Zielbereichen.
+    """Metrics (order, visibility) and bike type profiles with target ranges.
 
-    Ältere Dateien hatten nur einen Zielbereich je Kennwert und keine Profile – dann werden
-    die Standardprofile verwendet (bis zum nächsten Speichern in den Einstellungen).
+    Older files had only one target range per metric and no profiles – in that case the
+    default profiles are used (until the settings are saved again).
     """
     data = _load_json("metrics.json", default)
     if not data.get("profiles"):

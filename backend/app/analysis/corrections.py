@@ -1,11 +1,11 @@
-"""Manuelle Korrekturen der Gelenkpunkte (``corrections.json`` je Video).
+"""Manual corrections of the joint points (``corrections.json`` per video).
 
-Zwei Arten:
-  offsets  Versatz je Punkt für das ganze Video, z. B. wenn die Hüfte systematisch zu hoch erkannt
-           wird. Wirkt auf alle Bilder und damit auf alle Kennwerte.
-  frames   exakte Position eines Punkts in einem einzelnen Bild (z. B. für das Berichtsbild).
+Two kinds:
+  offsets  offset per point for the whole video, e.g. if the hip is consistently detected too
+           high. Affects all frames and therefore all metrics.
+  frames   exact position of a point in a single frame (e.g. for the report image).
 
-Koordinaten sind wie in pose.json normalisiert (0..1 bezogen auf Bildbreite/-höhe).
+Coordinates are normalised as in pose.json (0..1 relative to image width/height).
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ import numpy as np
 from ..pose.base import KP_INDEX
 
 FILE = "corrections.json"
-LIMIT = 0.25  # Punkte dürfen leicht außerhalb des Bildes liegen
+LIMIT = 0.25  # points may lie slightly outside the image
 
 
 def empty() -> dict:
@@ -51,7 +51,7 @@ def count(data: dict) -> dict:
 
 
 def apply(lm: np.ndarray, data: dict) -> np.ndarray:
-    """Korrekturen auf geglättete Landmarken (F, K, 3) anwenden (Kopie)."""
+    """Apply corrections to smoothed landmarks (F, K, 3) (copy)."""
     out = lm.copy()
     for name, (dx, dy) in data["offsets"].items():
         k = KP_INDEX.get(name)
@@ -71,19 +71,19 @@ def apply(lm: np.ndarray, data: dict) -> np.ndarray:
 
 def valid_point(name: str, xy) -> tuple[float, float]:
     if name not in KP_INDEX:
-        raise ValueError("Unbekannter Punkt")
+        raise ValueError("error.point_unknown")
     x, y = (float(v) for v in xy)
     if not all(math.isfinite(v) and -LIMIT <= v <= 1 + LIMIT for v in (x, y)):
-        raise ValueError("Punkt liegt außerhalb des Bildes")
+        raise ValueError("error.point_outside")
     return round(x, 5), round(y, 5)
 
 
 def update(data: dict, scope: str, frame: int, targets: dict, current: list | None) -> dict:
-    """Neue Zielpositionen eintragen.
+    """Enter new target positions.
 
-    scope "video": Versatz so anpassen, dass der Punkt in ``frame`` auf dem Ziel liegt
-                   (``current`` = bisher angezeigte Punkte dieses Bildes, flach wie in pose.json).
-    scope "frame": Position nur für dieses Bild festlegen.
+    scope "video": adjust the offset so that the point in ``frame`` is on the target
+                   (``current`` = points of this frame as shown so far, flat as in pose.json).
+    scope "frame": set the position for this frame only.
     """
     fkey = str(frame)
     for name, xy in targets.items():
@@ -97,6 +97,6 @@ def update(data: dict, scope: str, frame: int, targets: dict, current: list | No
             ox, oy = data["offsets"].get(name, (0.0, 0.0))
             data["offsets"][name] = [round(ox + x - cx, 5), round(oy + y - cy, 5)]
         else:
-            # Einzelbild – auch wenn der Punkt hier nicht erkannt wurde oder schon einzeln gesetzt ist
+            # single frame – even if the point was not detected here or has already been set individually
             data["frames"].setdefault(fkey, {})[name] = [x, y]
     return data

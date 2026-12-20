@@ -1,12 +1,12 @@
-// Installation als App (iPad/iPhone: Home-Bildschirm, Windows/Android: Chrome/Edge).
-// Der Service Worker ist bewusst schlicht: keine Zwischenspeicherung (Daten sind immer aktuell),
-// nur eine freundliche Meldung, wenn der Server nicht erreichbar ist.
+// Installation as an app (iPad/iPhone: home screen, Windows/Android: Chrome/Edge).
+// The service worker is deliberately simple: no caching of the app (data is always current),
+// just a friendly message when the server is unreachable.
 
 let deferredPrompt = null;
 const listeners = new Set();
 
 window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();           // eigenen Knopf anbieten statt Mini-Infoleiste
+  e.preventDefault();           // offer our own button instead of the mini info bar
   deferredPrompt = e;
   listeners.forEach((fn) => fn());
 });
@@ -21,21 +21,21 @@ export function registerServiceWorker() {
   }
 }
 
-/** Läuft die Seite bereits als installierte App? */
+/** Is the page already running as an installed app? */
 export const isStandalone = () =>
   window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 
-/** iPhone/iPad (auch iPadOS, das sich als Mac ausgibt) */
+/** iPhone/iPad (including iPadOS, which pretends to be a Mac) */
 export const isIOS = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 /**
- * Wie kann installiert werden?
- *  "installed"  läuft schon als App
- *  "prompt"     Browser bietet Installation an (Chrome/Edge) -> install()
- *  "ios"        Safari: Teilen -> Zum Home-Bildschirm
- *  "insecure"   nur über HTTPS möglich
- *  "manual"     Browser-Menü (z. B. Chrome, wenn die Seite die Bedingungen noch prüft)
+ * How can the app be installed?
+ *  "installed"  already running as an app
+ *  "prompt"     the browser offers installation (Chrome/Edge) -> install()
+ *  "ios"        Safari: Share -> Add to Home Screen
+ *  "insecure"   only possible over HTTPS
+ *  "manual"     browser menu (e.g. Chrome while the page is still checking the requirements)
  */
 export function installState() {
   if (isStandalone()) return "installed";

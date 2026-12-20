@@ -1,7 +1,7 @@
-"""BikeFit Assistant starten.
+"""Start BikeFit Assistant.
 
-    python run.py            # HTTP  auf Port 8000 (Einstellung in config/settings.json)
-    python run.py --https    # HTTPS mit selbstsigniertem Zertifikat (certs/)
+    python run.py            # HTTP  on port 8000 (setting in config/settings.json)
+    python run.py --https    # HTTPS with a self-signed certificate (certs/)
 """
 from __future__ import annotations
 
@@ -35,8 +35,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", default=os.environ.get("BIKEFIT_HOST", srv.get("host", "0.0.0.0")))
     ap.add_argument("--port", type=int, default=int(os.environ.get("BIKEFIT_PORT", srv.get("port", 8000))))
-    ap.add_argument("--https", action="store_true", help="HTTPS mit Zertifikat aus certs/ (siehe scripts/make_cert.py)")
-    ap.add_argument("--reload", action="store_true", help="Entwicklungsmodus: Neustart bei Codeänderungen")
+    ap.add_argument("--https", action="store_true", help="HTTPS with the certificate from certs/ (see scripts/make_cert.py)")
+    ap.add_argument("--reload", action="store_true", help="development mode: restart on code changes")
     args = ap.parse_args()
 
     ssl = {}
@@ -44,24 +44,24 @@ def main() -> None:
     if args.https:
         cert, key = ROOT / "certs" / "cert.pem", ROOT / "certs" / "key.pem"
         if not cert.exists():
-            sys.exit("Kein Zertifikat gefunden – zuerst 'python scripts/make_cert.py' ausführen.")
+            sys.exit("No certificate found – run 'python scripts/make_cert.py' first.")
         ssl = {"ssl_certfile": str(cert), "ssl_keyfile": str(key)}
         scheme = "https"
 
     if Path("/.dockerenv").exists() or os.environ.get("BIKEFIT_IN_CONTAINER"):
-        # Im Container ist die eigene IP die interne Docker-Adresse – für das iPad nutzlos.
-        host = os.environ.get("HOST_HOSTNAME") or "<IP-des-Servers>"
-        print(f"\n  BikeFit Assistant läuft im Container (interner Port {args.port}).\n"
-              f"    Aufruf im LAN:  {scheme}://{host}:<veröffentlichter Port>  bzw. über den Reverse-Proxy\n")
+        # Inside a container, our own IP is the internal Docker address – useless for the iPad.
+        host = os.environ.get("HOST_HOSTNAME") or "<server-ip>"
+        print(f"\n  BikeFit Assistant is running in a container (internal port {args.port}).\n"
+              f"    Open in the LAN:  {scheme}://{host}:<published port>  or via the reverse proxy\n")
     else:
-        print(f"\n  BikeFit Assistant läuft:\n    am PC:      {scheme}://localhost:{args.port}\n"
-              f"    am iPad:    {scheme}://{local_ip()}:{args.port}\n")
-    # Hinter einem Reverse-Proxy (z. B. Nginx Proxy Manager): Adressen der Proxys, deren
-    # X-Forwarded-*-Header vertraut wird. "*" = allen (nur wenn der Port nicht direkt erreichbar ist).
+        print(f"\n  BikeFit Assistant is running:\n    on the PC:    {scheme}://localhost:{args.port}\n"
+              f"    on the iPad:  {scheme}://{local_ip()}:{args.port}\n")
+    # Behind a reverse proxy (e.g. Nginx Proxy Manager): addresses of the proxies whose
+    # X-Forwarded-* headers are trusted. "*" = all (only if the port is not directly reachable).
     proxies = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")
     uvicorn.run("app.main:app", host=args.host, port=args.port, reload=args.reload,
                 app_dir=str(ROOT / "backend"), proxy_headers=True, forwarded_allow_ips=proxies,
-                timeout_graceful_shutdown=3,  # offene Display-Verbindungen blockieren das Beenden nicht
+                timeout_graceful_shutdown=3,  # open display connections must not block shutdown
                 **ssl)
 
 

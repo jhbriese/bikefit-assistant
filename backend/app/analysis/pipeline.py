@@ -1,8 +1,8 @@
-"""Verarbeitungskette für ein hochgeladenes Video.
+"""Processing pipeline for an uploaded video.
 
-1. Umwandeln in H.264-MP4 (``video.mp4``)
-2. Posen-Erkennung für jedes Bild  -> ``pose_raw.npy``
-3. Glätten, Winkel, Kurbelumdrehungen, Kennwerte -> ``pose.json`` + ``analysis.json``
+1. Convert to H.264 MP4 (``video.mp4``)
+2. Pose detection for every frame  -> ``pose_raw.npy``
+3. Smoothing, angles, pedal strokes, metrics -> ``pose.json`` + ``analysis.json``
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def video_dir(video_id: int) -> Path:
 def find_original(video_id: int) -> Path:
     for p in video_dir(video_id).glob("original.*"):
         return p
-    raise FileNotFoundError("Originalvideo fehlt")
+    raise FileNotFoundError("error.original_missing")
 
 
 def process_video(video_id: int, progress: Callable[[float], None]) -> None:
@@ -79,7 +79,7 @@ def run_pose(mp4: Path, info: dict, progress: Callable[[float], None]) -> np.nda
     finally:
         cap.release()
     if not frames:
-        raise RuntimeError("Video enthält keine lesbaren Bilder")
+        raise RuntimeError("error.video_unreadable")
     if not thumb_saved:
         f = media.read_frame(mp4, 0)
         if f is not None:
@@ -95,9 +95,9 @@ def _save_thumb(bgr: np.ndarray, path: Path) -> None:
 
 
 def analyze(video_id: int) -> dict:
-    """Winkel/Kennwerte aus den gespeicherten Rohdaten (neu) berechnen.
+    """(Re)calculate angles/metrics from the stored raw data.
 
-    Schnell – wird auch beim Wechsel der Körperseite aufgerufen.
+    Fast – also called when the side of the body is switched.
     """
     d = video_dir(video_id)
     row = db.fetch_one("SELECT * FROM videos WHERE id = ?", (video_id,))
@@ -129,12 +129,12 @@ def analyze(video_id: int) -> dict:
         "cycles": cycles, "summary": summary, "profiles": profiles,
         "report_frame": rep,
         "corrections": corrections.count(corr),
-        "rev": int(time.time() * 1000),   # ändert sich bei jeder Neuberechnung (z. B. für das Display)
+        "rev": int(time.time() * 1000),   # changes with every recalculation (e.g. for the display)
     }
     _write_json(d / "pose.json", pose_json)
     _write_json(d / "analysis.json", analysis)
     db.update("videos", video_id, {"side": side, "summary": summary})
-    # zwischengespeicherte Standbilder verwerfen (Seite/Winkel können sich geändert haben)
+    # discard cached still images (side/angles may have changed)
     for f in (d / "frames").glob("*.jpg") if (d / "frames").exists() else []:
         f.unlink(missing_ok=True)
     return analysis
@@ -159,7 +159,7 @@ def _write_json(path: Path, data: dict) -> None:
 
 
 def render_frame(video_id: int, index: int, overlay: bool = True) -> Path:
-    """Standbild (optional mit Overlay) als JPEG erzeugen und zwischenspeichern."""
+    """Create a still image (optionally with overlay) as JPEG and cache it."""
     d = video_dir(video_id)
     out_dir = d / "frames"
     out_dir.mkdir(exist_ok=True)
@@ -168,7 +168,7 @@ def render_frame(video_id: int, index: int, overlay: bool = True) -> Path:
         return out
     bgr = media.read_frame(d / "video.mp4", index)
     if bgr is None:
-        raise FileNotFoundError("Bild nicht vorhanden")
+        raise FileNotFoundError("error.frame_missing")
     if overlay and (d / "analysis.json").exists():
         pose = json.loads((d / "pose.json").read_text(encoding="utf-8"))
         ana = json.loads((d / "analysis.json").read_text(encoding="utf-8"))

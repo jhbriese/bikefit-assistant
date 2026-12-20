@@ -1,4 +1,4 @@
-"""Manuelle Korrekturen der Gelenkpunkte."""
+"""Manual corrections of the joint points."""
 import sys
 import tempfile
 import unittest
@@ -32,7 +32,7 @@ class CorrectionTests(unittest.TestCase):
         out = C.apply(self.lm, data)
         np.testing.assert_allclose(out[:, self.hip, 0], 0.52)
         np.testing.assert_allclose(out[:, self.hip, 1], 0.45)
-        # andere Punkte unverändert
+        # other points unchanged
         np.testing.assert_allclose(out[:, KP_INDEX["left_knee"], :2], self.lm[:, KP_INDEX["left_knee"], :2])
 
     def test_offsets_accumulate(self):

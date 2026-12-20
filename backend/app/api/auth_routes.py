@@ -1,13 +1,13 @@
-"""API für Anmeldung und Benutzerverwaltung."""
+"""API for sign-in and user management."""
 from __future__ import annotations
 
 import threading
 from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel
 
-from .. import auth, config, db
+from .. import auth, config, db, i18n
 
 router = APIRouter(prefix="/api")
 _setup_lock = threading.Lock()
@@ -32,16 +32,23 @@ def status(request: Request):
         "user": auth.public_user(u) if u else None,
         "setup_required": auth.user_count() == 0,
         "shop": {"name": shop.get("name", ""), "logo": shop.get("logo", "")},
-        "language": config.settings().get("language", "de"),
+        "language": i18n.default_lang(),
+        "languages": i18n.languages(),
     }
+
+
+@router.get("/i18n/{code}")
+def ui_texts(code: str):
+    """Texts of the user interface; public because the sign-in page needs them."""
+    return {**i18n.language(code), "messages": i18n.messages(code)}
 
 
 @router.post("/auth/setup")
 def setup(data: SetupIn, request: Request, response: Response):
-    """Ersten Administrator anlegen – nur möglich, solange es keinen Benutzer gibt."""
+    """Create the first administrator – only possible while there are no users."""
     with _setup_lock:
         if auth.user_count() > 0:
-            raise HTTPException(403, "Einrichtung bereits abgeschlossen")
+            raise i18n.error(403, "error.setup_done")
         u = auth.create_user(data.username, data.password, data.display_name, "admin")
     auth.start_session(request, response, u["id"])
     return auth.public_user(u)
@@ -66,14 +73,14 @@ class PasswordIn(BaseModel):
 @router.post("/auth/password")
 def change_password(data: PasswordIn, request: Request, user=Depends(auth.require_user)):
     if not auth.verify_password(data.current, user["password_hash"]):
-        raise HTTPException(400, "Aktuelles Passwort ist falsch")
+        raise i18n.error(400, "error.password_wrong")
     auth.check_password_rules(data.new)
     db.update("users", user["id"], {"password_hash": auth.hash_password(data.new)})
-    auth.end_sessions(user["id"], keep_token=request.cookies.get(auth.COOKIE))  # andere Geräte abmelden
+    auth.end_sessions(user["id"], keep_token=request.cookies.get(auth.COOKIE))  # sign out other devices
     return {"ok": True}
 
 
-# --------------------------------------------------------------------------- Verwaltung (Admin)
+# --------------------------------------------------------------------------- administration (admin)
 
 class UserIn(BaseModel):
     username: Optional[str] = None
@@ -86,7 +93,7 @@ class UserIn(BaseModel):
 def _get_user(uid: int) -> dict:
     u = db.fetch_one("SELECT * FROM users WHERE id = ?", (uid,))
     if not u:
-        raise HTTPException(404, "Benutzer nicht gefunden")
+        raise i18n.error(404, "error.user_not_found")
     return u
 
 
@@ -114,11 +121,11 @@ def update_user(uid: int, data: UserIn, admin=Depends(auth.require_admin)):
         values["display_name"] = data.display_name.strip() or u["username"]
     if data.username is not None and data.username.strip() and data.username.strip() != u["username"]:
         if db.fetch_one("SELECT id FROM users WHERE username = ? AND id != ?", (data.username.strip(), uid)):
-            raise HTTPException(409, "Benutzername ist bereits vergeben")
+            raise i18n.error(409, "error.username_taken")
         values["username"] = data.username.strip()
     losing_admin = (data.role is not None and data.role != "admin") or data.active is False
     if u["role"] == "admin" and losing_admin and _other_active_admins(uid) == 0:
-        raise HTTPException(400, "Es muss mindestens ein aktiver Administrator bleiben")
+        raise i18n.error(400, "error.last_admin")
     if data.role is not None:
         values["role"] = data.role
     if data.active is not None:
@@ -136,8 +143,8 @@ def update_user(uid: int, data: UserIn, admin=Depends(auth.require_admin)):
 def delete_user(uid: int, admin=Depends(auth.require_admin)):
     u = _get_user(uid)
     if u["id"] == admin["id"]:
-        raise HTTPException(400, "Sie können sich nicht selbst löschen")
+        raise i18n.error(400, "error.delete_self")
     if u["role"] == "admin" and _other_active_admins(uid) == 0:
-        raise HTTPException(400, "Es muss mindestens ein aktiver Administrator bleiben")
+        raise i18n.error(400, "error.last_admin")
     db.delete("users", uid)
     return {"ok": True}
