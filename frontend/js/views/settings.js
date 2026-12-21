@@ -1,7 +1,6 @@
 // Settings (administrators only).
-//   General:      shop data, logo, CSS for theme and report
+//   General:      shop data, data protection and e-mail sending (privacy.js), logo, CSS for theme and report
 //   Fitting:      analysis model, SMARTfit fields, metrics & target ranges
-//   Privacy:      address of the app, consent form, e-mail sending (privacy.js)
 //   Localisation: languages and texts (localization.js)
 //   Displays:     create display PCs (API key), renew keys, delete
 import { api } from "../api.js";
@@ -11,7 +10,7 @@ import { session } from "../session.js";
 import { applyShop, fitLogo, isDefaultLogo, logoSrc, reloadStylesheet } from "../shell.js";
 import { clear, confirmDialog, copyText, fmt, h, parseNum, toast } from "../ui.js";
 import { localizationTab } from "./localization.js";
-import { privacyTab } from "./privacy.js";
+import { privacySection } from "./privacy.js";
 
 export async function settingsView(app, tab = "general") {
   if (!session.isAdmin) {
@@ -22,13 +21,11 @@ export async function settingsView(app, tab = "general") {
   const tabs = h("div.segmented.tabs",
     h("a", { href: "#/settings/general", class: tab === "general" ? "active" : "" }, t("settings.general")),
     h("a", { href: "#/settings/fitting", class: tab === "fitting" ? "active" : "" }, t("settings.fitting")),
-    h("a", { href: "#/settings/privacy", class: tab === "privacy" ? "active" : "" }, t("settings.privacy")),
     h("a", { href: "#/settings/displays", class: tab === "displays" ? "active" : "" }, t("settings.displays")),
     h("a", { href: "#/settings/localization", class: tab === "localization" ? "active" : "" }, t("settings.localization")));
   const body = h("div");
   clear(app, h("div.page-head", h("h1", t("nav.settings")), tabs), body);
   if (tab === "fitting") return fittingTab(body, s);
-  if (tab === "privacy") return privacyTab(body);
   if (tab === "displays") return displaysTab(body);
   if (tab === "localization") return localizationTab(body);
   return generalTab(body, s);
@@ -38,7 +35,8 @@ const changed = () => api.config.invalidate();
 
 // ============================================================ General
 
-function generalTab(root, s) {
+async function generalTab(root, s) {
+  const privacyBox = h("div");
   // ------------------------------------------------------------ Shop
   const shop = { ...s.shop };
   const shopField = (key, label, wide) => h(`label.field${wide ? ".wide" : ""}`, h("span", label),
@@ -102,6 +100,8 @@ function generalTab(root, s) {
         shopField("website", t("settings.website"))),
       h("div.actions", h("button.btn.primary", { type: "submit" }, t("common.save")))),
 
+    privacyBox,
+
     h("section.card",
       h("h2", t("settings.logo")),
       h("div.logo-row",
@@ -119,6 +119,7 @@ function generalTab(root, s) {
       cssEditor("theme.css", t("settings.cssTheme"), s.css["theme.css"]),
       cssEditor("report.css", t("settings.cssReport"), s.css["report.css"])),
   );
+  await privacySection(privacyBox);
 }
 
 function cssEditor(name, title, isCustom) {

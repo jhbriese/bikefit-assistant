@@ -1646,6 +1646,9 @@ msgstr ""
 "The data is stored on a server operated by {shop} and is not passed on to third parties. Retention period: "
 "{retention}"
 
+msgid "consent.info.storageHosted.text"
+msgstr "The data is stored on a server operated by {host} on behalf of {shop}. The operator may process the data only on the instructions of {shop} (Art. 28 GDPR). Beyond that it is not passed on to third parties. Retention period: {retention}"
+
 msgid "consent.info.rights"
 msgstr "Your rights"
 
@@ -1773,7 +1776,7 @@ msgid "consent.copyInfo"
 msgstr "PDF sent to {email} on {date}"
 
 msgid "consent.copySetup"
-msgstr "To send the PDF by email, enter your mail server under Settings → Data protection."
+msgstr "To send the PDF by email, enter your mail server under Settings → General."
 
 msgid "consent.newDecision"
 msgstr "Obtain or change the decision"
@@ -1831,7 +1834,7 @@ msgid "consent.linkOpen"
 msgstr "Link created on {date}, not answered yet"
 
 msgid "consent.setupHint"
-msgstr "To send links, enter the address of the app under Settings → Data protection."
+msgstr "To send links, enter the address of the app under Settings → General."
 
 msgid "consent.history"
 msgstr "Earlier decisions"
@@ -1925,9 +1928,6 @@ msgstr "Recommendations"
 msgid "export.notes"
 msgstr "Notes of the shop"
 
-msgid "settings.privacy"
-msgstr "Data protection"
-
 msgid "privacy.link"
 msgstr "Address of the app"
 
@@ -1946,12 +1946,16 @@ msgid "privacy.form"
 msgstr "Details in the consent form"
 
 msgid "privacy.formHint"
-msgstr ""
-"Shop name, address and contact come from Settings → General. All wording can be edited under Localisation "
-"(section “Data protection”). Have the wording checked by your data protection officer or a lawyer."
+msgstr "Shop name, address and contact are taken from the shop details above. All wording can be edited under Localisation (section “Data protection”). If the server is hosted externally, you need a data processing agreement with the operator (Art. 28 GDPR). Have the wording checked by your data protection officer or a lawyer."
 
 msgid "privacy.contact"
 msgstr "Contact for data protection (empty = email and phone of the shop)"
+
+msgid "privacy.hosted"
+msgstr "Operator of the server, if hosted externally (empty = your own server)"
+
+msgid "privacy.hostedHint"
+msgstr "Company, address, country"
 
 msgid "privacy.policyUrl"
 msgstr "Link to your privacy policy"
@@ -2136,7 +2140,7 @@ msgid "error.privacy_incomplete"
 msgstr "Please enter shop name, address and a contact in the settings first – the consent form must name them"
 
 msgid "error.public_url_missing"
-msgstr "Please enter the address of the app under Settings → Data protection first"
+msgstr "Please enter the address of the app under Settings → General first"
 
 msgid "error.customer_email_missing"
 msgstr "The customer has no email address"

@@ -205,6 +205,18 @@ class ConsentTests(ApiCase):
         self.ok(self.api.put(f"/api/customers/{self.cid}", json={**customer, "email": "kim2@example.org"}))
         self.assertEqual(self.public.get("/api/consent", headers=head).status_code, 404)
 
+    def test_external_server_operator(self):
+        def storage():
+            return next(i["text"] for i in consent.form("de")["info"] if "Speicherdauer" in i["text"])
+        self.assertIn("von Testladen betriebenen Server", storage())
+        old = consent.form("de")["version"]
+        self.paper(base=True)
+        self.ok(self.api.put("/api/admin/privacy", json={"privacy": {"host": "Hoster GmbH, Musterstadt"}, "mail": {}}))
+        self.assertIn("den Hoster GmbH, Musterstadt im Auftrag von Testladen betreibt", storage())
+        self.assertNotIn("von Testladen betriebenen", storage())
+        self.assertNotEqual(consent.form("de")["version"], old)
+        self.assertEqual(consent.current(self.cid)["wording"]["version"], old)   # recorded wording stays as it was
+
     def test_shop_details_are_required(self):
         s = config.settings()
         s["shop"]["address"] = ""

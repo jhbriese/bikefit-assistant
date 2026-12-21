@@ -137,9 +137,11 @@ internal notes. Check the identity of the person first.
 analyses, images and consents. **Not covered:** backups of the data folder (e.g. on Unraid), files already exported or
 printed, and sent e-mails. Limit how long backups are kept, and delete the customer again after restoring one.
 
-**Setup:** *Settings → General* (shop name, address and contact are mandatory in the form) and *Settings → Data
-protection* (address of the app, retention period, supervisory authority, privacy policy, mail server). The SMTP password
-is stored in `<config>/secrets.json`, readable only by the app user, and is never returned by the app.
+**Setup:** *Settings → General* – shop name, address and contact are mandatory in the form; also the address of the app,
+operator of the server (if hosted externally), retention period, supervisory authority, privacy policy and mail server.
+With an external operator named, the consent form states that the data is stored there on behalf of the shop; you need a
+data processing agreement with the operator (Art. 28 GDPR). The SMTP password is stored in `<config>/secrets.json`,
+readable only by the app user, and is never returned by the app.
 
 Customers can open links at home only if the address is reachable from the internet. See
 [Making only the consent page public](#making-only-the-consent-page-public).
@@ -283,9 +285,8 @@ Most customisation is done by admins directly in the app under **Settings**:
 
 | Section | What |
 |---|---|
-| General | shop name, address & contact (header and report), logo, edit or reset the CSS for theme (`theme.css`) and report (`report.css`) |
+| General | shop name, address & contact (header and report), data protection (address of the app for consent links, details in the consent form incl. external server operator), mail server, logo, edit or reset the CSS for theme (`theme.css`) and report (`report.css`) |
 | Fitting | accuracy vs. speed of the analysis (model `lite`/`full`/`heavy`), groups and fields of the SMARTfit measurements, names and explanations of metrics, hide metrics, create, sort and delete **bike types** with their own target ranges (green/orange/red) and remarks |
-| Data protection | address of the app for consent links, details in the consent form, mail server |
 | Displays | display PCs and their keys |
 | Localisation | default language, edit all texts, add languages, import and export language packs |
 
