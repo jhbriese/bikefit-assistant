@@ -65,6 +65,38 @@ export function confirmDialog(text, okLabel = t("common.delete")) {
   });
 }
 
+/** Dialog with own content; build(close) returns the elements, close(value) ends it. */
+export function dialog(build) {
+  return new Promise((resolve) => {
+    const close = (v) => { dlg.remove(); resolve(v); };
+    const dlg = h("div.modal-backdrop", h("div.modal.wide", build(close)));
+    document.body.append(dlg);
+    dlg.querySelector("input:not([type=checkbox])")?.focus();
+  });
+}
+
+/** Ask before a permanent deletion: the name has to be typed. */
+export function confirmTyped(text, name, okLabel = t("common.delete")) {
+  const norm = (s) => s.trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  return dialog((close) => {
+    const ok = h("button.btn.danger", { type: "submit", disabled: true }, okLabel);
+    const input = h("input", { autocomplete: "off", oninput: () => { ok.disabled = norm(input.value) !== norm(name); } });
+    return h("form", { onsubmit: (e) => { e.preventDefault(); if (!ok.disabled) close(true); } },
+      h("p", text),
+      h("label.field", h("span", t("customer.deleteType", { name })), input),
+      h("div.actions", h("button.btn", { type: "button", onclick: () => close(false) }, t("common.cancel")), ok));
+  });
+}
+
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(t("displays.copied"));
+  } catch {
+    window.prompt(t("displays.copyManual"), text);   // e.g. no access to the clipboard without HTTPS
+  }
+}
+
 export function debounce(fn, ms = 600) {
   let t, pending = null;
   const d = (...a) => {

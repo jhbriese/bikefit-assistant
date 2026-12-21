@@ -19,5 +19,19 @@
   "server": {
     "host": "0.0.0.0",
     "port": 8000
+  },
+  "privacy": {
+    "public_url": "",
+    "contact": "",
+    "retention": "",
+    "authority": "",
+    "policy_url": ""
+  },
+  "mail": {
+    "host": "",
+    "port": 587,
+    "security": "starttls",
+    "username": "",
+    "sender": ""
   }
 }

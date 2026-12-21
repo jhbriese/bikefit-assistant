@@ -66,7 +66,7 @@ class PackTests(unittest.TestCase):
         source = "\n".join(f.read_text(encoding="utf-8") for f in files)
         for key in re.findall(r"""\bt\(\s*["'](\w+\.[\w.]+)["']""", source) + re.findall(r'"(error\.\w+)["|]', source):
             self.assertIn(key, keys)
-        dynamic = tuple(re.findall(r"\bt\(`([\w.]+)\$\{", source))
+        dynamic = tuple(re.findall(r"\bt\(`([\w.]+)\$\{", source) + re.findall(r"""\bf["'](\w+\.[\w.]+)\{""", source))
         for key in keys:
             used = re.search(rf"""["'`]{re.escape(key)}["'`|]""", source)
             self.assertTrue(used or key.startswith(("config.", *dynamic)), f"unused: {key}")
@@ -82,7 +82,7 @@ class PackTests(unittest.TestCase):
             self.assertIn(labels.metric_key(m["key"]), keys)
         for p in data["profiles"]:
             self.assertIn(labels.profile_key(p["key"]), keys)
-            self.assertIn(labels.notes_key(p["key"]), keys)
+            self.assertTrue(p["notes"])
 
 
 class LanguageTests(TempConfig):
@@ -199,17 +199,43 @@ class MigrationTests(TempConfig):
         migrations.migrate_config()
         self.assertEqual(i18n.custom("de"), {
             "config.field.saddle_height": "Sitzhöhe", "config.group.pedale": "Pedale", "config.field.pedal": "Pedaltyp",
-            "config.metric.knee_ext": "Knie", "config.profile.bahn": "Bahn", "config.profile.bahn.notes": "x"})
+            "config.metric.knee_ext": "Knie", "config.profile.bahn": "Bahn"})
         self.assertEqual(i18n.custom("en"), {"config.metric.knee_ext": "Knee", "config.profile.tt": "TT"})
         self.assertNotIn("label", (config.CONFIG_DIR / "measurements.json").read_text(encoding="utf-8"))
         out = labels.metrics()
         self.assertEqual(out["metrics"][0], {"key": "knee_ext", "hidden": True, "no_help": True, "label": "Knie", "help": ""})
         self.assertEqual(out["profiles"][0]["targets"], {"torso": [5, 20]})
+        self.assertEqual([p["notes"] for p in out["profiles"]], ["", "x"])
         self.assertEqual([g["key"] for g in labels.measurements()["groups"]], ["saddle", "pedale"])
         backup = json.loads((config.CONFIG_DIR / "backup-v1/measurements.json").read_text(encoding="utf-8"))
         self.assertEqual(backup, old)
         before = (config.CONFIG_DIR / "metrics.json").read_bytes()
         migrations.migrate_config()   # nothing left to do
+        self.assertEqual(before, (config.CONFIG_DIR / "metrics.json").read_bytes())
+
+    def test_version_1_1_remarks(self):
+        """Remarks moved from the language packs back to the bike types: one text for all languages."""
+        metrics = config.metrics_config(default=True)
+        supplied = {p["key"]: p["notes"] for p in metrics["profiles"]}
+        for p in metrics["profiles"]:
+            del p["notes"]
+        metrics["profiles"][1]["no_notes"] = True
+        metrics["metrics"] = metrics["metrics"][:3]
+        config.write_json("metrics.json", metrics)
+        po = polib.POFile()
+        po.append(polib.POEntry(msgid="config.profile.gravel.notes", msgstr="eigener Text"))
+        po.append(polib.POEntry(msgid="common.save", msgstr="Sichern"))
+        po.save(str(config.CUSTOM_LOCALES_DIR / "de.po"))
+        migrations.migrate_notes()
+        for lang in ("de", "en"):
+            token = i18n.current_lang.set(lang)
+            notes = {p["key"]: p["notes"] for p in labels.metrics()["profiles"]}
+            i18n.current_lang.reset(token)
+            self.assertEqual(notes, {**supplied, "road_race": "", "gravel": "eigener Text"})
+        self.assertEqual(i18n.custom("de"), {"common.save": "Sichern"})
+        self.assertEqual(len(labels.metrics()["metrics"]), len(config.metrics_config(default=True)["metrics"]))
+        before = (config.CONFIG_DIR / "metrics.json").read_bytes()
+        migrations.migrate_notes()
         self.assertEqual(before, (config.CONFIG_DIR / "metrics.json").read_bytes())
 
     def test_bike_types(self):

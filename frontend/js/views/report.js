@@ -5,11 +5,11 @@ import { t } from "../i18n.js";
 import { bikeTypeLabel } from "../bike.js";
 import { clear, fmt, h, parseNum, rate } from "../ui.js";
 import { fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
-import { visibleMetrics } from "./shared.js";
+import { chartOptions, metricUnit, visibleMetrics } from "./shared.js";
 
 export async function reportView(app, id) {
   const r = await api.get(`/api/fittings/${id}/report`);
-  const { fitting: f, first, last, config: cfg } = r;
+  const { fitting: f, first, last, rear_first: rearFirst, rear_last: rearLast, config: cfg } = r;
   const c = f.customer;
   const shop = cfg.shop;
   const css = getComputedStyle(document.documentElement);
@@ -31,32 +31,46 @@ export async function reportView(app, id) {
     }));
 
   // ------------------------------------------------------------ angles
-  const metricRows = visibleMetrics(cfg, f.bike_type).filter((m) => m.key !== "cadence").map((m) => {
-    const a = first?.summary?.[m.key]?.mean, b = last?.summary?.[m.key]?.mean;
+  const rowsFor = (one, two, digits) => visibleMetrics(cfg, f.bike_type).filter((m) => m.key !== "cadence").map((m) => {
+    const a = one?.summary?.[m.key]?.mean, b = two?.summary?.[m.key]?.mean;
     if (a == null && b == null) return null;
+    const unit = metricUnit(m);
+    const val = (v) => (v == null ? "–" : `${fmt.num(v, digits)}${unit}`);
     return h("tr",
       h("td", m.label),
-      h("td.num.muted", m.target ? `${m.target[0]}–${m.target[1]}°` : ""),
-      h(`td.num.val.${rate(a, m.target)}`, a == null ? "–" : `${fmt.num(a, 0)}°`),
-      last ? h(`td.num.val.${rate(b, m.target)}`, b == null ? "–" : `${fmt.num(b, 0)}°`) : null,
-      last ? h("td.num.delta", a != null && b != null ? `${b - a > 0 ? "+" : ""}${fmt.num(b - a, 0)}°` : "") : null);
+      h("td.num.muted", m.target ? `${m.target[0]}–${m.target[1]}${unit}` : ""),
+      h(`td.num.val.${rate(a, m.target)}`, val(a)),
+      two ? h(`td.num.val.${rate(b, m.target)}`, val(b)) : null,
+      two ? h("td.num.delta", a != null && b != null ? `${b - a > 0 ? "+" : ""}${val(b - a)}` : "") : null);
   });
+  const metricRows = rowsFor(first, last, 0);
+  const rearRows = rowsFor(rearFirst, rearLast, 1);
+  const metricTable = (rows, two) => {
+    const target = rows.some((x) => x?.children[1].textContent);
+    if (!target) rows.forEach((x) => x?.children[1].remove());
+    return h("table.report-table",
+      h("thead", h("tr", h("th", t("report.angle")), target ? h("th.num", t("report.guide")) : null, h("th.num", t("common.before")),
+        two ? h("th.num", t("common.after")) : null, two ? h("th.num", t("report.change")) : null)),
+      h("tbody", rows));
+  };
 
   const img = (e, title) => e?.image ? h("figure",
     h("img", { src: e.image, alt: title }),
     h("figcaption", h("strong", title), ` – ${e.label}`)) : null;
 
-  const profile = (key, label) => {
+  const profile = (key, label, one = first, two = last) => {
     const series = [
-      first?.profiles?.[key] && { label: t("common.before"), color: beforeColor, values: first.profiles[key], dash: "6 4" },
-      last?.profiles?.[key] && { label: t("common.after"), color: afterColor, values: last.profiles[key] },
+      one?.profiles?.[key] && { label: t("common.before"), color: beforeColor, values: one.profiles[key], dash: "6 4" },
+      two?.profiles?.[key] && { label: t("common.after"), color: afterColor, values: two.profiles[key] },
     ].filter(Boolean);
     if (!series.length) return null;
     return h("div.report-chart", h("h4", label),
-      lineChart(series, { width: 440, height: 200, xMax: 100, xLabel: (i) => `${Math.round(i)} %` }).el);
+      lineChart(series, { ...chartOptions(key), width: 440, height: 200, xMax: 100, xLabel: (i) => `${Math.round(i)} %` }).el);
   };
 
-  const steps = r.steps.filter((s) => s.step > 0);
+  // the same adjustment filmed from both sides is listed once
+  const steps = r.steps.filter((s, i, all) => s.step > 0
+    && all.findIndex((x) => x.step > 0 && x.label === s.label && x.notes === s.notes) === i);
   const bike = [bikeTypeLabel(cfg, f.bike_type), f.bike_brand, f.bike_model, f.bike_size && t("report.size", { s: f.bike_size })]
     .filter(Boolean).join(" · ");
 
@@ -83,15 +97,22 @@ export async function reportView(app, id) {
 
     metricRows.some(Boolean) && h("section",
       h("h2", t("report.angles")),
-      h("table.report-table",
-        h("thead", h("tr", h("th", t("report.angle")), h("th.num", t("report.guide")), h("th.num", t("common.before")),
-          last ? h("th.num", t("common.after")) : null, last ? h("th.num", t("report.change")) : null)),
-        h("tbody", metricRows)),
+      metricTable(metricRows, last),
       h("p.small.muted", t("report.anglesNote"))),
 
     (first?.profiles?.knee) && h("section.report-charts",
       h("h2", t("report.profile")),
       h("div.charts", profile("knee", t("report.kneeAngle")), profile("hip", t("report.hipAngle")))),
+
+    rearFirst && h("section.report-images",
+      h("h2", t("report.rear")),
+      h("div.figures", img(rearFirst, t("common.before")), img(rearLast, t("common.after")))),
+    rearRows.some(Boolean) && h("section",
+      metricTable(rearRows, rearLast),
+      h("p.small.muted", t("report.rearNote"))),
+    rearFirst?.profiles?.pelvis && h("section.report-charts",
+      h("div.charts", profile("pelvis", `${t("report.pelvisTilt")} (${t("compare.profileHintRear")})`, rearFirst, rearLast),
+        profile("sway", `${t("angle.sway")} (${t("unit.hipWidth")})`, rearFirst, rearLast))),
 
     measureRows.length > 0 && h("section",
       h("h2", t("report.measurements")),
@@ -112,7 +133,7 @@ export async function reportView(app, id) {
   clear(app,
     h("div.report-toolbar.no-print",
       h("a.btn", { href: `#/fittings/${id}` }, `← ${t("common.backToFitting")}`),
-      !last && h("span.muted", t("report.need2")),
+      !last && !rearLast && h("span.muted", t("report.need2")),
       h("button.btn.primary", { onclick: () => window.print() }, t("report.print"))),
     doc);
 }

@@ -1,4 +1,5 @@
 // Simple SVG line chart (no external libraries).
+import { fmt } from "./ui.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const s = (tag, attrs = {}, ...kids) => {
@@ -10,7 +11,7 @@ const s = (tag, attrs = {}, ...kids) => {
 
 /**
  * @param series [{label, color, values:[number|null], dash?}]
- * @param opts   {height, xMax, xLabel(i)->string, yUnit, onClick(x), band:[min,max]}
+ * @param opts   {height, xMax, xLabel(i)->string, unit, fine: small values, onClick(x), band:[min,max]}
  * @returns {el, setCursor(x)}
  */
 export function lineChart(series, opts = {}) {
@@ -20,9 +21,11 @@ export function lineChart(series, opts = {}) {
   if (opts.band) all.push(...opts.band);
   let yMin = Math.min(...all), yMax = Math.max(...all);
   if (!all.length) { yMin = 0; yMax = 1; }
-  const span = Math.max(10, yMax - yMin);
-  yMin = Math.floor((yMin - span * 0.08) / 10) * 10;
-  yMax = Math.ceil((yMax + span * 0.08) / 10) * 10;
+  const span = Math.max(opts.fine ? 2 : 10, yMax - yMin);
+  const step = opts.fine ? [0.5, 1, 2, 5, 10, 20].find((x) => span / x <= 6) ?? 50 : null;
+  const round = step ?? 10;
+  yMin = Math.floor((yMin - span * 0.08) / round) * round;
+  yMax = Math.ceil((yMax + span * 0.08) / round) * round;
   const n = Math.max(...series.map((se) => se.values.length), 2);
   const xMax = opts.xMax ?? n - 1;
   const X = (i) => pad.l + (i / xMax) * (W - pad.l - pad.r);
@@ -33,10 +36,10 @@ export function lineChart(series, opts = {}) {
     svg.append(s("rect", { x: pad.l, width: W - pad.l - pad.r, y: Y(opts.band[1]),
       height: Y(opts.band[0]) - Y(opts.band[1]), class: "chart-band" }));
   }
-  const step = (yMax - yMin) / 10 > 10 ? 20 : 10;
-  for (let v = yMin; v <= yMax; v += step) {
+  const grid = step ?? ((yMax - yMin) / 10 > 10 ? 20 : 10);
+  for (let v = yMin; v <= yMax; v += grid) {
     svg.append(s("line", { x1: pad.l, x2: W - pad.r, y1: Y(v), y2: Y(v), class: "chart-grid" }));
-    svg.append(s("text", { x: pad.l - 6, y: Y(v) + 4, class: "chart-label", "text-anchor": "end" }, `${v}°`));
+    svg.append(s("text", { x: pad.l - 6, y: Y(v) + 4, class: "chart-label", "text-anchor": "end" }, `${fmt.num(v, grid % 1 ? 1 : 0)}${opts.unit ?? "°"}`));
   }
   if (opts.xLabel) {
     for (let k = 0; k <= 4; k++) {

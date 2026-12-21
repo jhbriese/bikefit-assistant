@@ -10,11 +10,12 @@ from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field, StringConstraints
 
 from .. import auth, config, i18n, labels
-from ..analysis.angles import METRIC_KEYS
+from ..analysis import angles, rear
 from ..migrations import slug
 
 router = APIRouter(prefix="/api/admin", dependencies=[Depends(auth.require_admin)])
 
+METRIC_KEYS = [*angles.METRIC_KEYS, *rear.METRIC_KEYS]
 LOGO_TYPES = {".png": "png", ".jpg": "jpg", ".jpeg": "jpg", ".webp": "webp", ".svg": "svg"}
 LOGO_MAX = 2 * 1024 * 1024
 CSS_FILES = ("theme.css", "report.css")
@@ -266,11 +267,7 @@ def _profiles(items: list[ProfileIn], texts: dict[str, str]) -> list[dict]:
             targets[mk] = [tg[0], tg[1]]
         key = keys.assign(p.key, p.label)
         texts[labels.profile_key(key)] = p.label
-        texts[labels.notes_key(key)] = p.notes
-        entry: dict = {"key": key, "targets": targets}
-        if not p.notes and i18n.resolve(labels.notes_key(key)):
-            entry["no_notes"] = True
-        out.append(entry)
+        out.append({"key": key, "targets": targets, "notes": p.notes})
     return out
 
 

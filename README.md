@@ -42,6 +42,26 @@ joint angles before/after, angle curves, SMARTfit values before/after, the list 
 Pedal strokes are detected automatically (maxima of the knee angle); all metrics are means ± spread over the
 detected strokes. The side of the body is detected automatically and can be switched in the single video view.
 
+### View from behind (hip movement)
+
+Choose the camera view **“From behind”** before recording. Both sides of the body are drawn, with the tilt of the pelvis
+and shoulder lines. Metrics are means ± spread over the detected pedal strokes:
+
+| Metric | Meaning |
+|---|---|
+| Pelvic tilt range | difference between the largest tilt to the left and to the right |
+| Pelvic obliquity | mean tilt; positive = right side lower |
+| Pelvic drop left / right | largest tilt to each side |
+| Sideways hip movement | movement of the hip centre in % of the hip width |
+| Shoulder tilt range | like the pelvis, for the shoulders |
+
+Steps are counted separately per view, only videos with the same view can be compared, and the report gets its own
+section. A video recorded with the wrong setting can be switched in the single video view.
+
+**Accuracy:** the hip points are estimates of the pose model, and one camera cannot tell tilting from rotation. Random
+errors raise the ranges by about 1°. Use the values for before/after comparisons with an unchanged camera; there are no
+target ranges by default. Place the camera exactly behind the bike at saddle height, level, on a tripod.
+
 ### Correcting points
 
 Automatic detection places some joints consistently a little off – above all the **hip** (the model estimates
@@ -84,6 +104,37 @@ browser – sign in once inside the app.
 - Camera setting **1080p / 60 fps** (Settings → Camera → Record Video)
 - Record 10–20 seconds at a steady cadence
 - Good, even lighting, calm background, close-fitting clothing
+
+## Data protection
+
+These functions support compliance with the GDPR; they do not replace legal advice. Have the wording of the consent
+form checked by your data protection officer or a lawyer (complaints and injuries are health data, Art. 9 GDPR).
+
+**Consent** is asked for separately for: personal data (required for a fitting), SMARTfit measurements, video recordings
+and training of staff. On the customer page you can
+
+- send a **personal link** by e-mail – from the app (SMTP) or via your mail program,
+- have the form filled in **on the device** in the shop,
+- **print** the form and enter the signed original (or a withdrawal).
+
+Every decision is stored with date, name and the exact wording. Links are valid for 30 days; once answered, the customer
+can use the link to change or withdraw the consent at any time. Without any decision the app shows a notice; after
+a purpose has been declined or withdrawn, the server refuses new measurements or videos and offers to delete existing
+ones. Customers with consent to training can be filtered in the customer list.
+
+**Data export:** a ZIP file per customer with a readable page, all data as JSON, videos and consents. It also contains
+internal notes. Check the identity of the person first.
+
+**Deletion** requires typing the customer's name and is final: database entries (overwritten, not just released), videos,
+analyses, images and consents. **Not covered:** backups of the data folder (e.g. on Unraid), files already exported or
+printed, and sent e-mails. Limit how long backups are kept, and delete the customer again after restoring one.
+
+**Setup:** *Settings → General* (shop name, address and contact are mandatory in the form) and *Settings → Data
+protection* (address of the app, retention period, supervisory authority, privacy policy, mail server). The SMTP password
+is stored in `<config>/secrets.json`, readable only by the app user, and is never returned by the app.
+
+Customers can open links at home only if the address is reachable from the internet. See
+[Making only the consent page public](#making-only-the-consent-page-public).
 
 ## Installation
 
@@ -204,6 +255,20 @@ Notes:
   The server sends a sign of life every 15 s so that NPM does not close the connection.
 - Performance: the analysis uses the CPU (about 2–4 cores). To limit it: Unraid → container → *CPU Pinning*.
 
+#### Making only the consent page public
+
+If customers are to open their consent links at home, the domain must be reachable from the internet. To allow only the
+consent page from outside, add this in the *Advanced* tab (adapt the address range to your LAN):
+
+```nginx
+set $outside 1;
+if ($remote_addr ~ "^192\.168\.") { set $outside 0; }
+if ($uri ~ "^/(consent\.html$|js/|css/|assets/|custom/|api/consent$|api/i18n/|api/auth/status$)") { set $outside 0; }
+if ($outside) { return 403; }
+```
+
+Test it with a phone on mobile data: the consent link must open, the start page must be refused.
+
 ## Customising
 
 Most customisation is done by admins directly in the app under **Settings**:
@@ -212,6 +277,7 @@ Most customisation is done by admins directly in the app under **Settings**:
 |---|---|
 | General | shop name, address & contact (header and report), logo, edit or reset the CSS for theme (`theme.css`) and report (`report.css`) |
 | Fitting | accuracy vs. speed of the analysis (model `lite`/`full`/`heavy`), groups and fields of the SMARTfit measurements, names and explanations of metrics, hide metrics, create, sort and delete **bike types** with their own target ranges (green/orange/red) and remarks |
+| Data protection | address of the app for consent links, details in the consent form, mail server |
 | Displays | display PCs and their keys |
 | Localisation | default language, edit all texts, add languages, import and export language packs |
 
@@ -255,6 +321,13 @@ without a bike type). The starting values are partly backed by studies (knee ang
 common practitioner guide values – sources and classification are given in the remarks of each bike type. Adapt them to
 your own fitting philosophy.
 
+The remarks are one text per bike type, the same in all languages (supplied in English).
+
+### Upgrading from 1.1
+
+Remarks of bike types move from the language packs to `metrics.json` at the first start; customised remarks are kept (the
+English one, if there are several). The database is rebuilt once to remove remains of data deleted earlier.
+
 ### Upgrading from 1.0
 
 Names from `measurements.json` and `metrics.json` are moved to the language packs at the first start. The old files are
@@ -275,6 +348,8 @@ backend/app/            Python server (FastAPI)
   api/auth_routes.py    sign-in and user management, texts of the interface
   api/admin_routes.py   settings (admins only)
   api/i18n_routes.py    localisation settings (admins only)
+  api/privacy_routes.py consent, data export, data protection settings
+  privacy/              consent, permanent deletion, export, e-mail
   api/display_routes.py display PC: sign-in by key, live connection, control
   display.py            keys and distribution of the state to the displays
   worker.py             background analysis (queue)
@@ -282,12 +357,14 @@ backend/app/            Python server (FastAPI)
   analysis/
     media.py            conversion to H.264 MP4 (ffmpeg is included)
     angles.py           smoothing, angles, pedal strokes, metrics
+    rear.py             view from behind: pelvis and shoulders
     pipeline.py         steps per video, still images for the report
     corrections.py      manual corrections of the joint points
     render.py           overlay for report images
 frontend/               web interface (HTML/CSS/JS without a build step)
   js/i18n.js            loads the language pack, t("key")
   js/editor.js          move points (mouse/finger, loupe)
+  consent.html, js/consent.js   consent page for customers (personal link)
   js/cast.js            "Show on display" (control)
   display.html, js/display.js   view on the display PC
   manifest.webmanifest, sw.js   installation as an app
@@ -317,7 +394,7 @@ Pose detection is replaceable via `backend/app/pose/base.py`; a Coral backend co
 
 ## Ideas for later versions
 
-- Front view: knee tracking (knee axis above the foot), pelvic tilt
+- Front view: knee tracking (knee axis above the foot)
 - Marker detection (stickers on the joints) for even more accurate measurements
 - Import of SMARTfit export files
 - PDF creation on the server and sending by email

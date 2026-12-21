@@ -1,6 +1,7 @@
 // Move joint points with mouse or finger.
 // In edit mode the video is paused; a point is grabbed and dragged.
 // A loupe magnifies the area under the finger.
+import { keypointName } from "./overlay.js";
 import { h } from "./ui.js";
 
 const ZOOM = 3;
@@ -76,12 +77,11 @@ export class PoseEditor {
     const name = p.jointAt(x, y, e.pointerType === "mouse" ? 20 : 40);
     if (!name) return;
     e.preventDefault();
-    const side = p.analysis.side;
     // discard points of another frame: corrections always apply to one frame
     if (p.edits && p.edits.frame !== p.frame) p.edits = null;
     p.edits ??= { frame: p.frame, points: {} };
     const pos = p.rect;
-    const kp = `${side}_${name}`;
+    const kp = keypointName(p.analysis.side, name);
     const fr = p.frameData();
     const k = p.pose.keypoints.indexOf(kp) * 3;
     // remember the distance finger <-> point so that the point does not jump under the finger

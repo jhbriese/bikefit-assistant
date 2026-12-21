@@ -16,10 +16,10 @@ function findLanguage(code) {
   return languages.find((l) => l.code.toLowerCase() === c) || languages.find((l) => l.code === c.split("-")[0]);
 }
 
-/** Choose the language (saved choice > default of the shop > browser) and load its texts. */
-export async function initLang(status) {
+/** Choose the language (requested > saved choice > default of the shop > browser) and load its texts. */
+export async function initLang(status, requested = null) {
   languages = status?.languages || [];
-  const lang = findLanguage(read(STORE_KEY)) || findLanguage(status?.language)
+  const lang = findLanguage(requested) || findLanguage(read(STORE_KEY)) || findLanguage(status?.language)
     || findLanguage(navigator.language) || findLanguage("en");
   if (lang) {
     current.code = lang.code;

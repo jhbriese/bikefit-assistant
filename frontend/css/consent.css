@@ -1,0 +1,43 @@
+/* Consent: page for customers, printed form, card on the customer page */
+.consent-page, .consent-sheet {
+  max-width: 820px; margin: 0 auto; padding: 1.6rem 1.8rem; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.consent-page h1, .consent-sheet h1 { font-size: 1.45rem; margin: 1rem 0 .6rem; }
+.consent-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; }
+.consent-head img { width: auto; height: 48px; max-width: 220px; object-fit: contain; }
+.consent-items { display: grid; gap: .6rem; margin: 1rem 0; }
+.consent-item { display: flex; gap: .9rem; align-items: flex-start; padding: .8rem .9rem; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+label.consent-item { cursor: pointer; }
+label.consent-item:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.consent-item input { width: 26px; height: 26px; flex: none; margin-top: .1rem; }
+.consent-item > span:not(.boxes) { flex: 1; }
+.consent-item .text { display: block; margin-top: .2rem; font-size: .94rem; }
+.consent-item .boxes { display: flex; gap: .9rem; white-space: nowrap; }
+.consent-item .box i { font-style: normal; font-size: 1.25rem; line-height: 1; }
+@media (max-width: 700px) { #consent { padding: .5rem; } .consent-page { padding: 1.1rem 1rem; } .consent-item { gap: .7rem; padding: .7rem; } }
+.consent-info { font-size: .88rem; margin: 1rem 0; overflow-wrap: anywhere; }
+.signature { margin-top: 2.6rem; border-top: 1px solid var(--text); padding-top: .3rem; font-size: .85rem; }
+.signer-line { margin-top: 2.2rem; border-top: 1px solid var(--text); padding-top: .3rem; font-size: .85rem; }
+
+.notice.good { background: #e8f7ee; border-color: #a5dcb9; color: #14532d; }
+.notice.row { display: flex; }
+.badge.good { background: #e8f7ee; border-color: #a5dcb9; color: #14532d; }
+.badge.warn { background: #fff7e6; border-color: #f5d28a; color: #7a4b00; }
+.badge.alert { background: #fdecec; border-color: #f3b4b4; color: #991b1b; }
+.consent-badges { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+.consent-history { margin-top: .8rem; font-size: .9rem; }
+.consent-history summary { cursor: pointer; }
+.list-filter { margin-bottom: 1rem; }
+.mail-test { align-items: flex-end; margin-top: 1rem; }
+.view-row { margin-bottom: .8rem; }
+.video-card .step.view { left: auto; right: .5rem; }
+
+@media print {
+  .consent-sheet { border: 0; box-shadow: none; padding: 0; max-width: none; font-size: 10pt; }
+  .consent-sheet h1 { font-size: 15pt; margin-top: .3rem; }
+  .consent-item { break-inside: avoid; padding: .5rem .6rem; }
+  .consent-item .text { font-size: 9.5pt; }
+  .consent-info { font-size: 8.5pt; margin: .6rem 0; }
+  .consent-items { gap: .35rem; margin: .6rem 0; }
+}

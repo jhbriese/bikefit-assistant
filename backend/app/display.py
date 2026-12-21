@@ -85,6 +85,13 @@ class Hub:
             loop.call_soon_threadsafe(_put, q, ("state", state))
         return state
 
+    def drop_videos(self, video_ids: set[int]) -> None:
+        """Deleted videos must disappear from all displays."""
+        with self._lock:
+            hit = [d for d, s in self._states.items() if any(v["id"] in video_ids for v in s.get("videos", []))]
+        for did in hit:
+            self.publish(did, dict(IDLE))
+
     def kick(self, did: int) -> None:
         """Display was deleted or got a new key: close its connections."""
         with self._lock:

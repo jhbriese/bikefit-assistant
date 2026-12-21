@@ -46,12 +46,13 @@ export const api = {
   },
 
   /** Upload a video with progress (0..1). */
-  upload(fittingId, file, { label = "", notes = "" } = {}, onProgress = () => {}) {
+  upload(fittingId, file, { label = "", notes = "", view = "side" } = {}, onProgress = () => {}) {
     return new Promise((resolve, reject) => {
       const fd = new FormData();
       fd.append("file", file);
       fd.append("label", label);
       fd.append("notes", notes);
+      fd.append("view", view);
       const xhr = new XMLHttpRequest();
       xhr.open("POST", `/api/fittings/${fittingId}/videos`);
       xhr.setRequestHeader("X-Lang", getLang());

@@ -1,7 +1,8 @@
 // Edit customer data and list the customer's fittings.
 import { api } from "../api.js";
-import { t } from "../i18n.js";
-import { clear, confirmDialog, fmt, formFields, h, toast } from "../ui.js";
+import { getLang, t } from "../i18n.js";
+import { clear, confirmTyped, fmt, formFields, h, toast } from "../ui.js";
+import { consentCard } from "./consent.js";
 
 const fields = () => [
   { key: "first_name", label: t("customer.firstName") },
@@ -35,14 +36,19 @@ export async function customerView(app, id) {
   }
 
   async function newFitting() {
-    const f = await api.post(`/api/customers/${id}/fittings`, {});
-    location.hash = `#/fittings/${f.id}`;
+    try {
+      const f = await api.post(`/api/customers/${id}/fittings`, {});
+      location.hash = `#/fittings/${f.id}`;
+    } catch (e) { toast(e.message, "error"); }
   }
 
   async function remove() {
-    if (!(await confirmDialog(t("customer.confirmDelete", { name: fmt.name(c) })))) return;
-    await api.del(`/api/customers/${id}`);
-    location.hash = "#/";
+    if (!(await confirmTyped(t("customer.confirmDelete", { name: fmt.name(c) }), fmt.name(c), t("customer.delete")))) return;
+    try {
+      await api.del(`/api/customers/${id}`);
+      toast(t("customer.deleted"));
+      location.hash = "#/";
+    } catch (e) { toast(e.message, "error"); }
   }
 
   const form = h("form.card.form-grid", { onsubmit: (e) => { e.preventDefault(); save(); } },
@@ -66,6 +72,11 @@ export async function customerView(app, id) {
             h("span.badge", t("customer.videos", { n: f.video_count })))))
         : h("p.muted", t("customer.noFitting"))),
     h("section", h("h2", t("customer.data")), form),
+    !isNew && await consentCard(id, c),
+    !isNew && h("section.card",
+      h("h2", t("customer.export")),
+      h("p.muted", t("customer.exportHint")),
+      h("div.actions", h("a.btn", { href: `/api/customers/${id}/export?lang=${getLang()}`, download: "" }, t("customer.export")))),
   );
   if (isNew) form.querySelector("input").focus();
 }

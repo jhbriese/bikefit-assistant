@@ -27,6 +27,8 @@ export async function fittingView(app, id) {
   const state = Object.fromEntries(PAYLOAD_KEYS.map((k) => [k, f[k]]));
   const selected = new Set();
   let videos = f.videos;
+  const allowed = (purpose) => !f.consent || f.consent[purpose];   // no decision yet: only a notice
+  const doneOf = (view) => videos.filter((v) => v.status === "done" && v.view === view);
 
   // ------------------------------------------------------------ save
   const saveState = h("span.save-state", "");
@@ -55,6 +57,7 @@ export async function fittingView(app, id) {
     const input = (which, field) => h("input", {
       value: state[which][field.key] ?? "",
       inputmode: field.type === "text" ? undefined : "decimal",
+      disabled: !allowed("smartfit"),
       oninput: (e) => {
         state[which] = { ...state[which], [field.key]: e.target.value };
         deltas[field.key].textContent = delta(field.key);
@@ -93,7 +96,17 @@ export async function fittingView(app, id) {
   };
   const camInput = fileInput(true);
   const libInput = fileInput(false);
-  const defaultLabel = () => (videos.length ? t("videos.adjustmentN", { n: videos.length }) : t("videos.baseline"));
+  let view = "side";
+  const sameView = () => videos.filter((v) => v.view === view).length;
+  const defaultLabel = () => (sameView() ? t("videos.adjustmentN", { n: sameView() }) : t("videos.baseline"));
+  const tip = h("p.hint", t("videos.tip"));
+  const viewSel = h("div.segmented", ["side", "rear"].map((k) => h("button", {
+    type: "button", "data-view": k, class: k === view ? "active" : "", onclick: () => {
+      view = k;
+      viewSel.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.view === k));
+      tip.textContent = t(k === "rear" ? "videos.tipRear" : "videos.tip");
+      updateLabel();
+    } }, t(`view.${k}`))));
 
   async function upload(inp) {
     const file = inp.files[0];
@@ -102,7 +115,7 @@ export async function fittingView(app, id) {
     progress.hidden = false;
     const bar = progress.querySelector(".bar"), txt = progress.querySelector("span");
     try {
-      await api.upload(id, file, { label: labelIn.value.trim() || defaultLabel(), notes: notesIn.value }, (p) => {
+      await api.upload(id, file, { label: labelIn.value.trim() || defaultLabel(), notes: notesIn.value, view }, (p) => {
         bar.style.width = `${p * 100}%`;
         txt.textContent = t("videos.uploading", { p: Math.round(p * 100) });
       });
@@ -127,6 +140,7 @@ export async function fittingView(app, id) {
       h(done ? "a.thumb" : "div.thumb", done ? { href: `#/videos/${v.id}` } : {},
         v.has_thumb ? h("img", { src: `/api/videos/${v.id}/thumb.jpg?${v.progress}`, alt: "", loading: "lazy" }) : h("div.thumb-ph", "🎥"),
         h("span.step", v.step === 0 ? t("videos.start") : `#${v.step}`),
+        v.view === "rear" && h("span.step.view", t("view.rear")),
         v.status === "processing" || v.status === "queued"
           ? h("div.progress", h("div", { style: { width: `${(v.progress || 0) * 100}%` } })) : null),
       h("div.body",
@@ -141,7 +155,10 @@ export async function fittingView(app, id) {
   function renderVideos() {
     clear(grid, videos.length ? videos.map(videoCard) : h("div.empty", h("p", t("videos.none"))));
     updateCompare();
-    labelIn.placeholder = videos.length ? t("videos.labelPlaceholderN", { n: videos.length }) : t("videos.baseline");
+    updateLabel();
+  }
+  function updateLabel() {
+    labelIn.placeholder = sameView() ? t("videos.labelPlaceholderN", { n: sameView() }) : t("videos.baseline");
   }
   function updateCompare() {
     for (const vid of [...selected]) if (!videos.some((v) => v.id === vid && v.status === "done")) selected.delete(vid);
@@ -150,10 +167,13 @@ export async function fittingView(app, id) {
   }
   function compare(ids) {
     if (ids.length > 4) return toast(t("videos.max4"), "error");
+    if (new Set(ids.map((i) => videos.find((v) => v.id === i).view)).size > 1) return toast(t("videos.sameView"), "error");
     location.hash = `#/compare/${ids.join(",")}`;
   }
   const compareFirstLast = () => {
-    const done = videos.filter((v) => v.status === "done");
+    // the selected camera view; the other one if only that has enough videos
+    const other = view === "side" ? "rear" : "side";
+    const done = doneOf(view).length < 2 && doneOf(other).length >= 2 ? doneOf(other) : doneOf(view);
     if (done.length < 2) return toast(t("videos.need2"), "error");
     compare([done[0].id, done.at(-1).id]);
   };
@@ -186,6 +206,9 @@ export async function fittingView(app, id) {
       h("div", h("h1", fmt.name(c)), h("p.muted", t("fitting.of", { date: fmt.date(f.date) }), " ", saveState)),
       h("a.btn.primary", { href: `#/report/${id}` }, t("fitting.report"))),
 
+    !f.consent && h("div.notice.row", h("span.grow", t("consent.fittingMissing")),
+      h("a.btn.small", { href: `#/customers/${c.id}` }, t("consent.toCustomer"))),
+
     h("section.card",
       h("h2", h("span.sec-num", "1"), t("fitting.secBike")),
       h("div.form-grid", formFields(bikeFields(cfg, state.bike_type), state, set))),
@@ -193,13 +216,15 @@ export async function fittingView(app, id) {
     h("section.card",
       h("div.card-head",
         h("h2", h("span.sec-num", "2"), t("fitting.secMeasure")),
-        h("button.btn.small", { onclick: copyBefore }, t("measure.copy"))),
+        h("button.btn.small", { onclick: copyBefore, disabled: !allowed("smartfit") }, t("measure.copy"))),
+      !allowed("smartfit") && h("div.notice", t("consent.noSmartfit")),
       h("p.muted", t("measure.hint")),
       measureBox),
 
     h("section.card",
       h("h2", h("span.sec-num", "3"), t("fitting.secVideos")),
-      h("div.recorder",
+      allowed("video") ? h("div.recorder",
+        h("div.row.wrap.view-row", h("span.muted.small", t("view.label")), viewSel),
         h("div.form-grid.tight",
           h("label.field", h("span", t("videos.label")), labelIn),
           h("label.field", h("span", t("videos.change")), notesIn)),
@@ -207,8 +232,8 @@ export async function fittingView(app, id) {
           h("button.btn.primary.big", { onclick: () => camInput.click() }, t("videos.record")),
           h("button.btn.big", { onclick: () => libInput.click() }, t("videos.library")),
           camInput, libInput),
-        h("p.hint", t("videos.tip")),
-        progress),
+        tip,
+        progress) : h("div.notice", t("consent.noVideo")),
       grid,
       h("div.actions",
         h("button.btn", { onclick: compareFirstLast }, t("videos.firstVsLast")),

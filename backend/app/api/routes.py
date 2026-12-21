@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from .. import auth, config, db, i18n, labels, worker
 from ..analysis import corrections, pipeline
+from ..privacy import consent, erase
 
 router = APIRouter(prefix="/api")
 
@@ -56,14 +57,18 @@ class CustomerIn(BaseModel):
 @router.get("/customers")
 def list_customers(q: str = ""):
     like = f"%{q.strip()}%"
-    return db.fetch_all(
+    rows = db.fetch_all(
         """SELECT c.*, (SELECT COUNT(*) FROM fittings f WHERE f.customer_id = c.id) AS fitting_count,
-                  (SELECT MAX(date) FROM fittings f WHERE f.customer_id = c.id) AS last_fitting
+                  (SELECT MAX(date) FROM fittings f WHERE f.customer_id = c.id) AS last_fitting,
+                  (SELECT choices FROM consents x WHERE x.customer_id = c.id ORDER BY x.id DESC LIMIT 1) AS consent
            FROM customers c
            WHERE c.first_name || ' ' || c.last_name LIKE ? OR c.email LIKE ? OR c.phone LIKE ?
            ORDER BY c.last_name COLLATE NOCASE, c.first_name COLLATE NOCASE""",
         (like, like, like),
     )
+    for r in rows:
+        r["consent"] = json.loads(r["consent"]) if r["consent"] else None
+    return rows
 
 
 @router.post("/customers")
@@ -85,14 +90,15 @@ def get_customer(cid: int):
 def update_customer(cid: int, data: CustomerIn):
     _get("customers", cid)
     db.update("customers", cid, data.model_dump())
+    consent.revoke_links(cid, data.email)
     return _get("customers", cid)
 
 
 @router.delete("/customers/{cid}")
 def delete_customer(cid: int):
-    for f in db.fetch_all("SELECT id FROM fittings WHERE customer_id = ?", (cid,)):
-        _delete_fitting_files(f["id"])
-    db.delete("customers", cid)
+    """Permanently delete a customer with everything stored about them."""
+    _get("customers", cid)
+    erase.customer(cid)
     return {"ok": True}
 
 
@@ -115,6 +121,7 @@ class FittingIn(BaseModel):
 @router.post("/customers/{cid}/fittings")
 def create_fitting(cid: int, data: FittingIn, user=Depends(auth.require_user)):
     _get("customers", cid)
+    consent.require(cid, "base")
     values = data.model_dump()
     values["date"] = values["date"] or date.today().isoformat()
     values["fitter"] = values["fitter"] or user["display_name"]
@@ -126,28 +133,28 @@ def create_fitting(cid: int, data: FittingIn, user=Depends(auth.require_user)):
 def get_fitting(fid: int):
     f = _get("fittings", fid)
     f["customer"] = _get("customers", f["customer_id"])
+    last = consent.current(f["customer_id"])
+    f["consent"] = last["choices"] if last else None
     f["videos"] = list_videos(fid)
     return f
 
 
 @router.put("/fittings/{fid}")
 def update_fitting(fid: int, data: FittingIn):
-    _get("fittings", fid)
+    old = _get("fittings", fid)
     values = data.model_dump(exclude_unset=True)
+    for part in ("measurements_before", "measurements_after"):
+        if any(v and v != old[part].get(k) for k, v in values.get(part, {}).items()):
+            consent.require(old["customer_id"], "smartfit")
     db.update("fittings", fid, values)
     return get_fitting(fid)
 
 
 @router.delete("/fittings/{fid}")
 def delete_fitting(fid: int):
-    _delete_fitting_files(fid)
-    db.delete("fittings", fid)
+    _get("fittings", fid)
+    erase.fitting(fid)
     return {"ok": True}
-
-
-def _delete_fitting_files(fid: int) -> None:
-    for v in db.fetch_all("SELECT id FROM videos WHERE fitting_id = ?", (fid,)):
-        shutil.rmtree(pipeline.video_dir(v["id"]), ignore_errors=True)
 
 
 # --------------------------------------------------------------------------- videos
@@ -155,7 +162,7 @@ def _delete_fitting_files(fid: int) -> None:
 @router.get("/fittings/{fid}/videos")
 def list_videos(fid: int):
     return [_video_out(v) for v in
-            db.fetch_all("SELECT * FROM videos WHERE fitting_id = ? ORDER BY step, id", (fid,))]
+            db.fetch_all("SELECT * FROM videos WHERE fitting_id = ? ORDER BY step, view DESC, id", (fid,))]
 
 
 def _video_out(v: dict) -> dict:
@@ -168,14 +175,15 @@ def _video_out(v: dict) -> dict:
 
 
 @router.post("/fittings/{fid}/videos")
-def upload_video(fid: int, file: UploadFile = File(...), label: str = Form(""), notes: str = Form("")):
-    _get("fittings", fid)
-    row = db.fetch_one("SELECT COALESCE(MAX(step), -1) AS s FROM videos WHERE fitting_id = ?", (fid,))
-    step = int(row["s"]) + 1
+def upload_video(fid: int, file: UploadFile = File(...), label: str = Form(""), notes: str = Form(""),
+                 view: Literal["side", "rear"] = Form("side")):
+    fitting = _get("fittings", fid)
+    consent.require(fitting["customer_id"], "video")
+    step = _next_step(fid, view)
     if not label.strip():
         label = i18n.tr("videos.baseline") if step == 0 else i18n.tr("videos.adjustmentN", n=step)
     vid = db.insert("videos", {
-        "fitting_id": fid, "step": step, "label": label.strip(), "notes": notes,
+        "fitting_id": fid, "step": step, "view": view, "label": label.strip(), "notes": notes,
         "original_name": file.filename or "", "status": "queued", "created_at": db.now(),
     })
     d = pipeline.video_dir(vid)
@@ -183,14 +191,23 @@ def upload_video(fid: int, file: UploadFile = File(...), label: str = Form(""), 
     ext = Path(file.filename or "video.mov").suffix.lower() or ".mov"
     with open(d / f"original{ext}", "wb") as out:
         shutil.copyfileobj(file.file, out, length=4 * 1024 * 1024)
+    if not db.fetch_one("SELECT id FROM videos WHERE id = ?", (vid,)):   # deleted during the upload
+        erase.remove_video_files([vid])
     worker.enqueue(vid)
     return _video_out(_get("videos", vid))
+
+
+def _next_step(fid: int, view: str) -> int:
+    """Steps are counted per camera view: 0 = baseline, then the adjustments."""
+    row = db.fetch_one("SELECT COALESCE(MAX(step), -1) AS s FROM videos WHERE fitting_id = ? AND view = ?", (fid, view))
+    return int(row["s"]) + 1
 
 
 class VideoIn(BaseModel):
     label: Optional[str] = None
     notes: Optional[str] = None
     step: Optional[int] = None
+    view: Optional[Literal["side", "rear"]] = None
     side_override: Optional[Literal["left", "right", ""]] = None
     report_frame: Optional[int] = None
 
@@ -206,8 +223,12 @@ def update_video(vid: int, data: VideoIn):
     values = data.model_dump(exclude_unset=True)
     if "side_override" in values:
         values["side_override"] = values["side_override"] or None
+    if values.get("view") in (None, v["view"]):
+        values.pop("view", None)
+    else:   # recorded with the wrong setting: evaluate again
+        values.update(step=_next_step(v["fitting_id"], values["view"]), report_frame=None)
     db.update("videos", vid, values)
-    if "side_override" in values and v["status"] == "done":
+    if ("side_override" in values or "view" in values) and v["status"] == "done":
         pipeline.analyze(vid)
     return _video_out(_get("videos", vid))
 
@@ -215,8 +236,7 @@ def update_video(vid: int, data: VideoIn):
 @router.delete("/videos/{vid}")
 def delete_video(vid: int):
     _get("videos", vid)
-    db.delete("videos", vid)
-    shutil.rmtree(pipeline.video_dir(vid), ignore_errors=True)
+    erase.video(vid)
     return {"ok": True}
 
 
@@ -275,11 +295,14 @@ def reanalyze(vid: int):
     return _get("videos", vid)
 
 
+NO_STORE = {"Cache-Control": "private, no-store"}   # keep no copies in browsers
+
+
 def _file(vid: int, name: str, media_type: str) -> FileResponse:
     path = pipeline.video_dir(vid) / name
     if not path.exists():
         raise i18n.error(404, "error.file_not_ready")
-    return FileResponse(path, media_type=media_type, headers={"Cache-Control": "no-cache"})
+    return FileResponse(path, media_type=media_type, headers=NO_STORE)
 
 
 @router.get("/videos/{vid}/video.mp4")
@@ -309,17 +332,16 @@ def video_frame(vid: int, index: int, overlay: bool = True):
         path = pipeline.render_frame(vid, index, overlay)
     except FileNotFoundError as exc:
         raise i18n.error(404, str(exc)) from exc
-    return FileResponse(path, media_type="image/jpeg")
+    return FileResponse(path, media_type="image/jpeg", headers=NO_STORE)
 
 
 # --------------------------------------------------------------------------- report
 
 @router.get("/fittings/{fid}/report")
 def report(fid: int):
-    import json
-
     f = get_fitting(fid)
-    done = [v for v in f["videos"] if v["status"] == "done"]
+    done = [v for v in f["videos"] if v["status"] == "done" and v["view"] == "side"]
+    rear = [v for v in f["videos"] if v["status"] == "done" and v["view"] == "rear"]
 
     def entry(v: dict | None) -> dict | None:
         if not v:
@@ -338,6 +360,8 @@ def report(fid: int):
         "fitting": f,
         "first": entry(done[0]) if done else None,
         "last": entry(done[-1]) if len(done) > 1 else None,
+        "rear_first": entry(rear[0]) if rear else None,
+        "rear_last": entry(rear[-1]) if len(rear) > 1 else None,
         "steps": [{"label": v["label"], "notes": v["notes"], "step": v["step"]} for v in f["videos"]],
         "config": get_config(),
     }

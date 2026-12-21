@@ -4,10 +4,10 @@ import { castControl } from "../cast.js";
 import { lineChart } from "../chart.js";
 import { PoseEditor } from "../editor.js";
 import { t } from "../i18n.js";
-import { themeColors } from "../overlay.js";
+import { formatAngle, themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
 import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
-import { LIVE_ANGLES, controlBar, metricsTable, profileNote, visibleMetrics } from "./shared.js";
+import { angleHint, chartOptions, controlBar, liveAngles, metricsTable, profileNote, visibleMetrics } from "./shared.js";
 
 export async function videoView(app, id) {
   // After saving corrections the view is rebuilt at the same frame.
@@ -26,20 +26,19 @@ async function build(app, id, opts, rebuild) {
   const player = new AnalysisPlayer(data);
   const colors = themeColors();
   const v = data.video;
+  const rear = data.analysis.view === "rear";
 
   // ------------------------------------------------------------ live angles
   const live = {};
-  const livePanel = h("div.live-angles", LIVE_ANGLES.map((k) =>
-    h("div.live", { style: { "--c": colors[k] } }, h("span", t(`angle.${k}`)), (live[k] = h("strong", "–")))));
+  const livePanel = h("div.live-angles", liveAngles(data.analysis).map((k) =>
+    h("div.live", { style: { "--c": colors[k] }, title: angleHint(k) }, h("span", t(`angle.${k}`)), (live[k] = h("strong", "–")))));
   const frameInfo = h("span.frame-info");
 
   // ------------------------------------------------------------ angle curves
   const n = player.frameCount;
-  const chart = lineChart([
-    { label: t("angle.knee"), color: colors.knee, values: data.analysis.angles.knee },
-    { label: t("angle.hip"), color: colors.hip, values: data.analysis.angles.hip },
-    { label: t("angle.ankle"), color: colors.ankle, values: data.analysis.angles.ankle },
-  ], {
+  const curves = rear ? ["pelvis", "shoulders"] : ["knee", "hip", "ankle"];
+  const chart = lineChart(curves.map((k) => ({ label: t(`angle.${k}`), color: colors[k], values: data.analysis.angles[k] })), {
+    ...chartOptions(curves[0]),
     height: 180, xMax: n - 1,
     xLabel: (i) => `${fmt.num(i / player.fps, 1)} s`,
     onClick: (i) => player.seekFrame(i),
@@ -47,17 +46,18 @@ async function build(app, id, opts, rebuild) {
 
   player.onFrame((f) => {
     const a = player.anglesAt(f);
-    for (const k in live) live[k].textContent = a[k] == null ? "–" : `${Math.round(a[k])}°`;
+    for (const k in live) live[k].textContent = formatAngle(k, a[k]);
     frameInfo.textContent = t("video.frameInfo", { f: f + 1, n, s: fmt.num(f / player.fps, 2) });
     chart.setCursor(f);
   });
 
   // ------------------------------------------------------------ actions
-  async function setSide(side) {
+  async function setView(view, side) {
+    if (view === data.analysis.view && side === data.analysis.side) return;
     try {
-      await api.put(`/api/videos/${id}`, { side_override: side });
-      toast(t(side === "left" ? "video.sideLeftSet" : "video.sideRightSet"));
-      location.reload();
+      await api.put(`/api/videos/${id}`, side ? { view, side_override: side } : { view });
+      toast(t(rear || !side ? "view.changed" : side === "left" ? "video.sideLeftSet" : "video.sideRightSet"));
+      await rebuild({});
     } catch (e) { toast(e.message, "error"); }
   }
   async function useForReport() {
@@ -140,7 +140,7 @@ async function build(app, id, opts, rebuild) {
 
   const repFrame = v.report_frame ?? data.analysis.report_frame;
   const reportInfo = h("small.muted", repFrame != null
-    ? t(v.report_frame == null ? "video.reportFrameAuto" : "video.reportFrame", { f: repFrame + 1 }) : "");
+    ? t(v.report_frame != null ? "video.reportFrame" : rear ? "video.reportFrameAutoRear" : "video.reportFrameAuto", { f: repFrame + 1 }) : "");
   const labelIn = h("input", { value: v.label });
   const notesIn = h("input", { value: v.notes || "", placeholder: t("videos.changePlaceholder") });
   const side = data.analysis.side;
@@ -156,8 +156,9 @@ async function build(app, id, opts, rebuild) {
       h("h1", v.label),
       h("div.actions",
         h("div.segmented",
-          h("button", { class: side === "left" ? "active" : "", onclick: () => setSide("left") }, t("video.sideLeft")),
-          h("button", { class: side === "right" ? "active" : "", onclick: () => setSide("right") }, t("video.sideRight"))),
+          h("button", { class: side === "left" ? "active" : "", onclick: () => setView("side", "left") }, t("video.sideLeft")),
+          h("button", { class: side === "right" ? "active" : "", onclick: () => setView("side", "right") }, t("video.sideRight")),
+          h("button", { class: rear ? "active" : "", onclick: () => setView("rear", null) }, t("view.rear"))),
         h("a.btn", { href: `#/fittings/${fitting.id}` }, t("common.backToFitting")))),
     lowDetect && h("div.notice", t("video.lowDetection", { p: Math.round(data.analysis.detection_rate * 100) })),
     !data.analysis.cycles.length && h("div.notice", t("video.noCycles")),
@@ -174,7 +175,7 @@ async function build(app, id, opts, rebuild) {
           h("h3", t("video.metrics")),
           h("p.muted", t("video.metricsHint", { n: data.analysis.cycles.length })),
           metricsTable(visibleMetrics(cfg, fitting.bike_type), [{ label: t("video.value"), summary: data.video.summary }], { showStd: true }),
-          profileNote(cfg, fitting.bike_type)),
+          rear ? h("p.muted.small", t("video.rearHint")) : profileNote(cfg, fitting.bike_type)),
         h("div.card",
           h("h3", t("video.video")),
           h("label.field", h("span", t("videos.label")), labelIn),

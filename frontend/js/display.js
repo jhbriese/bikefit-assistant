@@ -2,12 +2,12 @@
 // Sign-in by API key: display.html#key=bfd_… (removed from the address afterwards).
 import { api } from "./api.js";
 import { getLang, initLang, t } from "./i18n.js";
-import { themeColors } from "./overlay.js";
+import { formatAngle, themeColors } from "./overlay.js";
 import { AnalysisPlayer, loadVideoData } from "./player.js";
 import { registerServiceWorker } from "./pwa.js";
 import { APP_NAME, fitLogo, isDefaultLogo, logoSrc } from "./shell.js";
 import { clear, h } from "./ui.js";
-import { LIVE_ANGLES } from "./views/shared.js";
+import { angleHint, liveAngles, miniAngles } from "./views/shared.js";
 
 const BASE = "/api/display/videos";
 const root = document.getElementById("display");
@@ -149,21 +149,16 @@ async function build(st, token) {
     const values = {};
     const panel = h("aside.d-panel",
       h("div.d-title", h("strong", p.meta.label), p.meta.notes && h("small", p.meta.notes)),
-      h("div.d-angles", LIVE_ANGLES.map((k) =>
-        h("div.d-angle", { style: { "--c": colors[k] } }, h("span", t(`angle.${k}`)), (values[k] = h("strong", "–"))))));
+      h("div.d-angles", liveAngles(p.analysis).map((k) =>
+        h("div.d-angle", { style: { "--c": colors[k] }, title: angleHint(k) }, h("span", t(`angle.${k}`)), (values[k] = h("strong", "–"))))));
     p.onFrame((f) => {
       const a = p.anglesAt(f);
-      for (const k in values) values[k].textContent = a[k] == null ? "–" : `${Math.round(a[k])}°`;
+      for (const k in values) values[k].textContent = formatAngle(k, a[k]);
     });
     clear(root, h("div.d-stage.single", h("div.player-frame", p.el), panel));
   } else {
     clear(root, h(`div.d-stage.multi.n${players.length}`, players.map((p, i) => {
-      const live = h("div.mini-angles");
-      p.onFrame((f) => {
-        const a = p.anglesAt(f);
-        clear(live, LIVE_ANGLES.map((k) =>
-          h("span", { style: { "--c": colors[k] } }, `${t(`angle.${k}`)} `, h("b", a[k] == null ? "–" : `${Math.round(a[k])}°`))));
-      });
+      const live = miniAngles(p, colors);
       return h("div.d-tile", { style: { "--vc": vColors[i] } },
         h("div.tile-head", h("i.dot"), h("strong", p.meta.label), p.meta.notes ? h("small", p.meta.notes) : null),
         h("div.player-frame", p.el),

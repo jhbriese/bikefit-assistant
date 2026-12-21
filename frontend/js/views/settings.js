@@ -1,6 +1,7 @@
 // Settings (administrators only).
 //   General:      shop data, logo, CSS for theme and report
 //   Fitting:      analysis model, SMARTfit fields, metrics & target ranges
+//   Privacy:      address of the app, consent form, e-mail sending (privacy.js)
 //   Localisation: languages and texts (localization.js)
 //   Displays:     create display PCs (API key), renew keys, delete
 import { api } from "../api.js";
@@ -8,8 +9,9 @@ import { getLangName, locale, t } from "../i18n.js";
 import { resetThemeColors } from "../overlay.js";
 import { session } from "../session.js";
 import { applyShop, fitLogo, isDefaultLogo, logoSrc, reloadStylesheet } from "../shell.js";
-import { clear, confirmDialog, fmt, h, parseNum, toast } from "../ui.js";
+import { clear, confirmDialog, copyText, fmt, h, parseNum, toast } from "../ui.js";
 import { localizationTab } from "./localization.js";
+import { privacyTab } from "./privacy.js";
 
 export async function settingsView(app, tab = "general") {
   if (!session.isAdmin) {
@@ -20,11 +22,13 @@ export async function settingsView(app, tab = "general") {
   const tabs = h("div.segmented.tabs",
     h("a", { href: "#/settings/general", class: tab === "general" ? "active" : "" }, t("settings.general")),
     h("a", { href: "#/settings/fitting", class: tab === "fitting" ? "active" : "" }, t("settings.fitting")),
+    h("a", { href: "#/settings/privacy", class: tab === "privacy" ? "active" : "" }, t("settings.privacy")),
     h("a", { href: "#/settings/displays", class: tab === "displays" ? "active" : "" }, t("settings.displays")),
     h("a", { href: "#/settings/localization", class: tab === "localization" ? "active" : "" }, t("settings.localization")));
   const body = h("div");
   clear(app, h("div.page-head", h("h1", t("nav.settings")), tabs), body);
   if (tab === "fitting") return fittingTab(body, s);
+  if (tab === "privacy") return privacyTab(body);
   if (tab === "displays") return displaysTab(body);
   if (tab === "localization") return localizationTab(body);
   return generalTab(body, s);
@@ -377,19 +381,10 @@ async function displaysTab(root) {
       h("span.small", t("displays.key")),
       h("code", key),
       h("div.actions",
-        h("button.btn.primary", { type: "button", onclick: () => copy(link) }, t("displays.copyLink")),
-        h("button.btn", { type: "button", onclick: () => copy(key) }, t("displays.copyKey")),
+        h("button.btn.primary", { type: "button", onclick: () => copyText(link) }, t("displays.copyLink")),
+        h("button.btn", { type: "button", onclick: () => copyText(key) }, t("displays.copyKey")),
         h("button.btn.ghost", { type: "button", onclick: () => clear(keyBox) }, t("displays.hideKey")))));
     keyBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  async function copy(text) {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(t("displays.copied"));
-    } catch {
-      window.prompt(t("displays.copyManual"), text);   // e.g. no access to the clipboard without HTTPS
-    }
   }
 
   async function load() {

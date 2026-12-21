@@ -178,7 +178,9 @@ msgid "customer.created"
 msgstr "Customer created"
 
 msgid "customer.confirmDelete"
-msgstr "Delete customer “{name}” including all fittings and videos?"
+msgstr ""
+"Permanently delete customer “{name}” with all fittings, measurements, videos and consents? This cannot be "
+"undone."
 
 msgid "customer.delete"
 msgstr "Delete customer"
@@ -1064,7 +1066,7 @@ msgid "settings.profileDelete"
 msgstr "Delete bike type"
 
 msgid "settings.profileNotes"
-msgstr "Notes / sources"
+msgstr "Notes / sources (same in all languages)"
 
 msgid "settings.profileNoName"
 msgstr "Please give every bike type a name."
@@ -1092,7 +1094,7 @@ msgstr "Localisation"
 
 msgid "settings.textLangHint"
 msgstr ""
-"Names and remarks are edited in your current language ({lang}). Translations: Settings → Localisation."
+"Names are edited in your current language ({lang}). Translations: Settings → Localisation."
 
 msgid "l10n.languages"
 msgstr "Languages"
@@ -1478,47 +1480,544 @@ msgstr "Cadence"
 msgid "config.profile.road_endurance"
 msgstr "Road (endurance)"
 
-msgid "config.profile.road_endurance.notes"
-msgstr ""
-"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 55–68°: road guide value 55–65° at top dead centre (practitioner value, summarised in [3]), widened slightly for endurance. Torso 40–50°, shoulder 80–100°, elbow 150–165° (≈ 15–30° flexion; trained riders averaged 19° [3]): common fitting guide values, not study results. Ankle and foot angle: general guide values, identical for all bike types.\n"
-"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
-
 msgid "config.profile.road_race"
 msgstr "Road (race)"
-
-msgid "config.profile.road_race.notes"
-msgstr ""
-"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 50–62°: slightly tighter than the road guide value 55–65° [3] because of the more stretched position. Torso 30–42°: common guide value for racers (approx. 30–45°). Shoulder 85–110°: trained riders averaged 112 ± 7° [3] (measurement definition may differ). Elbow 150–165° (mean flexion 19° [3]). Ankle and foot angle: general guide values, identical for all bike types.\n"
-"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
 
 msgid "config.profile.gravel"
 msgstr "Gravel"
 
-msgid "config.profile.gravel.notes"
-msgstr ""
-"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip 55–68° and torso 38–50° as for endurance (road guide value hip 55–65° [3]). Elbow 145–165°: a little more flexion to absorb rough terrain. There are no gravel-specific study values – practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\n"
-"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
-
 msgid "config.profile.tt"
 msgstr "Triathlon / time trial"
-
-msgid "config.profile.tt.notes"
-msgstr ""
-"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Torso 10–25°: 0–24° were studied; the optimal angle depends on speed, below about 30 km/h a more upright position is better, completely flat is never optimal [4]. Hip closed 45–58°: guide value – moving the saddle forward keeps the hip from closing too much despite the flat torso. Shoulder 80–100° (upper arm roughly vertical below the shoulder) and elbow 85–110° (forearms on the pads): practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\n"
-"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898."
 
 msgid "config.profile.mtb"
 msgstr "Mountain bike"
 
-msgid "config.profile.mtb.notes"
-msgstr ""
-"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion than on a road bike (saddle often a little lower for control off-road; based on 30–40° dynamic flexion [1]). Hip 55–70°, torso 40–55°, shoulder 75–100°, elbow 145–165°: practitioner guide values – there are few studies on MTB seated position, and much riding happens standing. Ankle and foot angle: general guide values, identical for all bike types.\n"
-"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
-
 msgid "config.profile.trekking"
 msgstr "Trekking / city"
 
-msgid "config.profile.trekking.notes"
+msgid "consent.title"
+msgstr "Consent to data processing for bike fitting"
+
+msgid "consent.intro"
 msgstr ""
-"Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion for comfort and easy stopping (based on 30–40° dynamic flexion [1]). Torso 50–70°: leisure guide value about 50–60°, city bikes more upright. Hip 65–85°, shoulder 60–90°, elbow 150–175°: practitioner guide values for upright positions, not study results. Ankle and foot angle: general guide values, identical for all bike types.\n"
-"Sources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+"{shop} needs your consent to store and use data for your bike fitting. Please choose separately for each "
+"point."
+
+msgid "consent.item.base"
+msgstr "Personal data"
+
+msgid "consent.item.base.text"
+msgstr ""
+"I consent to {shop} storing my contact details (name, email, phone), year of birth, body dimensions and "
+"weight, details of my bike and goals and – if I provide them – information about complaints and injuries "
+"(health data), and using them to carry out and document my bike fittings."
+
+msgid "consent.item.smartfit"
+msgstr "SMARTfit measurements"
+
+msgid "consent.item.smartfit.text"
+msgstr ""
+"I consent to my body and my bike being measured with the SMARTfit Q4 system, and to the measurements being "
+"stored and used for this and later fittings."
+
+msgid "consent.item.video"
+msgstr "Video recordings"
+
+msgid "consent.item.video.text"
+msgstr ""
+"I consent to being filmed from the side and from behind while cycling, to the videos being evaluated with "
+"automatic detection of my posture, and to videos and results being stored and used for this and later "
+"fittings."
+
+msgid "consent.item.training"
+msgstr "Training of staff"
+
+msgid "consent.item.training.text"
+msgstr ""
+"I consent to my measurements and videos also being used internally to train the staff of {shop}. I may be "
+"recognisable in them. They are not published or passed on."
+
+msgid "consent.info.voluntary"
+msgstr "Voluntary"
+
+msgid "consent.info.voluntary.text"
+msgstr ""
+"Your consent is voluntary. Without consent to personal data we cannot document a fitting. If you decline "
+"measurements or videos, only that part of the fitting is omitted. Declining the training of staff has no "
+"effect on your fitting."
+
+msgid "consent.info.withdrawal"
+msgstr "Withdrawal"
+
+msgid "consent.info.withdrawal.text"
+msgstr ""
+"You can withdraw your consent at any time with effect for the future, in whole or for individual points – "
+"via your personal link or informally to: {contact}. Processing carried out before the withdrawal remains "
+"lawful."
+
+msgid "consent.info.controller"
+msgstr "Controller"
+
+msgid "consent.info.controller.text"
+msgstr ""
+"{shop}, {address}. Contact for data protection: {contact}. Legal basis is your consent (Art. 6 (1) (a) and, "
+"for health data, Art. 9 (2) (a) GDPR)."
+
+msgid "consent.info.storage"
+msgstr "Storage"
+
+msgid "consent.info.storage.text"
+msgstr ""
+"The data is stored on a server operated by {shop} and is not passed on to third parties. Retention period: "
+"{retention}"
+
+msgid "consent.info.rights"
+msgstr "Your rights"
+
+msgid "consent.info.rights.text"
+msgstr ""
+"You have the right to access, rectification, erasure, restriction of processing and data portability, and "
+"the right to lodge a complaint with a supervisory authority ({authority})."
+
+msgid "consent.retentionDefault"
+msgstr "until you withdraw your consent or request erasure."
+
+msgid "consent.authorityDefault"
+msgstr "e.g. at your place of residence"
+
+msgid "consent.required"
+msgstr "required for a fitting"
+
+msgid "consent.policy"
+msgstr "Privacy policy"
+
+msgid "consent.greeting"
+msgstr "For: {name}"
+
+msgid "consent.signedBy"
+msgstr "Name of the person giving consent (for minors: parent or guardian)"
+
+msgid "consent.submit"
+msgstr "Save decision"
+
+msgid "consent.withdrawAll"
+msgstr "Withdraw all consents"
+
+msgid "consent.confirmWithdrawAll"
+msgstr "Withdraw all consents? The shop will be shown that your data must be deleted."
+
+msgid "consent.thanks"
+msgstr "Thank you, your decision has been saved. You can change it here at any time with your personal link."
+
+msgid "consent.thanksSite"
+msgstr "Thank you, your decision has been saved. You can hand the device back."
+
+msgid "consent.lastDecision"
+msgstr "Last decision: {date}"
+
+msgid "consent.linkMissing"
+msgstr "Please open the complete link from the email."
+
+msgid "consent.yes"
+msgstr "Yes"
+
+msgid "consent.no"
+msgstr "No"
+
+msgid "consent.signature"
+msgstr "Place, date, signature"
+
+msgid "consent.mail.subject"
+msgstr "Your consent for the bike fitting at {shop}"
+
+msgid "consent.mail.body"
+msgstr ""
+"Hello {name},\n"
+"\n"
+"for your bike fitting at {shop} we need your decision on how we may use your data. Please open your personal link:\n"
+"\n"
+"{link}\n"
+"\n"
+"The link is valid for {days} days. After your decision you can use it to change or withdraw your consent at any time. Please do not forward it.\n"
+"\n"
+"Kind regards\n"
+"{shop}"
+
+msgid "consent.heading"
+msgstr "Data protection & consent"
+
+msgid "consent.missing"
+msgstr "No consent recorded yet"
+
+msgid "consent.withdrawn"
+msgstr "Consent withdrawn"
+
+msgid "consent.status"
+msgstr "Decision of {date} ({method}, {name})"
+
+msgid "consent.method.link"
+msgstr "personal link"
+
+msgid "consent.method.on_site"
+msgstr "on site"
+
+msgid "consent.method.paper"
+msgstr "entered by staff"
+
+msgid "consent.sendMail"
+msgstr "Send link by email"
+
+msgid "consent.openMail"
+msgstr "Email in mail program"
+
+msgid "consent.copyLink"
+msgstr "Copy link"
+
+msgid "consent.fillIn"
+msgstr "Fill in here"
+
+msgid "consent.printForm"
+msgstr "Print"
+
+msgid "consent.recordPaper"
+msgstr "Enter paper form / withdrawal"
+
+msgid "consent.recordHint"
+msgstr ""
+"Transfer the decisions exactly as on the signed form and keep the original. For a withdrawal, clear the "
+"boxes concerned."
+
+msgid "consent.signedOn"
+msgstr "Date of signature or withdrawal"
+
+msgid "consent.saved"
+msgstr "Consent saved"
+
+msgid "consent.mailSent"
+msgstr "Link sent to {email}"
+
+msgid "consent.linkSent"
+msgstr "Link sent to {email} on {date}, not answered yet"
+
+msgid "consent.linkOpen"
+msgstr "Link created on {date}, not answered yet"
+
+msgid "consent.setupHint"
+msgstr "To send links, enter the address of the app under Settings → Data protection."
+
+msgid "consent.history"
+msgstr "Earlier decisions"
+
+msgid "consent.deleteVideos"
+msgstr "Videos may no longer be stored. {n} videos still exist."
+
+msgid "consent.deleteVideosBtn"
+msgstr "Permanently delete all videos"
+
+msgid "consent.deleteMeasurements"
+msgstr "Measurements may no longer be stored. There are still values in {n} fittings."
+
+msgid "consent.deleteMeasurementsBtn"
+msgstr "Permanently delete all measurements"
+
+msgid "consent.deleteCustomer"
+msgstr ""
+"The customer has withdrawn all consents or declined storage. Unless you are legally required to keep the "
+"data, delete the customer."
+
+msgid "consent.confirmErase"
+msgstr "This cannot be undone. Delete now?"
+
+msgid "consent.fittingMissing"
+msgstr "There is no consent from this customer yet. Please obtain it before measuring or filming."
+
+msgid "consent.toCustomer"
+msgstr "To the consent"
+
+msgid "consent.noSmartfit"
+msgstr "The customer has not consented to measurements. New values cannot be saved."
+
+msgid "consent.noVideo"
+msgstr "The customer has not consented to video recordings."
+
+msgid "consent.blankForm"
+msgstr "Blank form"
+
+msgid "consent.givenForm"
+msgstr "Recorded decision"
+
+msgid "customers.filterTraining"
+msgstr "Only with consent for training"
+
+msgid "customers.noConsent"
+msgstr "Consent missing"
+
+msgid "customers.training"
+msgstr "Training"
+
+msgid "customer.export"
+msgstr "Data export (GDPR)"
+
+msgid "customer.exportHint"
+msgstr ""
+"ZIP file with all stored data, videos and consents for the customer, including internal notes. Check the "
+"identity of the person before handing it over."
+
+msgid "customer.deleted"
+msgstr "Customer permanently deleted"
+
+msgid "customer.deleteType"
+msgstr "To confirm, type: {name}"
+
+msgid "export.title"
+msgstr "Data export – bike fitting"
+
+msgid "export.intro"
+msgstr ""
+"This export contains all personal data stored about you in the bike fitting app. The file data.json contains"
+" the same data in machine-readable form, the folder “videos” the recordings and their evaluation."
+
+msgid "export.info"
+msgstr "Information on the processing"
+
+msgid "export.purposes"
+msgstr "Purposes and origin"
+
+msgid "export.purposes.text"
+msgstr ""
+"Carrying out and documenting bike fittings and, if you agreed, training of staff. The data comes from you "
+"and from the measurements and recordings made during the fitting. There is no automated decision-making."
+
+msgid "export.created"
+msgstr "Created"
+
+msgid "export.recommendations"
+msgstr "Recommendations"
+
+msgid "export.notes"
+msgstr "Notes of the shop"
+
+msgid "settings.privacy"
+msgstr "Data protection"
+
+msgid "privacy.link"
+msgstr "Address of the app"
+
+msgid "privacy.linkHint"
+msgstr ""
+"Used for the consent links sent to customers. The address must be reachable from the internet, otherwise "
+"customers cannot open the link at home."
+
+msgid "privacy.publicUrl"
+msgstr "Domain (FQDN)"
+
+msgid "privacy.publicUrlHint"
+msgstr "e.g. bikefit.example.com"
+
+msgid "privacy.form"
+msgstr "Details in the consent form"
+
+msgid "privacy.formHint"
+msgstr ""
+"Shop name, address and contact come from Settings → General. All wording can be edited under Localisation "
+"(section “Data protection”). Have the wording checked by your data protection officer or a lawyer."
+
+msgid "privacy.contact"
+msgstr "Contact for data protection (empty = email and phone of the shop)"
+
+msgid "privacy.policyUrl"
+msgstr "Link to your privacy policy"
+
+msgid "privacy.retention"
+msgstr "Retention period (empty = until withdrawal)"
+
+msgid "privacy.authority"
+msgstr "Supervisory authority"
+
+msgid "privacy.mail"
+msgstr "Sending e-mails"
+
+msgid "privacy.mailHint"
+msgstr ""
+"With the details of your mail server, the app sends the links itself. Without them, the e-mail opens in your"
+" mail program."
+
+msgid "privacy.host"
+msgstr "SMTP server"
+
+msgid "privacy.port"
+msgstr "Port"
+
+msgid "privacy.security"
+msgstr "Encryption"
+
+msgid "privacy.security.starttls"
+msgstr "STARTTLS (usually port 587)"
+
+msgid "privacy.security.ssl"
+msgstr "SSL/TLS (usually port 465)"
+
+msgid "privacy.security.none"
+msgstr "None (only in your own network)"
+
+msgid "privacy.username"
+msgstr "User name"
+
+msgid "privacy.password"
+msgstr "Password"
+
+msgid "privacy.passwordSet"
+msgstr "saved – leave empty to keep it"
+
+msgid "privacy.sender"
+msgstr "Sender address"
+
+msgid "privacy.test"
+msgstr "Send test e-mail"
+
+msgid "privacy.testTo"
+msgstr "Recipient of the test e-mail"
+
+msgid "privacy.testSubject"
+msgstr "BikeFit Assist: test"
+
+msgid "privacy.testBody"
+msgstr "Sending e-mails works."
+
+msgid "privacy.testSent"
+msgstr "Test e-mail sent"
+
+msgid "l10n.group.privacy"
+msgstr "Data protection"
+
+msgid "view.label"
+msgstr "Camera view"
+
+msgid "view.side"
+msgstr "From the side"
+
+msgid "view.rear"
+msgstr "From behind"
+
+msgid "view.changed"
+msgstr "Camera view changed – video evaluated again"
+
+msgid "videos.tipRear"
+msgstr ""
+"Tip: camera exactly behind the bike in line with the saddle, at saddle height, on a tripod, both legs and "
+"the shoulders in the picture. Close-fitting clothing, 10–20 seconds at a steady cadence, 60 fps."
+
+msgid "videos.sameView"
+msgstr "Please only compare videos with the same camera view"
+
+msgid "video.reportFrameAutoRear"
+msgstr "Report image: frame {f} (automatic, strongest pelvic tilt)"
+
+msgid "video.rearHint"
+msgstr ""
+"Positive = right side lower or shifted to the right. The hip points are estimated by the pose model, so use "
+"the values mainly for before/after comparisons with an unchanged camera position."
+
+msgid "angle.pelvis"
+msgstr "Pelvis"
+
+msgid "angle.shoulders"
+msgstr "Shoulders"
+
+msgid "angle.sway"
+msgstr "Hip shift"
+
+msgid "unit.hipWidth"
+msgstr "% of hip width"
+
+msgid "compare.profileHintRear"
+msgstr "0 % = right leg at the bottom. Mean of all pedal strokes."
+
+msgid "report.rear"
+msgstr "Hip movement (view from behind)"
+
+msgid "report.rearNote"
+msgstr ""
+"Mean values over all recorded pedal strokes, measured by video analysis from behind. They show the change "
+"between two recordings and are not a medical diagnosis."
+
+msgid "report.pelvisTilt"
+msgstr "Pelvic tilt"
+
+msgid "config.metric.pelvis_range"
+msgstr "Pelvic tilt range"
+
+msgid "config.metric.pelvis_range.help"
+msgstr "Difference between the largest tilt to the left and to the right per pedal stroke"
+
+msgid "config.metric.pelvis_mean"
+msgstr "Pelvic obliquity (mean)"
+
+msgid "config.metric.pelvis_mean.help"
+msgstr "Mean tilt of the hip line; positive = right side lower"
+
+msgid "config.metric.pelvis_drop_left"
+msgstr "Pelvic drop left"
+
+msgid "config.metric.pelvis_drop_left.help"
+msgstr "Largest tilt to the left per pedal stroke"
+
+msgid "config.metric.pelvis_drop_right"
+msgstr "Pelvic drop right"
+
+msgid "config.metric.pelvis_drop_right.help"
+msgstr "Largest tilt to the right per pedal stroke"
+
+msgid "config.metric.pelvis_sway"
+msgstr "Sideways hip movement"
+
+msgid "config.metric.pelvis_sway.help"
+msgstr "Sideways movement of the hip centre per pedal stroke, in % of the hip width"
+
+msgid "config.metric.shoulders_range"
+msgstr "Shoulder tilt range"
+
+msgid "config.metric.shoulders_range.help"
+msgstr "Difference between the largest shoulder tilt to the left and to the right"
+
+msgid "error.consent_base_declined"
+msgstr "The customer has declined or withdrawn the storage of personal data"
+
+msgid "error.consent_smartfit_declined"
+msgstr "The customer has not consented to measurements"
+
+msgid "error.consent_video_declined"
+msgstr "The customer has not consented to video recordings"
+
+msgid "error.consent_base"
+msgstr "The other points require consent to personal data"
+
+msgid "error.consent_name"
+msgstr "Please enter the name of the person giving consent"
+
+msgid "error.consent_link"
+msgstr "This link is invalid or has expired. Please ask for a new one."
+
+msgid "error.consent_changed"
+msgstr "The wording has been changed in the meantime. Please reload the page and read it again."
+
+msgid "error.privacy_incomplete"
+msgstr "Please enter shop name, address and a contact in the settings first – the consent form must name them"
+
+msgid "error.public_url_missing"
+msgstr "Please enter the address of the app under Settings → Data protection first"
+
+msgid "error.customer_email_missing"
+msgstr "The customer has no email address"
+
+msgid "error.mail_not_configured"
+msgstr "E-mail sending is not set up"
+
+msgid "error.mail_failed"
+msgstr "The e-mail could not be sent: {detail}"
+
+msgid "error.url_invalid"
+msgstr "Invalid address (e.g. bikefit.example.com)"
+
+msgid "error.delete_incomplete"
+msgstr "Not all files could be deleted. Please try again."

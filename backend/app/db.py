@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS videos (
     fitting_id INTEGER NOT NULL REFERENCES fittings(id) ON DELETE CASCADE,
     step INTEGER NOT NULL DEFAULT 0,
     label TEXT NOT NULL DEFAULT '',
+    view TEXT NOT NULL DEFAULT 'side',
     notes TEXT DEFAULT '',
     original_name TEXT DEFAULT '',
     status TEXT NOT NULL DEFAULT 'queued',
@@ -64,6 +65,32 @@ CREATE TABLE IF NOT EXISTS videos (
     report_frame INTEGER,
     summary TEXT NOT NULL DEFAULT '{}',
     created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS consents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    signed_on TEXT NOT NULL,
+    method TEXT NOT NULL,
+    signed_by TEXT NOT NULL DEFAULT '',
+    recorded_by TEXT NOT NULL DEFAULT '',
+    lang TEXT NOT NULL,
+    choices TEXT NOT NULL,
+    wording TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS consents_customer ON consents(customer_id, id);
+
+CREATE TABLE IF NOT EXISTS consent_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    on_site INTEGER NOT NULL DEFAULT 0,
+    sent_to TEXT NOT NULL DEFAULT '',
+    sent_at TEXT,
+    answered_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS users (
@@ -106,6 +133,7 @@ def _connect() -> sqlite3.Connection:
     con = sqlite3.connect(config.DB_PATH, check_same_thread=False)
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA foreign_keys = ON")
+    con.execute("PRAGMA secure_delete = ON")   # overwrite deleted data instead of just releasing it
     return con
 
 
@@ -119,6 +147,20 @@ def init() -> None:
     with _lock:
         # one transaction instead of many single writes (faster on FUSE/network drives)
         _con.executescript(f"BEGIN;\n{SCHEMA}\nCOMMIT;")
+        if "view" not in {r["name"] for r in _con.execute("PRAGMA table_info(videos)")}:
+            _con.execute("ALTER TABLE videos ADD COLUMN view TEXT NOT NULL DEFAULT 'side'")
+            _con.commit()
+    if fetch_one("PRAGMA user_version")["user_version"] < 1:
+        compact()   # remove remains of data deleted by versions without secure_delete
+        with cursor() as cur:
+            cur.execute("PRAGMA user_version = 1")
+
+
+def compact() -> None:
+    """Rebuild the database file so that no remains of deleted data are left in it."""
+    with _lock:
+        _con.commit()
+        _con.execute("VACUUM")
 
 
 @contextmanager

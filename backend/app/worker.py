@@ -41,6 +41,8 @@ def _run() -> None:
         last = [0.0]
 
         def progress(p: float) -> None:
+            if not db.fetch_one("SELECT id FROM videos WHERE id = ?", (vid,)):
+                raise RuntimeError("video deleted during the analysis")
             now = time.monotonic()
             if p >= 1.0 or now - last[0] > 0.5:
                 last[0] = now
@@ -51,6 +53,6 @@ def _run() -> None:
             db.update("videos", vid, {"status": "done", "progress": 1.0})
             log.info("Video %s done", vid)
         except Exception as exc:  # noqa: BLE001
-            log.exception("Analysis of video %s failed", vid)
             if db.fetch_one("SELECT id FROM videos WHERE id = ?", (vid,)):
+                log.exception("Analysis of video %s failed", vid)
                 db.update("videos", vid, {"status": "error", "error": str(exc)[:500]})
