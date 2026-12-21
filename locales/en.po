@@ -171,6 +171,81 @@ msgstr "Inseam (cm)"
 msgid "customer.weight"
 msgstr "Weight (kg)"
 
+msgid "customer.bodyBasic"
+msgstr "Body measurements – basic points"
+
+msgid "customer.bodyHint"
+msgstr "Values from the SMARTfit Q4 BodyScan"
+
+msgid "customer.height.hint"
+msgstr "As stated by the customer"
+
+msgid "customer.inseam.hint"
+msgstr "Standing upright without shoes, with the inseam gauge"
+
+msgid "customer.sternum"
+msgstr "Sternal notch height (cm)"
+
+msgid "customer.sternum.hint"
+msgstr "Floor to the notch above the breastbone"
+
+msgid "customer.arm"
+msgstr "Arm length (cm)"
+
+msgid "customer.arm.hint"
+msgstr "Acromion to the centre of the closed fist, arm straight"
+
+msgid "customer.bodyExtended"
+msgstr "Body measurements – extended points"
+
+msgid "customer.bodyExtendedHint"
+msgstr "Optional, for a detailed BodyScan or fitting. Heights are measured from the floor."
+
+msgid "customer.hip"
+msgstr "Hip joint height (cm)"
+
+msgid "customer.hip.hint"
+msgstr "Greater trochanter"
+
+msgid "customer.knee"
+msgstr "Knee joint height (cm)"
+
+msgid "customer.knee.hint"
+msgstr "Outer knee joint line"
+
+msgid "customer.ankle"
+msgstr "Ankle height (cm)"
+
+msgid "customer.ankle.hint"
+msgstr "Outer ankle bone (lateral malleolus)"
+
+msgid "customer.upperArm"
+msgstr "Upper arm length (cm)"
+
+msgid "customer.upperArm.hint"
+msgstr "Acromion to elbow"
+
+msgid "customer.forearm"
+msgstr "Forearm length (cm)"
+
+msgid "customer.forearm.hint"
+msgstr "Elbow to the centre of the closed fist"
+
+msgid "customer.shoulderWidth"
+msgstr "Shoulder width (cm)"
+
+msgid "customer.shoulderWidth.hint"
+msgstr "Measured separately with a sliding gauge"
+
+msgid "customer.sitBone"
+msgstr "Sit bone distance (mm)"
+
+msgid "customer.sitBone.hint"
+msgstr "Measured separately on the measuring stool"
+
+msgid "customer.remarks"
+msgstr "Remarks"
+
 msgid "customer.notes"
 msgstr "Complaints, injuries, special notes"
 
@@ -1685,6 +1760,47 @@ msgstr "The code opens your personal consent form. This display closes as soon a
 msgid "consent.qrClose"
 msgstr "Close"
 
+msgid "consent.savePdf"
+msgstr "Save as PDF"
+
+msgid "consent.sendCopy"
+msgstr "Send PDF to customer"
+
+msgid "consent.copySent"
+msgstr "PDF sent to {email}"
+
+msgid "consent.copyInfo"
+msgstr "PDF sent to {email} on {date}"
+
+msgid "consent.copySetup"
+msgstr "To send the PDF by email, enter your mail server under Settings → Data protection."
+
+msgid "consent.newDecision"
+msgstr "Obtain or change the decision"
+
+msgid "consent.copyTitle"
+msgstr "Keep your decision"
+
+msgid "consent.copyToMe"
+msgstr "Send to me by email"
+
+msgid "consent.copyMailed"
+msgstr "The PDF has been sent to the email address stored for you."
+
+msgid "consent.copy.subject"
+msgstr "Your consent decision at {shop}"
+
+msgid "consent.copy.body"
+msgstr ""
+"Hello {name},\n"
+"\n"
+"attached you will find your decision of {date} on how {shop} may use your data. Please keep it for your records.\n"
+"\n"
+"You can change or withdraw your consent at any time.\n"
+"\n"
+"Kind regards\n"
+"{shop}"
+
 msgid "consent.fillIn"
 msgstr "Fill in here"
 
@@ -1727,7 +1843,7 @@ msgid "consent.deleteVideosBtn"
 msgstr "Permanently delete all videos"
 
 msgid "consent.deleteMeasurements"
-msgstr "Measurements may no longer be stored. There are still values in {n} fittings."
+msgstr "Measurements may no longer be stored. There are still values in the customer data or fittings."
 
 msgid "consent.deleteMeasurementsBtn"
 msgstr "Permanently delete all measurements"
@@ -2006,6 +2122,9 @@ msgstr "The other points require consent to personal data"
 
 msgid "error.consent_name"
 msgstr "Please enter the name of the person giving consent"
+
+msgid "error.consent_mailed"
+msgstr "The PDF has already been sent for this decision."
 
 msgid "error.consent_link"
 msgstr "This link is invalid or has expired. Please ask for a new one."

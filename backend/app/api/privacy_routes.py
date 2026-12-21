@@ -10,12 +10,12 @@ from urllib.parse import urlsplit
 
 import segno
 from fastapi import APIRouter, Depends, Header, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
 from .. import auth, config, db, i18n
 from ..migrations import slug
-from ..privacy import consent, erase, export, mail
+from ..privacy import consent, document, erase, export, mail
 
 router = APIRouter(prefix="/api", dependencies=[Depends(auth.require_user)])
 admin_router = APIRouter(prefix="/api/admin/privacy", dependencies=[Depends(auth.require_admin)])
@@ -42,11 +42,12 @@ def consent_form(lang: str = ""):
 
 @router.get("/customers/{cid}/consent")
 def get_consent(cid: int):
-    _customer(cid)
+    customer = _customer(cid)
     counts = db.fetch_one(
         "SELECT (SELECT COUNT(*) FROM videos v JOIN fittings f ON f.id = v.fitting_id WHERE f.customer_id = ?) AS videos, "
         "(SELECT COUNT(*) FROM fittings WHERE customer_id = ? AND "
         "(measurements_before != '{}' OR measurements_after != '{}')) AS measurements", (cid, cid))
+    counts["body"] = any(customer[k] is not None for k in db.BODY_FIELDS)
     rows = consent.history(cid)
     return {"current": rows[0] if rows else None, "history": rows, "link": consent.last_link(cid), "stored": counts,
             "complete": consent.is_complete(), "mail": mail.enabled(), "public_url": bool(config.settings().get("privacy", {}).get("public_url"))}
@@ -110,6 +111,48 @@ def create_link(cid: int, data: LinkIn):
     return out
 
 
+def _decision(cid: int) -> tuple[dict, dict]:
+    c, current = _customer(cid), consent.current(cid)
+    if not current:
+        raise i18n.error(404, "consent.missing")
+    return c, current
+
+
+def _pdf(c: dict, current: dict) -> tuple[str, bytes]:
+    name = f"{slug(i18n.tr('consent.heading'), set(), 'consent')}_{slug(_name(c), set(), 'customer')}_{current['signed_on']}.pdf"
+    return name, document.create(current, _name(c))
+
+
+def _pdf_response(c: dict, current: dict) -> Response:
+    name, content = _pdf(c, current)
+    return Response(content, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
+def _mail_pdf(c: dict, current: dict) -> None:
+    """Send the recorded decision to the address stored for the customer."""
+    to = c["email"].strip()
+    if not to:
+        raise i18n.error(400, "error.customer_email_missing")
+    texts = i18n.texts(i18n.match(current["lang"]))
+    values = {"name": _name(c), "shop": config.settings()["shop"]["name"], "date": document.day(current["signed_on"], current["lang"])}
+    subject, body = (i18n.fill(texts[k], values) for k in ("consent.copy.subject", "consent.copy.body"))
+    mail.send(to, subject, body, _pdf(c, current))
+    db.update("consents", current["id"], {"mailed_to": to, "mailed_at": db.now()})
+
+
+@router.get("/customers/{cid}/consent/pdf")
+def consent_pdf(cid: int):
+    return _pdf_response(*_decision(cid))
+
+
+@router.post("/customers/{cid}/consent/mail")
+def consent_mail(cid: int):
+    c, current = _decision(cid)
+    _mail_pdf(c, current)
+    return {"email": c["email"].strip()}
+
+
 @router.delete("/customers/{cid}/videos")
 def delete_videos(cid: int):
     """After consent to videos was declined or withdrawn."""
@@ -151,10 +194,14 @@ def _link(x_consent_token: str = Header("")) -> dict:
 def _public(link: dict, lang: str) -> dict:
     last = consent.current(link["customer_id"])
     shop = config.settings().get("shop", {})
-    return {"form": consent.form(lang), "name": _name(_customer(link["customer_id"])),
+    customer = _customer(link["customer_id"])
+    return {"form": consent.form(lang), "name": _name(customer),
+            # opened on a device of the shop: the way back to the customer
+            "customer_id": link["customer_id"] if link["on_site"] else None,
+            "can_mail": bool(last and not last["mailed_at"] and customer["email"].strip() and mail.enabled()),
             "shop": {"name": shop.get("name", ""), "logo": shop.get("logo", "")},
             "on_site": bool(link["on_site"]),
-            "current": {k: last[k] for k in ("choices", "signed_on", "signed_by")} if last else None}
+            "current": {k: last[k] for k in ("choices", "signed_on", "signed_by", "method", "wording")} if last else None}
 
 
 @public_router.get("")
@@ -175,6 +222,21 @@ def decide(data: DecisionIn, link: dict = Depends(_link)):
         raise i18n.error(409, "error.consent_changed")
     consent.record(link["customer_id"], data.choices, wording, "on_site" if link["on_site"] else "link", data.signed_by)
     db.update("consent_links", link["id"], {"answered_at": db.now()})
+    return _public(link, i18n.get_lang())
+
+
+@public_router.get("/pdf")
+def own_pdf(link: dict = Depends(_link)):
+    return _pdf_response(*_decision(link["customer_id"]))
+
+
+@public_router.post("/mail")
+def own_mail(link: dict = Depends(_link)):
+    """Once per decision, only to the stored address (a link must not be usable for mass e-mails)."""
+    c, current = _decision(link["customer_id"])
+    if current["mailed_at"]:
+        raise i18n.error(409, "error.consent_mailed")
+    _mail_pdf(c, current)
     return _public(link, i18n.get_lang())
 
 

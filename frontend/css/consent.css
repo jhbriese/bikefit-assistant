@@ -43,7 +43,18 @@ label.consent-item:has(input:checked) { border-color: var(--accent); background:
 .view-row { margin-bottom: .8rem; }
 .video-card .step.view { left: auto; right: .5rem; }
 
+.consent-copy { margin: 1rem 0; padding: .9rem 1rem; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.consent-copy p:empty { display: none; }
+.consent-new { margin: 1.4rem 0 0; padding-top: 1rem; border-top: 1px solid var(--border); }
+.form-heading { margin-top: .6rem; padding-top: .8rem; border-top: 1px solid var(--border); }
+.form-heading h3, .form-heading p { margin: 0; }
+.print-only { display: none; }
+
+@page { size: A4; margin: 12mm; }
 @media print {
+  #consent { padding: 0; }
+  #consent .consent-page { display: none; }
+  .print-only { display: block; }
   .consent-sheet { border: 0; box-shadow: none; padding: 0; max-width: none; font-size: 10pt; }
   .consent-sheet h1 { font-size: 15pt; margin-top: .3rem; }
   .consent-item { break-inside: avoid; padding: .5rem .6rem; }

@@ -51,6 +51,15 @@ class CustomerIn(BaseModel):
     height_cm: Optional[float] = None
     inseam_cm: Optional[float] = None
     weight_kg: Optional[float] = None
+    sternum_height_cm: Optional[float] = None
+    arm_length_cm: Optional[float] = None
+    hip_height_cm: Optional[float] = None
+    knee_height_cm: Optional[float] = None
+    ankle_height_cm: Optional[float] = None
+    upper_arm_cm: Optional[float] = None
+    forearm_cm: Optional[float] = None
+    shoulder_width_cm: Optional[float] = None
+    sit_bone_mm: Optional[float] = None
     notes: str = ""
 
 
@@ -83,13 +92,17 @@ def get_customer(cid: int):
     c["fittings"] = db.fetch_all(
         """SELECT f.*, (SELECT COUNT(*) FROM videos v WHERE v.fitting_id = f.id) AS video_count
            FROM fittings f WHERE customer_id = ? ORDER BY date DESC, id DESC""", (cid,))
+    last = consent.current(cid)
+    c["consent"] = last["choices"] if last else None
     return c
 
 
 @router.put("/customers/{cid}")
 def update_customer(cid: int, data: CustomerIn):
-    _get("customers", cid)
-    db.update("customers", cid, data.model_dump())
+    old, values = _get("customers", cid), data.model_dump()
+    if any(values[k] is not None and values[k] != old[k] for k in db.BODY_FIELDS):
+        consent.require(cid, "smartfit")
+    db.update("customers", cid, values)
     consent.revoke_links(cid, data.email)
     return _get("customers", cid)
 

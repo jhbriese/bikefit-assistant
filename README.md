@@ -27,6 +27,12 @@ The report contains customer data, bike, initial situation, **images with overla
 (automatically at maximum knee extension; any other frame can be chosen in the single video view),
 joint angles before/after, angle curves, SMARTfit values before/after, the list of adjustments and recommendations.
 
+### Body measurements
+
+The customer data has fields for the points of the SMARTfit Q4: inseam, sternal notch height and arm length, plus optional
+ones (hip, knee and ankle height, upper arm, forearm, shoulder width, sit bone distance). Values are entered by hand. Except
+for inseam, which belongs to the personal data, they require the consent to SMARTfit measurements.
+
 ### Measured angles (side view, leg facing the camera)
 
 | Angle | Points | Metrics per pedal stroke |
@@ -118,7 +124,8 @@ and training of staff. On the customer page you can
 - have the form filled in **on the device** in the shop,
 - **print** the form and enter the signed original (or a withdrawal).
 
-Every decision is stored with date, name and the exact wording. Links are valid for 30 days; once answered, the customer
+Every decision is stored with date, name and the exact wording. It can be printed, saved as a PDF or sent to the customer
+by e-mail as a PDF (requires a mail server in the settings) – by staff and by the customer via the personal link. Links are valid for 30 days; once answered, the customer
 can use the link to change or withdraw the consent at any time. Without any decision the app shows a notice; after
 a purpose has been declined or withdrawn, the server refuses new measurements or videos and offers to delete existing
 ones. Customers with consent to training can be filtered in the customer list.
@@ -264,7 +271,7 @@ consent page from outside, add this in the *Advanced* tab (adapt the address ran
 ```nginx
 set $outside 1;
 if ($remote_addr ~ "^192\.168\.") { set $outside 0; }
-if ($uri ~ "^/(consent\.html$|js/|css/|assets/|custom/|api/consent$|api/i18n/|api/auth/status$)") { set $outside 0; }
+if ($uri ~ "^/(consent\.html$|js/|css/|assets/|custom/|api/consent(/pdf|/mail)?$|api/i18n/|api/auth/status$)") { set $outside 0; }
 if ($outside) { return 403; }
 ```
 
@@ -411,4 +418,5 @@ available to others (even just as a web service over the network), you must publ
 The name and logo “BikeFit Assist” are excluded, see [branding/README.md](branding/README.md).
 
 Components used (own licenses): MediaPipe and pose models (Apache 2.0), FastAPI (MIT), OpenCV (Apache 2.0),
-NumPy/SciPy (BSD), Pillow (MIT-CMU), polib (MIT), segno (BSD), FFmpeg via imageio-ffmpeg (LGPL/GPL).
+NumPy/SciPy (BSD), Pillow (MIT-CMU), polib (MIT), segno (BSD), fpdf2 (LGPL),
+DejaVu fonts ([license](backend/app/fonts/LICENSE-DejaVu.txt)), FFmpeg via imageio-ffmpeg (LGPL/GPL).
