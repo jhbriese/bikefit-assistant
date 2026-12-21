@@ -154,6 +154,47 @@ class ConsentTests(ApiCase):
         self.assertEqual(cv2.QRCodeDetector().detectAndDecode(img)[0], res["url"])
         self.ok(self.public.get("/api/consent", headers={"X-Consent-Token": res["url"].split("&t=")[1]}))
 
+    def test_pdf_and_copy_by_mail(self):
+        base = f"/api/customers/{self.cid}/consent"
+        self.assertEqual(self.api.get(f"{base}/pdf").status_code, 404)   # no decision yet
+        head = self.token()
+        self.assertEqual(self.public.get("/api/consent/pdf", headers=head).status_code, 404)
+        self.assertFalse(self.decide({**ALL, "training": False}, head)["can_mail"])   # no mail server
+        res = self.api.get(f"{base}/pdf")
+        self.assertRegex(res.headers["content-disposition"], r'filename="[\w.-]+\.pdf"')
+        self.assertTrue(res.content.startswith(b"%PDF"))
+        self.assertTrue(self.public.get("/api/consent/pdf", headers=head).content.startswith(b"%PDF"))
+        self.assertEqual(self.public.get("/api/consent/pdf").status_code, 404)
+        self.assertEqual(self.api.post(f"{base}/mail").status_code, 400)
+        s = config.settings()
+        s["mail"].update(host="mail", sender="laden@example.org")
+        config.write_json("settings.json", s)
+        with mock.patch.object(mail.smtplib, "SMTP") as smtp:
+            self.assertTrue(self.ok(self.public.get("/api/consent", headers=head))["can_mail"])
+            self.assertFalse(self.ok(self.public.post("/api/consent/mail", headers=head))["can_mail"])
+            self.assertEqual(self.public.post("/api/consent/mail", headers=head).status_code, 409)   # once per decision
+            self.assertEqual(self.ok(self.api.post(f"{base}/mail"))["email"], "kim@example.org")     # staff: any time
+            msg = smtp.return_value.send_message.call_args[0][0]
+            self.assertEqual(smtp.return_value.send_message.call_count, 2)
+        pdf, = msg.iter_attachments()
+        self.assertEqual((msg["To"], pdf.get_content_type()), ("kim@example.org", "application/pdf"))
+        self.assertTrue(pdf.get_content().startswith(b"%PDF"))
+        self.assertNotRegex(msg["Subject"] + msg.get_body().get_content(), r"\{\w+\}")
+        self.assertEqual(consent.current(self.cid)["mailed_to"], "kim@example.org")
+
+    def test_body_measurements_need_consent(self):
+        url = f"/api/customers/{self.cid}"
+        data = {"first_name": "Kim", "inseam_cm": 82.5, "arm_length_cm": 63.5, "sit_bone_mm": 118}
+        self.assertEqual(self.ok(self.api.put(url, json=data))["sit_bone_mm"], 118)
+        self.paper(base=True)
+        self.ok(self.api.put(url, json={**data, "phone": "1"}))   # unchanged values
+        self.assertEqual(self.api.put(url, json={**data, "arm_length_cm": 64}).status_code, 409)
+        self.assertTrue(self.ok(self.api.get(f"{url}/consent"))["stored"]["body"])
+        self.ok(self.api.delete(f"{url}/measurements"))
+        c = self.ok(self.api.get(url))
+        self.assertEqual((c["arm_length_cm"], c["sit_bone_mm"], c["inseam_cm"]), (None, None, 82.5))
+        self.assertFalse(self.ok(self.api.get(f"{url}/consent"))["stored"]["body"])
+
     def test_corrected_address_revokes_link(self):
         head = self.token()
         with db.cursor() as cur:
@@ -191,11 +232,11 @@ class ConsentTests(ApiCase):
         res = self.api.put(f"/api/fittings/{fid}", json={"measurements_before": {"saddle_height": "725"}})
         self.assertEqual(res.status_code, 409)
         state = self.ok(self.api.get(f"/api/customers/{self.cid}/consent"))
-        self.assertEqual(state["stored"], {"videos": 1, "measurements": 1})
+        self.assertEqual(state["stored"], {"videos": 1, "measurements": 1, "body": False})
         self.ok(self.api.delete(f"/api/customers/{self.cid}/videos"))
         self.ok(self.api.delete(f"/api/customers/{self.cid}/measurements"))
         state = self.ok(self.api.get(f"/api/customers/{self.cid}/consent"))
-        self.assertEqual(state["stored"], {"videos": 0, "measurements": 0})
+        self.assertEqual(state["stored"], {"videos": 0, "measurements": 0, "body": False})
         self.assertEqual(list(config.VIDEOS_DIR.iterdir()), [])
         self.assertEqual(self.ok(self.api.get(f"/api/fittings/{fid}"))["notes"], "x")
         self.paper()

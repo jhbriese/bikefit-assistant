@@ -122,6 +122,13 @@ CREATE TABLE IF NOT EXISTS displays (
 );
 """
 
+# Body measurements taken with SMARTfit (body height, inseam and weight are part of the personal data)
+BODY_FIELDS = ("sternum_height_cm", "arm_length_cm", "hip_height_cm", "knee_height_cm", "ankle_height_cm",
+               "upper_arm_cm", "forearm_cm", "shoulder_width_cm", "sit_bone_mm")
+# Columns added after version 1.0: (table, column, definition)
+NEW_COLUMNS = [("videos", "view", "TEXT NOT NULL DEFAULT 'side'"), ("consents", "mailed_to", "TEXT NOT NULL DEFAULT ''"),
+               ("consents", "mailed_at", "TEXT"), *(("customers", c, "REAL") for c in BODY_FIELDS)]
+
 JSON_FIELDS = {"measurements_before", "measurements_after", "summary"}
 
 
@@ -147,9 +154,10 @@ def init() -> None:
     with _lock:
         # one transaction instead of many single writes (faster on FUSE/network drives)
         _con.executescript(f"BEGIN;\n{SCHEMA}\nCOMMIT;")
-        if "view" not in {r["name"] for r in _con.execute("PRAGMA table_info(videos)")}:
-            _con.execute("ALTER TABLE videos ADD COLUMN view TEXT NOT NULL DEFAULT 'side'")
-            _con.commit()
+        for table, column, definition in NEW_COLUMNS:
+            if column not in {r["name"] for r in _con.execute(f"PRAGMA table_info({table})")}:
+                _con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+        _con.commit()
     if fetch_one("PRAGMA user_version")["user_version"] < 1:
         compact()   # remove remains of data deleted by versions without secure_delete
         with cursor() as cur:

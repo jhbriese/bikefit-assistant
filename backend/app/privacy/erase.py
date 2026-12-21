@@ -74,6 +74,7 @@ def customer_measurements(customer_id: int) -> None:
     with db.cursor() as cur:
         cur.execute("UPDATE fittings SET measurements_before = '{}', measurements_after = '{}' WHERE customer_id = ?",
                     (customer_id,))
+        cur.execute(f"UPDATE customers SET {', '.join(f'{c} = NULL' for c in db.BODY_FIELDS)} WHERE id = ?", (customer_id,))
     db.compact()
 
 

@@ -221,11 +221,111 @@ msgstr "Körpergröße (cm)"
 
 #. Inseam (cm)
 msgid "customer.inseam"
-msgstr "Schrittlänge (cm)"
+msgstr "Innenbeinlänge / Schrittlänge (cm)"
 
 #. Weight (kg)
 msgid "customer.weight"
 msgstr "Gewicht (kg)"
+
+#. Body measurements – basic points
+msgid "customer.bodyBasic"
+msgstr "Körpervermessung – Basis-Messpunkte"
+
+#. Values from the SMARTfit Q4 BodyScan
+msgid "customer.bodyHint"
+msgstr "Werte aus dem BodyScan des SMARTfit Q4"
+
+#. As stated by the customer
+msgid "customer.height.hint"
+msgstr "Angabe des Kunden"
+
+#. Standing upright without shoes, with the inseam gauge
+msgid "customer.inseam.hint"
+msgstr "Gerader Stand ohne Schuhe, mit der Innenbeinfeder"
+
+#. Sternal notch height (cm)
+msgid "customer.sternum"
+msgstr "Brustbeinhöhe (cm)"
+
+#. Floor to the notch above the breastbone
+msgid "customer.sternum.hint"
+msgstr "Boden bis obere Kuhle des Brustbeins"
+
+#. Arm length (cm)
+msgid "customer.arm"
+msgstr "Armlänge (cm)"
+
+#. Acromion to the centre of the closed fist, arm straight
+msgid "customer.arm.hint"
+msgstr "Schulterdach (Akromion) bis Mitte der Faust, Arm gestreckt"
+
+#. Body measurements – extended points
+msgid "customer.bodyExtended"
+msgstr "Körpervermessung – erweiterte Messpunkte"
+
+#. Optional, for a detailed BodyScan or fitting. Heights are measured from the floor.
+msgid "customer.bodyExtendedHint"
+msgstr "Optional, für ausführlichen BodyScan bzw. Fitting. Höhen jeweils ab Boden."
+
+#. Hip joint height (cm)
+msgid "customer.hip"
+msgstr "Hüftgelenk, Höhe (cm)"
+
+#. Greater trochanter
+msgid "customer.hip.hint"
+msgstr "Großer Rollhügel (Trochanter major)"
+
+#. Knee joint height (cm)
+msgid "customer.knee"
+msgstr "Kniegelenk, Höhe (cm)"
+
+#. Outer knee joint line
+msgid "customer.knee.hint"
+msgstr "Seitlicher Kniegelenkspalt"
+
+#. Ankle height (cm)
+msgid "customer.ankle"
+msgstr "Sprunggelenk, Höhe (cm)"
+
+#. Outer ankle bone (lateral malleolus)
+msgid "customer.ankle.hint"
+msgstr "Außenknöchel (Malleolus lateralis)"
+
+#. Upper arm length (cm)
+msgid "customer.upperArm"
+msgstr "Oberarmlänge (cm)"
+
+#. Acromion to elbow
+msgid "customer.upperArm.hint"
+msgstr "Schulterdach bis Drehpunkt des Ellbogens"
+
+#. Forearm length (cm)
+msgid "customer.forearm"
+msgstr "Unterarmlänge (cm)"
+
+#. Elbow to the centre of the closed fist
+msgid "customer.forearm.hint"
+msgstr "Drehpunkt des Ellbogens bis Mitte der Faust"
+
+#. Shoulder width (cm)
+msgid "customer.shoulderWidth"
+msgstr "Schulterbreite (cm)"
+
+#. Measured separately with a sliding gauge
+msgid "customer.shoulderWidth.hint"
+msgstr "Separat mit dem Messschieber"
+
+#. Sit bone distance (mm)
+msgid "customer.sitBone"
+msgstr "Sitzknochenabstand (mm)"
+
+#. Measured separately on the measuring stool
+msgid "customer.sitBone.hint"
+msgstr "Separat auf dem Messhocker"
+
+#. Remarks
+msgid "customer.remarks"
+msgstr "Bemerkungen"
 
 #. Complaints, injuries, special notes
 msgid "customer.notes"
@@ -2261,6 +2361,58 @@ msgstr "Der Code öffnet Ihr persönliches Einwilligungsformular. Die Anzeige sc
 msgid "consent.qrClose"
 msgstr "Schließen"
 
+#. Save as PDF
+msgid "consent.savePdf"
+msgstr "Als PDF speichern"
+
+#. Send PDF to customer
+msgid "consent.sendCopy"
+msgstr "PDF per E-Mail senden"
+
+#. PDF sent to {email}
+msgid "consent.copySent"
+msgstr "PDF an {email} gesendet"
+
+#. PDF sent to {email} on {date}
+msgid "consent.copyInfo"
+msgstr "PDF am {date} an {email} gesendet"
+
+#. To send the PDF by email, enter your mail server under Settings → Data protection.
+msgid "consent.copySetup"
+msgstr "Um das PDF per E-Mail zu senden, den Mailserver unter Einstellungen → Datenschutz eintragen."
+
+#. Obtain or change the decision
+msgid "consent.newDecision"
+msgstr "Entscheidung neu einholen oder ändern"
+
+#. Keep your decision
+msgid "consent.copyTitle"
+msgstr "Entscheidung aufbewahren"
+
+#. Send to me by email
+msgid "consent.copyToMe"
+msgstr "Per E-Mail zusenden"
+
+#. The PDF has been sent to the email address stored for you.
+msgid "consent.copyMailed"
+msgstr "Das PDF wurde an Ihre hinterlegte E-Mail-Adresse gesendet."
+
+#. Your consent decision at {shop}
+msgid "consent.copy.subject"
+msgstr "Ihre Entscheidung zur Einwilligung bei {shop}"
+
+#. Hello {name},
+msgid "consent.copy.body"
+msgstr ""
+"Guten Tag {name},\n"
+"\n"
+"anbei erhalten Sie Ihre Entscheidung vom {date}, wie {shop} Ihre Daten nutzen darf. Bitte bewahren Sie das Dokument für Ihre Unterlagen auf.\n"
+"\n"
+"Sie können Ihre Einwilligung jederzeit ändern oder widerrufen.\n"
+"\n"
+"Freundliche Grüße\n"
+"{shop}"
+
 #. Fill in here
 msgid "consent.fillIn"
 msgstr "Hier ausfüllen"
@@ -2316,9 +2468,9 @@ msgstr "Videos dürfen nicht mehr gespeichert werden. Es sind noch {n} Videos vo
 msgid "consent.deleteVideosBtn"
 msgstr "Alle Videos endgültig löschen"
 
-#. Measurements may no longer be stored. There are still values in {n} fittings.
+#. Measurements may no longer be stored. There are still values in the customer data or fittings.
 msgid "consent.deleteMeasurements"
-msgstr "Vermessungen dürfen nicht mehr gespeichert werden. In {n} Fittings sind noch Werte vorhanden."
+msgstr "Vermessungen dürfen nicht mehr gespeichert werden. In den Kundendaten oder Fittings sind noch Werte vorhanden."
 
 #. Permanently delete all measurements
 msgid "consent.deleteMeasurementsBtn"
@@ -2697,6 +2849,10 @@ msgstr "Die weiteren Punkte setzen die Einwilligung zu den persönlichen Daten v
 #. Please enter the name of the person giving consent
 msgid "error.consent_name"
 msgstr "Bitte den Namen der einwilligenden Person angeben"
+
+#. The PDF has already been sent for this decision.
+msgid "error.consent_mailed"
+msgstr "Das PDF wurde zu dieser Entscheidung bereits versendet."
 
 #. This link is invalid or has expired. Please ask for a new one.
 msgid "error.consent_link"

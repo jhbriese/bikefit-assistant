@@ -1,6 +1,11 @@
 // Consent form as a document: used by the customer's page and for printing.
 import { t } from "./i18n.js";
-import { h } from "./ui.js";
+import { fmt, h } from "./ui.js";
+
+/** "Decision of … (on site, …)" */
+export const statusLine = (c) => t("consent.status", {
+  date: fmt.date(c.signed_on), method: t(`consent.method.${c.method}`), name: c.signed_by || c.recorded_by || "–",
+});
 
 /**
  * @param form    wording from the server {title, intro, items, info, policy_url}

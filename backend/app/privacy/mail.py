@@ -21,7 +21,8 @@ def enabled() -> bool:
     return bool(m.get("host") and m.get("sender"))
 
 
-def send(to: str, subject: str, text: str) -> None:
+def send(to: str, subject: str, text: str, pdf: tuple[str, bytes] | None = None) -> None:
+    """pdf: (file name, content) of an attachment"""
     m = config.settings().get("mail", {})
     if not enabled():
         raise i18n.error(400, "error.mail_not_configured")
@@ -31,6 +32,8 @@ def send(to: str, subject: str, text: str) -> None:
         msg["To"] = Address(addr_spec=to.strip())
         msg["Subject"] = subject
         msg.set_content(text)
+        if pdf:
+            msg.add_attachment(pdf[1], maintype="application", subtype="pdf", filename=pdf[0])
         tls = ssl.create_default_context()
         port = int(m.get("port") or 587)
         if m.get("security") == "ssl":

@@ -1,15 +1,12 @@
 // Consent of a customer: card on the customer page and printed form.
 import { api } from "../api.js";
-import { consentDocument } from "../consent-doc.js";
+import { consentDocument, statusLine } from "../consent-doc.js";
 import { getLang, getLanguages, t } from "../i18n.js";
 import { fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
 import { session } from "../session.js";
 import { clear, confirmDialog, copyText, dialog, fmt, h, toast } from "../ui.js";
 
 const PURPOSES = ["base", "smartfit", "video", "training"];
-const statusLine = (c) => t("consent.status", {
-  date: fmt.date(c.signed_on), method: t(`consent.method.${c.method}`), name: c.signed_by || c.recorded_by || "–",
-});
 const badges = (choices) => h("div.consent-badges", PURPOSES.map((k) =>
   h(`span.badge.${choices[k] ? "good" : "alert"}`, `${choices[k] ? "✓" : "✕"} ${t(`consent.item.${k}`)}`)));
 
@@ -35,6 +32,10 @@ export async function consentCard(cid, customer) {
     const res = await link("mail");
     toast(t("consent.mailSent", { email: res.email }));
   });
+  const mailPdf = act(async () => {
+    const res = await api.post(`${base}/consent/mail`);
+    toast(t("consent.copySent", { email: res.email }));
+  });
   const openMail = act(async () => {
     const res = await link("manual");
     location.href = `mailto:${encodeURIComponent(res.email)}?subject=${encodeURIComponent(res.subject)}`
@@ -57,9 +58,12 @@ export async function consentCard(cid, customer) {
     if (!values) return;
     await api.post(`${base}/consent`, { ...values, lang: lang.value });
     toast(t("consent.saved"));
+    window.dispatchEvent(new Event("hashchange"));   // fields depend on the consent
   });
   const erase = (what) => act(async () => {
-    if (await confirmDialog(t("consent.confirmErase"))) await api.del(`${base}/${what}`);
+    if (!(await confirmDialog(t("consent.confirmErase")))) return;
+    await api.del(`${base}/${what}`);
+    window.dispatchEvent(new Event("hashchange"));   // rebuild the page: the form above shows measurements, too
   });
 
   function render() {
@@ -67,7 +71,14 @@ export async function consentCard(cid, customer) {
     const open = sent && !sent.answered_at && (!c || c.created_at < sent.created_at);
     clear(card,
       h("div.card-head", h("h2", t("consent.heading")), h("div", lang)),
-      c ? [h("p", statusLine(c)), badges(c.choices)] : h("div.notice", t("consent.missing")),
+      c ? [h("p", statusLine(c)), badges(c.choices),
+        h("div.actions",
+          h("a.btn", { href: `#/consent/${cid}` }, t("consent.printForm")),
+          h("a.btn", { href: `${base}/consent/pdf`, download: "" }, t("consent.savePdf")),
+          state.mail && customer.email && h("button.btn", { type: "button", onclick: mailPdf }, t("consent.sendCopy"))),
+        !state.mail && h("p.hint", t("consent.copySetup")),
+        c.mailed_at && h("p.muted", t("consent.copyInfo", { email: c.mailed_to, date: fmt.date(c.mailed_at) })),
+        h("h3.consent-new", t("consent.newDecision"))] : h("div.notice", t("consent.missing")),
       open && h("p.muted", sent.sent_to
         ? t("consent.linkSent", { email: sent.sent_to, date: fmt.date(sent.sent_at) })
         : t("consent.linkOpen", { date: fmt.date(sent.created_at) })),
@@ -75,8 +86,8 @@ export async function consentCard(cid, customer) {
       c && !c.choices.video && stored.videos > 0 && h("div.notice.row",
         h("span.grow", t("consent.deleteVideos", { n: stored.videos })),
         h("button.btn.small.danger", { type: "button", onclick: erase("videos") }, t("consent.deleteVideosBtn"))),
-      c && !c.choices.smartfit && stored.measurements > 0 && h("div.notice.row",
-        h("span.grow", t("consent.deleteMeasurements", { n: stored.measurements })),
+      c && !c.choices.smartfit && (stored.measurements > 0 || stored.body) && h("div.notice.row",
+        h("span.grow", t("consent.deleteMeasurements")),
         h("button.btn.small.danger", { type: "button", onclick: erase("measurements") }, t("consent.deleteMeasurementsBtn"))),
       !state.complete && h("div.notice", t("error.privacy_incomplete")),
       h("div.actions",
@@ -85,7 +96,7 @@ export async function consentCard(cid, customer) {
         state.public_url && h("button.btn", { type: "button", onclick: copyLink }, t("consent.copyLink")),
         state.public_url && h("button.btn", { type: "button", onclick: showQr }, t("consent.showQr")),
         h("button.btn", { type: "button", onclick: fillIn }, t("consent.fillIn")),
-        h("a.btn", { href: `#/consent/${cid}` }, t("consent.printForm")),
+        h("a.btn", { href: `#/consent/${cid}/blank` }, t("consent.blankForm")),
         h("button.btn", { type: "button", onclick: record }, t("consent.recordPaper"))),
       !state.public_url && h("p.hint", t("consent.setupHint")),
       state.history.length > 1 && h("details.consent-history",
@@ -152,17 +163,18 @@ function recordDialog(current, customer) {
 }
 
 /** Printable form: blank for signing, or the recorded decision with the wording shown at the time. */
-export async function consentPrintView(app, cid) {
+export async function consentPrintView(app, cid, blank) {
   const [customer, state] = await Promise.all([api.get(`/api/customers/${cid}`), api.get(`/api/customers/${cid}/consent`)]);
   const shop = session.shop || {};
   const given = state.current;
-  let recorded = !!given;
+  let recorded = !!given && !blank;
   const sheet = h("article.consent-sheet");
   const lang = h("select", { "aria-label": t("l10n.language"), onchange: () => render() },
     getLanguages().map((l) => h("option", { value: l.code, selected: l.code === getLang() }, l.name)));
 
   async function render() {
     lang.hidden = recorded;
+    pdf.hidden = !recorded;
     mode.querySelectorAll("button").forEach((b, i) => b.classList.toggle("active", recorded === !!i));
     const form = recorded ? given.wording : await api.get(`/api/consent-form?lang=${encodeURIComponent(lang.value)}`);
     clear(sheet,
@@ -177,10 +189,12 @@ export async function consentPrintView(app, cid) {
     h("button", { type: "button", onclick: () => { recorded = false; render(); } }, t("consent.blankForm")),
     given && h("button", { type: "button", onclick: () => { recorded = true; render(); } }, t("consent.givenForm")));
 
+  const pdf = h("a.btn", { href: `/api/customers/${cid}/consent/pdf`, download: "" }, t("consent.savePdf"));
+
   clear(app,
     h("div.report-toolbar.no-print",
       h("a.btn", { href: `#/customers/${cid}` }, `← ${fmt.name(customer)}`),
-      mode, h("div", lang),
+      mode, h("div", lang), pdf,
       h("button.btn.primary", { onclick: () => window.print() }, t("consent.printForm"))),
     !state.complete && h("div.notice.no-print", t("error.privacy_incomplete")),
     sheet);

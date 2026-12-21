@@ -4,23 +4,34 @@ import { getLang, t } from "../i18n.js";
 import { clear, confirmTyped, fmt, formFields, h, toast } from "../ui.js";
 import { consentCard } from "./consent.js";
 
-const fields = () => [
+/** Measurements taken with SMARTfit {field: text key}; locked if the customer declined them. */
+const body = (measured, keys) => Object.entries(keys).map(([key, k]) => ({
+  key, label: t(`customer.${k}`), hint: t(`customer.${k}.hint`), type: "number", disabled: !measured,
+}));
+
+const fields = (measured) => [
   { key: "first_name", label: t("customer.firstName") },
   { key: "last_name", label: t("customer.lastName") },
   { key: "email", label: t("customer.email"), type: "email" },
   { key: "phone", label: t("customer.phone"), type: "tel" },
   { key: "birth_year", label: t("customer.birthYear"), type: "number" },
-  { key: "height_cm", label: t("customer.height"), type: "number" },
-  { key: "inseam_cm", label: t("customer.inseam"), type: "number" },
+  { heading: t("customer.bodyBasic"), hint: measured ? t("customer.bodyHint") : t("consent.noSmartfit") },
+  { key: "height_cm", label: t("customer.height"), type: "number", hint: t("customer.height.hint") },
   { key: "weight_kg", label: t("customer.weight"), type: "number" },
+  { key: "inseam_cm", label: t("customer.inseam"), type: "number", hint: t("customer.inseam.hint") },
+  ...body(measured, { sternum_height_cm: "sternum", arm_length_cm: "arm" }),
+  { heading: t("customer.bodyExtended"), hint: t("customer.bodyExtendedHint") },
+  ...body(measured, { hip_height_cm: "hip", knee_height_cm: "knee", ankle_height_cm: "ankle", upper_arm_cm: "upperArm",
+    forearm_cm: "forearm", shoulder_width_cm: "shoulderWidth", sit_bone_mm: "sitBone" }),
+  { heading: t("customer.remarks") },
   { key: "notes", label: t("customer.notes"), type: "textarea", wide: true },
 ];
 
 export async function customerView(app, id) {
   const isNew = id === "new";
   const c = isNew ? {} : await api.get(`/api/customers/${id}`);
-  const FIELDS = fields();
-  const data = Object.fromEntries(FIELDS.map((f) => [f.key, c[f.key] ?? (f.type === "number" ? null : "")]));
+  const FIELDS = fields(!c.consent || c.consent.smartfit);
+  const data = Object.fromEntries(FIELDS.filter((f) => f.key).map((f) => [f.key, c[f.key] ?? (f.type === "number" ? null : "")]));
 
   async function save() {
     try {

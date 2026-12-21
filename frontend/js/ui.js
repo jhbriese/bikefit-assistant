@@ -130,8 +130,10 @@ export function parseNum(s) {
 /** Create form fields from a specification and save them together. */
 export function formFields(spec, values, onChange) {
   return spec.map((f) => {
+    if (f.heading) return h("div.wide.form-heading", h("h3", f.heading), f.hint && h("p.muted.small", f.hint));
     const val = values[f.key] ?? "";
     const common = {
+      disabled: !!f.disabled,
       name: f.key,
       oninput: (e) => onChange(f.key, f.type === "number" ? parseNum(e.target.value) : e.target.value),
     };
@@ -148,7 +150,7 @@ export function formFields(spec, values, onChange) {
       value: f.type === "number" && val !== "" && val != null ? fmt.input(val) : val,
       placeholder: f.placeholder || "",
     });
-    return h(`label.field${f.wide ? ".wide" : ""}`, h("span", f.label), input);
+    return h(`label.field${f.wide ? ".wide" : ""}`, h("span", f.label), input, f.hint && h("small.muted", f.hint));
   });
 }
 

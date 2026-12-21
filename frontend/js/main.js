@@ -20,7 +20,7 @@ import { settingsView } from "./views/settings.js";
 const routes = [
   [/^#?\/?$/, customersView],
   [/^#\/customers\/(new|\d+)$/, customerView],
-  [/^#\/consent\/(\d+)$/, consentPrintView],
+  [/^#\/consent\/(\d+)(?:\/(blank))?$/, consentPrintView],
   [/^#\/fittings\/(\d+)$/, fittingView],
   [/^#\/videos\/(\d+)$/, videoView],
   [/^#\/compare\/([\d,]+)$/, compareView],
