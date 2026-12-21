@@ -141,6 +141,19 @@ class ConsentTests(ApiCase):
         self.assertEqual(self.public.get("/api/consent", headers=head).status_code, 404)
         self.assertEqual(consent.current(self.cid)["method"], "on_site")
 
+    def test_qr_code(self):
+        import cv2
+        import numpy as np
+        import segno
+        res = self.link("qr")
+        self.assertTrue(res["qr"].startswith("data:image/svg+xml"))
+        self.assertNotIn("qr", self.link())
+        png = io.BytesIO()
+        segno.make(res["url"], error="m", micro=False).save(png, kind="png", scale=8, border=4)
+        img = cv2.imdecode(np.frombuffer(png.getvalue(), np.uint8), cv2.IMREAD_GRAYSCALE)
+        self.assertEqual(cv2.QRCodeDetector().detectAndDecode(img)[0], res["url"])
+        self.ok(self.public.get("/api/consent", headers={"X-Consent-Token": res["url"].split("&t=")[1]}))
+
     def test_corrected_address_revokes_link(self):
         head = self.token()
         with db.cursor() as cur:

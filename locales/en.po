@@ -1673,6 +1673,18 @@ msgstr "Email in mail program"
 msgid "consent.copyLink"
 msgstr "Copy link"
 
+msgid "consent.showQr"
+msgstr "Show QR code"
+
+msgid "consent.qrTitle"
+msgstr "Please scan with your phone"
+
+msgid "consent.qrHint"
+msgstr "The code opens your personal consent form. This display closes as soon as your decision has been saved."
+
+msgid "consent.qrClose"
+msgstr "Close"
+
 msgid "consent.fillIn"
 msgstr "Fill in here"
 

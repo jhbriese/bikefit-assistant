@@ -41,6 +41,14 @@ export async function consentCard(cid, customer) {
       + `&body=${encodeURIComponent(res.body.replace(/\n/g, "\r\n"))}`;
   });
   const copyLink = act(async () => copyText((await link("manual")).url));
+  const showQr = act(async () => {
+    const before = state.current?.id;
+    const { qr } = await link("qr");
+    if (await qrOverlay(qr, customer, async () => {
+      const now = (await api.get(`${base}/consent`)).current;
+      return !!now && now.id !== before;
+    })) toast(t("consent.saved"));
+  });
   const fillIn = async () => {
     try { location.href = (await link("on_site")).url; } catch (e) { toast(e.message, "error"); }
   };
@@ -75,6 +83,7 @@ export async function consentCard(cid, customer) {
         state.public_url && state.mail && h("button.btn.primary", { type: "button", onclick: sendMail }, t("consent.sendMail")),
         state.public_url && !state.mail && h("button.btn.primary", { type: "button", onclick: openMail }, t("consent.openMail")),
         state.public_url && h("button.btn", { type: "button", onclick: copyLink }, t("consent.copyLink")),
+        state.public_url && h("button.btn", { type: "button", onclick: showQr }, t("consent.showQr")),
         h("button.btn", { type: "button", onclick: fillIn }, t("consent.fillIn")),
         h("a.btn", { href: `#/consent/${cid}` }, t("consent.printForm")),
         h("button.btn", { type: "button", onclick: record }, t("consent.recordPaper"))),
@@ -85,6 +94,39 @@ export async function consentCard(cid, customer) {
   }
   render();
   return card;
+}
+
+/** QR code in full size for scanning with the customer's phone. Closes itself once the customer has decided. */
+function qrOverlay(src, customer, answered) {
+  return new Promise((resolve) => {
+    let timer;
+    const close = (done) => {
+      clearTimeout(timer);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("hashchange", onLeave);
+      box.remove();
+      resolve(done);
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(false); };
+    const onLeave = () => close(false);
+    const check = async () => {
+      const done = await answered().catch(() => false);   // e.g. short interruption of the Wi-Fi
+      if (!box.isConnected) return;
+      if (done) close(true);
+      else timer = setTimeout(check, 3000);
+    };
+    const box = h("div.qr-overlay", { role: "dialog", "aria-modal": "true", "aria-label": t("consent.showQr") },
+      h("h2", t("consent.qrTitle")),
+      h("p", t("consent.greeting", { name: fmt.name(customer) })),
+      h("img", { src, alt: t("consent.showQr") }),
+      h("p.muted", t("consent.qrHint")),
+      h("button.btn.big", { type: "button", onclick: () => close(false) }, t("consent.qrClose")));
+    document.body.append(box);
+    box.querySelector("button").focus();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("hashchange", onLeave);
+    timer = setTimeout(check, 3000);
+  });
 }
 
 /** Transfer a paper form or a withdrawal. Resolves with the values or undefined. */

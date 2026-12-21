@@ -114,6 +114,7 @@ form checked by your data protection officer or a lawyer (complaints and injurie
 and training of staff. On the customer page you can
 
 - send a **personal link** by e-mail – from the app (SMTP) or via your mail program,
+- show the link as a large **QR code** on the tablet; the customer scans it and decides on their own phone,
 - have the form filled in **on the device** in the shop,
 - **print** the form and enter the signed original (or a withdrawal).
 
@@ -410,4 +411,4 @@ available to others (even just as a web service over the network), you must publ
 The name and logo “BikeFit Assist” are excluded, see [branding/README.md](branding/README.md).
 
 Components used (own licenses): MediaPipe and pose models (Apache 2.0), FastAPI (MIT), OpenCV (Apache 2.0),
-NumPy/SciPy (BSD), Pillow (MIT-CMU), polib (MIT), FFmpeg via imageio-ffmpeg (LGPL/GPL).
+NumPy/SciPy (BSD), Pillow (MIT-CMU), polib (MIT), segno (BSD), FFmpeg via imageio-ffmpeg (LGPL/GPL).

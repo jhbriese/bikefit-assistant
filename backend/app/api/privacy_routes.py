@@ -8,6 +8,7 @@ from datetime import date
 from typing import Literal, Optional
 from urllib.parse import urlsplit
 
+import segno
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
@@ -70,12 +71,13 @@ def record_paper(cid: int, data: PaperIn, user=Depends(auth.require_user)):
 
 class LinkIn(BaseModel):
     lang: str = ""
-    mode: Literal["mail", "manual", "on_site"]
+    mode: Literal["mail", "manual", "qr", "on_site"]
 
 
 @router.post("/customers/{cid}/consent/link")
 def create_link(cid: int, data: LinkIn):
-    """Personal link: sent by the server, handed over for the shop's mail program, or opened on site."""
+    """Personal link: sent by the server, handed over for the shop's mail program,
+    shown as a QR code for the customer's phone, or opened on site."""
     c = _customer(cid)
     consent.require_setup()
     lang = i18n.match(data.lang or i18n.get_lang())
@@ -102,7 +104,10 @@ def create_link(cid: int, data: LinkIn):
             db.delete("consent_links", link_id)
             raise
         db.update("consent_links", link_id, {"sent_to": c["email"].strip(), "sent_at": db.now()})
-    return {"url": url, "email": c["email"], "subject": subject, "body": body}
+    out = {"url": url, "email": c["email"], "subject": subject, "body": body}
+    if data.mode == "qr":   # created here, so the personal link is not passed to any other service
+        out["qr"] = segno.make(url, error="m", micro=False).svg_data_uri(border=4, light="#fff", omitsize=True)
+    return out
 
 
 @router.delete("/customers/{cid}/videos")
