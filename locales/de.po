@@ -2210,6 +2210,10 @@ msgstr ""
 "Die Daten werden auf einem von {shop} betriebenen Server gespeichert und nicht an Dritte weitergegeben. "
 "Speicherdauer: {retention}"
 
+#. The data is stored on a server operated by {host} on behalf of {shop}. The operator may process the data only on the instructions of {shop} (Art. 28 GDPR). Beyond that it is not passed on to third parties. Retention period: {retention}
+msgid "consent.info.storageHosted.text"
+msgstr "Die Daten werden auf einem Server gespeichert, den {host} im Auftrag von {shop} betreibt. Der Betreiber darf die Daten nur auf Weisung von {shop} verarbeiten (Art. 28 DSGVO). Darüber hinaus werden sie nicht an Dritte weitergegeben. Speicherdauer: {retention}"
+
 #. Your rights
 msgid "consent.info.rights"
 msgstr "Ihre Rechte"
@@ -2377,9 +2381,9 @@ msgstr "PDF an {email} gesendet"
 msgid "consent.copyInfo"
 msgstr "PDF am {date} an {email} gesendet"
 
-#. To send the PDF by email, enter your mail server under Settings → Data protection.
+#. To send the PDF by email, enter your mail server under Settings → General.
 msgid "consent.copySetup"
-msgstr "Um das PDF per E-Mail zu senden, den Mailserver unter Einstellungen → Datenschutz eintragen."
+msgstr "Um das PDF per E-Mail zu senden, den Mailserver unter Einstellungen → Allgemein eintragen."
 
 #. Obtain or change the decision
 msgid "consent.newDecision"
@@ -2452,9 +2456,9 @@ msgstr "Link am {date} an {email} gesendet, noch nicht beantwortet"
 msgid "consent.linkOpen"
 msgstr "Link am {date} erstellt, noch nicht beantwortet"
 
-#. To send links, enter the address of the app under Settings → Data protection.
+#. To send links, enter the address of the app under Settings → General.
 msgid "consent.setupHint"
-msgstr "Für den Versand von Links die Adresse der App unter Einstellungen → Datenschutz eintragen."
+msgstr "Für den Versand von Links die Adresse der App unter Einstellungen → Allgemein eintragen."
 
 #. Earlier decisions
 msgid "consent.history"
@@ -2582,10 +2586,6 @@ msgstr "Empfehlungen"
 msgid "export.notes"
 msgstr "Notizen des Geschäfts"
 
-#. Data protection
-msgid "settings.privacy"
-msgstr "Datenschutz"
-
 #. Address of the app
 msgid "privacy.link"
 msgstr "Adresse der App"
@@ -2609,17 +2609,21 @@ msgstr "z. B. bikefit.example.com"
 msgid "privacy.form"
 msgstr "Angaben im Einwilligungsformular"
 
-#. Shop name, address and contact come from Settings → General. All wording can be edited under Localisation
-#. (section “Data protection”). Have the wording checked by your data protection officer or a law
+#. Shop name, address and contact are taken from the shop details above. All wording can be edited under Localisation (section “Data protection”). If the server is hosted externally, you need a data processing agreement with the operator (Art. 28 GDPR). Have the wording checked by your data protection officer or a lawyer.
 msgid "privacy.formHint"
-msgstr ""
-"Name, Adresse und Kontakt kommen aus Einstellungen → Allgemein. Alle Formulierungen kannst du unter "
-"Lokalisierung ändern (Abschnitt „Datenschutz“). Lass den Wortlaut von eurem Datenschutzbeauftragten oder "
-"einer Anwaltskanzlei prüfen."
+msgstr "Name, Adresse und Kontakt kommen aus den Shop-Angaben oben. Alle Formulierungen kannst du unter Lokalisierung ändern (Abschnitt „Datenschutz“). Bei externem Hosting braucht ihr einen Vertrag zur Auftragsverarbeitung mit dem Betreiber (Art. 28 DSGVO). Lass den Wortlaut von eurem Datenschutzbeauftragten oder einer Anwaltskanzlei prüfen."
 
 #. Contact for data protection (empty = email and phone of the shop)
 msgid "privacy.contact"
 msgstr "Kontakt zum Datenschutz (leer = E-Mail und Telefon des Shops)"
+
+#. Operator of the server, if hosted externally (empty = your own server)
+msgid "privacy.hosted"
+msgstr "Serverbetreiber bei externem Hosting (leer = eigener Server)"
+
+#. Company, address, country
+msgid "privacy.hostedHint"
+msgstr "Firma, Anschrift, Land"
 
 #. Link to your privacy policy
 msgid "privacy.policyUrl"
@@ -2869,9 +2873,9 @@ msgstr ""
 "Bitte zuerst Shop-Name, Adresse und einen Kontakt in den Einstellungen eintragen – das Einwilligungsformular"
 " muss sie nennen"
 
-#. Please enter the address of the app under Settings → Data protection first
+#. Please enter the address of the app under Settings → General first
 msgid "error.public_url_missing"
-msgstr "Bitte zuerst die Adresse der App unter Einstellungen → Datenschutz eintragen"
+msgstr "Bitte zuerst die Adresse der App unter Einstellungen → Allgemein eintragen"
 
 #. The customer has no email address
 msgid "error.customer_email_missing"

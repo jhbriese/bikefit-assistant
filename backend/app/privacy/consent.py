@@ -29,6 +29,7 @@ def form(lang: str) -> dict:
     contact = privacy.get("contact") or " · ".join(filter(None, (shop.get("email"), shop.get("phone")))) or shop.get("name", "")
     values = {
         "shop": shop.get("name", ""), "address": shop.get("address", ""), "contact": contact,
+        "host": privacy.get("host", ""),
         "retention": privacy.get("retention") or texts.get("consent.retentionDefault", ""),
         "authority": privacy.get("authority") or texts.get("consent.authorityDefault", ""),
     }
@@ -36,11 +37,13 @@ def form(lang: str) -> dict:
     def text(key: str) -> str:
         return i18n.fill(texts.get(key, key), values)
 
+    # an external operator of the server is a recipient and has to be named (Art. 13 (1) (e), Art. 28)
+    storage = "consent.info.storageHosted.text" if privacy.get("host") else "consent.info.storage.text"
     data = {
         "lang": lang, "title": text("consent.title"), "intro": text("consent.intro"),
         "items": [{"key": k, "required": k == REQUIRED, "label": text(f"consent.item.{k}"),
                    "text": text(f"consent.item.{k}.text")} for k in PURPOSES],
-        "info": [{"title": text(f"consent.info.{k}"), "text": text(f"consent.info.{k}.text")}
+        "info": [{"title": text(f"consent.info.{k}"), "text": text(storage if k == "storage" else f"consent.info.{k}.text")}
                  for k in ("voluntary", "withdrawal", "controller", "storage", "rights")],
         "policy_url": privacy.get("policy_url", ""),
     }

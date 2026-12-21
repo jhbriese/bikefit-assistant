@@ -27,7 +27,7 @@ const routes = [
   [/^#\/report\/(\d+)$/, reportView],
   [/^#\/users$/, usersView],
   [/^#\/account$/, accountView],
-  [/^#\/settings(?:\/(general|fitting|privacy|displays|localization))?$/, settingsView],
+  [/^#\/settings(?:\/(general|fitting|displays|localization))?$/, settingsView],
 ];
 
 const app = document.getElementById("app");

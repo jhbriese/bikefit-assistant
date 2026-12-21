@@ -245,6 +245,7 @@ def own_mail(link: dict = Depends(_link)):
 class PrivacyIn(BaseModel):
     public_url: str = Field("", max_length=300)
     contact: str = Field("", max_length=300)
+    host: str = Field("", max_length=500)   # operator of an external server, empty = own server
     retention: str = Field("", max_length=1000)
     authority: str = Field("", max_length=500)
     policy_url: str = Field("", max_length=500)
