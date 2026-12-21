@@ -2245,6 +2245,22 @@ msgstr "E-Mail im Mailprogramm"
 msgid "consent.copyLink"
 msgstr "Link kopieren"
 
+#. Show QR code
+msgid "consent.showQr"
+msgstr "QR-Code anzeigen"
+
+#. Please scan with your phone
+msgid "consent.qrTitle"
+msgstr "Bitte mit dem Handy scannen"
+
+#. The code opens your personal consent form. This display closes as soon as your decision has been saved.
+msgid "consent.qrHint"
+msgstr "Der Code öffnet Ihr persönliches Einwilligungsformular. Die Anzeige schließt sich, sobald Ihre Entscheidung gespeichert ist."
+
+#. Close
+msgid "consent.qrClose"
+msgstr "Schließen"
+
 #. Fill in here
 msgid "consent.fillIn"
 msgstr "Hier ausfüllen"
