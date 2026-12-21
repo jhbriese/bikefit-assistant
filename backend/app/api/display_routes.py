@@ -109,7 +109,7 @@ def _allowed(d: dict, vid: int) -> None:
 def display_video(vid: int, d: dict = Depends(require_display)):
     _allowed(d, vid)
     v = data._get("videos", vid)
-    return {k: v[k] for k in ("id", "label", "notes", "fps", "width", "height", "frame_count", "side", "status")}
+    return {k: v[k] for k in ("id", "label", "notes", "fps", "width", "height", "frame_count", "side", "view", "status")}
 
 
 @display_router.get("/videos/{vid}/{name}")

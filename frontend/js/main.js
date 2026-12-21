@@ -7,6 +7,7 @@ import { applyShop } from "./shell.js";
 import { clear, h, toast } from "./ui.js";
 import { customersView } from "./views/customers.js";
 import { customerView } from "./views/customer.js";
+import { consentPrintView } from "./views/consent.js";
 import { fittingView } from "./views/fitting.js";
 import { videoView } from "./views/video.js";
 import { compareView } from "./views/compare.js";
@@ -19,13 +20,14 @@ import { settingsView } from "./views/settings.js";
 const routes = [
   [/^#?\/?$/, customersView],
   [/^#\/customers\/(new|\d+)$/, customerView],
+  [/^#\/consent\/(\d+)$/, consentPrintView],
   [/^#\/fittings\/(\d+)$/, fittingView],
   [/^#\/videos\/(\d+)$/, videoView],
   [/^#\/compare\/([\d,]+)$/, compareView],
   [/^#\/report\/(\d+)$/, reportView],
   [/^#\/users$/, usersView],
   [/^#\/account$/, accountView],
-  [/^#\/settings(?:\/(general|fitting|displays|localization))?$/, settingsView],
+  [/^#\/settings(?:\/(general|fitting|privacy|displays|localization))?$/, settingsView],
 ];
 
 const app = document.getElementById("app");

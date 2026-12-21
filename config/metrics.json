@@ -10,7 +10,13 @@
     {"key": "torso"},
     {"key": "shoulder"},
     {"key": "elbow"},
-    {"key": "cadence"}
+    {"key": "cadence"},
+    {"key": "pelvis_range"},
+    {"key": "pelvis_mean"},
+    {"key": "pelvis_drop_left"},
+    {"key": "pelvis_drop_right"},
+    {"key": "pelvis_sway"},
+    {"key": "shoulders_range"}
   ],
   "profiles": [
     {
@@ -25,7 +31,8 @@
         "torso": [40, 50],
         "shoulder": [80, 100],
         "elbow": [150, 165]
-      }
+      },
+      "notes": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 55–68°: road guide value 55–65° at top dead centre (practitioner value, summarised in [3]), widened slightly for endurance. Torso 40–50°, shoulder 80–100°, elbow 150–165° (≈ 15–30° flexion; trained riders averaged 19° [3]): common fitting guide values, not study results. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
     },
     {
       "key": "road_race",
@@ -39,7 +46,8 @@
         "torso": [30, 42],
         "shoulder": [85, 110],
         "elbow": [150, 165]
-      }
+      },
+      "notes": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip closed 50–62°: slightly tighter than the road guide value 55–65° [3] because of the more stretched position. Torso 30–42°: common guide value for racers (approx. 30–45°). Shoulder 85–110°: trained riders averaged 112 ± 7° [3] (measurement definition may differ). Elbow 150–165° (mean flexion 19° [3]). Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
     },
     {
       "key": "gravel",
@@ -53,7 +61,8 @@
         "torso": [38, 50],
         "shoulder": [80, 100],
         "elbow": [145, 165]
-      }
+      },
+      "notes": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Hip 55–68° and torso 38–50° as for endurance (road guide value hip 55–65° [3]). Elbow 145–165°: a little more flexion to absorb rough terrain. There are no gravel-specific study values – practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
     },
     {
       "key": "tt",
@@ -67,7 +76,8 @@
         "torso": [10, 25],
         "shoulder": [80, 100],
         "elbow": [85, 110]
-      }
+      },
+      "notes": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic measurement while pedalling [1] (static Holmes method: 25–35° [2]). Torso 10–25°: 0–24° were studied; the optimal angle depends on speed, below about 30 km/h a more upright position is better, completely flat is never optimal [4]. Hip closed 45–58°: guide value – moving the saddle forward keeps the hip from closing too much despite the flat torso. Shoulder 80–100° (upper arm roughly vertical below the shoulder) and elbow 85–110° (forearms on the pads): practitioner guide values. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898."
     },
     {
       "key": "mtb",
@@ -81,7 +91,8 @@
         "torso": [40, 55],
         "shoulder": [75, 100],
         "elbow": [145, 165]
-      }
+      },
+      "notes": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion than on a road bike (saddle often a little lower for control off-road; based on 30–40° dynamic flexion [1]). Hip 55–70°, torso 40–55°, shoulder 75–100°, elbow 145–165°: practitioner guide values – there are few studies on MTB seated position, and much riding happens standing. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
     },
     {
       "key": "trekking",
@@ -95,7 +106,8 @@
         "torso": [50, 70],
         "shoulder": [60, 90],
         "elbow": [150, 175]
-      }
+      },
+      "notes": "Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D from the side. Knee extended 137–148°: slightly more flexion for comfort and easy stopping (based on 30–40° dynamic flexion [1]). Torso 50–70°: leisure guide value about 50–60°, city bikes more upright. Hip 65–85°, shoulder 60–90°, elbow 150–175°: practitioner guide values for upright positions, not study results. Ankle and foot angle: general guide values, identical for all bike types.\nSources: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
     }
   ]
 }

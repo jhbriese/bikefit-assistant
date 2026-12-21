@@ -28,10 +28,6 @@ def profile_key(key: str) -> str:
     return f"config.profile.{key}"
 
 
-def notes_key(key: str) -> str:
-    return f"config.profile.{key}.notes"
-
-
 def measurements() -> dict:
     groups, texts = config.measurements_config()["groups"], i18n.texts()
     return {"groups": [{
@@ -48,8 +44,7 @@ def metrics() -> dict:
             "help": "" if m.get("no_help") else texts.get(help_key(m["key"]), ""),
         } for m in data["metrics"]],
         "profiles": [{
-            **p, "label": texts.get(profile_key(p["key"]), ""),
-            "notes": "" if p.get("no_notes") else texts.get(notes_key(p["key"]), ""),
+            "notes": "", **p, "label": texts.get(profile_key(p["key"]), ""),
         } for p in data["profiles"]],
     }
 
@@ -63,8 +58,7 @@ def valid_keys() -> set[str]:
     data = config.metrics_config()
     for m in data["metrics"]:
         out.update((metric_key(m["key"]), help_key(m["key"])))
-    for p in data["profiles"]:
-        out.update((profile_key(p["key"]), notes_key(p["key"])))
+    out.update(profile_key(p["key"]) for p in data["profiles"])
     return out
 
 

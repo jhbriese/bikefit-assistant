@@ -69,7 +69,7 @@ export class AnalysisPlayer {
   }
   step(d) { this.seekFrame(this.frame + d); }
 
-  /** Next/previous bottom dead centre (max. knee extension). */
+  /** Next/previous bottom dead centre (max. knee extension; from behind: of the right leg). */
   jumpBDC(dir = 1) {
     const bdcs = (this.analysis.cycles || []).map((c) => c.bdc);
     if (!bdcs.length) return;
@@ -92,7 +92,7 @@ export class AnalysisPlayer {
   }
 
   anglesAt(i = this.frame) {
-    if (this.edits && this.edits.frame === i) return computeAngles(this.pose, this.frameData(i), this.analysis.side);
+    if (this.edits && this.edits.frame === i) return computeAngles(this.pose, this.frameData(i), this.analysis.side, this.analysis.reference);
     const out = {};
     for (const [k, arr] of Object.entries(this.analysis.angles)) out[k] = arr[i];
     return out;
@@ -168,7 +168,7 @@ export class AnalysisPlayer {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cw, ch);
     if (!this.overlay) return;
-    const edited = this.edits?.frame === this.frame ? new Set(Object.keys(this.edits.points).map((k) => k.replace(/^(left|right)_/, ""))) : null;
+    const edited = this.edits?.frame === this.frame ? new Set(Object.keys(this.edits.points).map((k) => (this.analysis.side ? k.replace(/^(left|right)_/, "") : k))) : null;
     drawPose(ctx, this.pose, this.frame, this.analysis.side, this.anglesAt(), this._rect(cw, ch), {
       frame: this.frameData(), editing: this.editing, active: this.activeJoint, edited,
     });

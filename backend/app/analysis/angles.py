@@ -226,13 +226,14 @@ def summarize(angles: dict[str, np.ndarray], cycles: list[dict], fps: float) -> 
     return {k: _stats(v) for k, v in per.items()}
 
 
-def cycle_profiles(angles: dict[str, np.ndarray], cycles: list[dict], points: int = 101) -> dict:
+def cycle_profiles(angles: dict[str, np.ndarray], cycles: list[dict], points: int = 101,
+                   keys: list[str] = ANGLE_KEYS) -> dict:
     """Mean angle curve over one pedal stroke (0 % = max. knee extension)."""
     out = {}
     if not cycles:
         return out
     grid = np.linspace(0, 1, points)
-    for key in ("knee", "hip", "ankle", "foot", "elbow", "shoulder", "torso"):
+    for key in keys:
         rows = []
         for c in cycles:
             seg = angles[key][c["start"]:c["end"] + 1]

@@ -35,7 +35,7 @@ MAX_TEXT = 5000
 CODE_RE = re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{2,8})?")
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
 _CONFIG_KEY = re.compile(r"config\.((group|field)\.[a-z0-9_]{1,60}|metric\.[a-z0-9_]{1,60}(\.help)?"
-                         r"|profile\.[a-z0-9_]{1,60}(\.notes)?)")
+                         r"|profile\.[a-z0-9_]{1,60})")
 
 current_lang: ContextVar[str | None] = ContextVar("current_lang", default=None)
 
@@ -160,10 +160,14 @@ def resolve(key: str, lang: str | None = None) -> str:
     return texts(lang).get(key, "")
 
 
+def fill(text: str, values: dict) -> str:
+    """Replace placeholders such as {name}; unknown ones stay."""
+    return _PLACEHOLDER.sub(lambda m: str(values.get(m[1], m[0])), text)
+
+
 def tr(key: str, /, **params) -> str:
     """Translate a message key into the language of the current request."""
-    text = resolve(key) or key
-    return _PLACEHOLDER.sub(lambda m: str(params.get(m[1], m[0])), text)
+    return fill(resolve(key) or key, params)
 
 
 def error(status: int, key: str, /, **params) -> HTTPException:

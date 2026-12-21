@@ -235,9 +235,12 @@ msgstr "Beschwerden, Verletzungen, Besonderheiten"
 msgid "customer.created"
 msgstr "Kunde angelegt"
 
-#. Delete customer “{name}” including all fittings and videos?
+#. Permanently delete customer “{name}” with all fittings, measurements, videos and consents? This cannot be
+#. undone.
 msgid "customer.confirmDelete"
-msgstr "Kunde „{name}“ mit allen Fittings und Videos löschen?"
+msgstr ""
+"Kunde „{name}“ mit allen Fittings, Vermessungen, Videos und Einwilligungen endgültig löschen? Das kann nicht"
+" rückgängig gemacht werden."
 
 #. Delete customer
 msgid "customer.delete"
@@ -1425,9 +1428,9 @@ msgstr "Nach rechts"
 msgid "settings.profileDelete"
 msgstr "Radtyp löschen"
 
-#. Notes / sources
+#. Notes / sources (same in all languages)
 msgid "settings.profileNotes"
-msgstr "Bemerkungen / Quellen"
+msgstr "Bemerkungen / Quellen (in allen Sprachen gleich)"
 
 #. Please give every bike type a name.
 msgid "settings.profileNoName"
@@ -1463,10 +1466,10 @@ msgstr ""
 msgid "settings.localization"
 msgstr "Lokalisierung"
 
-#. Names and remarks are edited in your current language ({lang}). Translations: Settings → Localisation.
+#. Names are edited in your current language ({lang}). Translations: Settings → Localisation.
 msgid "settings.textLangHint"
 msgstr ""
-"Bezeichnungen und Bemerkungen bearbeitest du in deiner aktuellen Sprache ({lang}). Übersetzungen: "
+"Bezeichnungen bearbeitest du in deiner aktuellen Sprache ({lang}). Übersetzungen: "
 "Einstellungen → Lokalisierung."
 
 #. Languages
@@ -1575,8 +1578,8 @@ msgstr "Texte bearbeiten: {name}"
 #. translation.
 msgid "l10n.editHint"
 msgstr ""
-"Platzhalter wie {name} beibehalten. Leeres Feld = Originaltext bzw. Englisch, wenn es keine "
-"Übersetzung gibt."
+"Platzhalter wie {name} beibehalten. Leeres Feld = Originaltext bzw. Englisch, wenn es keine Übersetzung "
+"gibt."
 
 #. Search key or text …
 msgid "l10n.search"
@@ -1982,64 +1985,738 @@ msgstr "Trittfrequenz"
 msgid "config.profile.road_endurance"
 msgstr "Rennrad (Endurance)"
 
-#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
-#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
-msgid "config.profile.road_endurance.notes"
-msgstr ""
-"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte geschlossen 55–68°: Rennrad-Richtwert 55–65° am oberen Totpunkt (Erfahrungswert, in [3] zusammengefasst), für Endurance leicht erweitert. Oberkörper 40–50°, Schulter 80–100°, Ellenbogen 150–165° (≈ 15–30° Beugung; trainierte Fahrer im Mittel 19° [3]): verbreitete Fitting-Richtwerte, keine Studienwerte. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
-"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
-
 #. Road (race)
 msgid "config.profile.road_race"
 msgstr "Rennrad (Race)"
-
-#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
-#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
-msgid "config.profile.road_race.notes"
-msgstr ""
-"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte geschlossen 50–62°: etwas enger als der Rennrad-Richtwert 55–65° [3], wegen der gestreckteren Position. Oberkörper 30–42°: verbreiteter Richtwert für Rennfahrer (ca. 30–45°). Schulter 85–110°: trainierte Fahrer lagen im Mittel bei 112 ± 7° [3] (Messdefinition kann abweichen). Ellenbogen 150–165° (Beugung im Mittel 19° [3]). Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
-"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
 
 #. Gravel
 msgid "config.profile.gravel"
 msgstr "Gravel"
 
-#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
-#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
-msgid "config.profile.gravel.notes"
-msgstr ""
-"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Hüfte 55–68° und Oberkörper 38–50° wie Endurance (Rennrad-Richtwert Hüfte 55–65° [3]). Ellenbogen 145–165°: etwas mehr Beugung zur Dämpfung im Gelände. Für Gravel gibt es keine eigenen Studienwerte – Richtwerte aus der Fitting-Praxis. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
-"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
-
 #. Triathlon / time trial
 msgid "config.profile.tt"
 msgstr "Triathlon / Zeitfahren"
-
-#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
-#. from the side. Knee extended 140–150° equals 30–40° of knee flexion, recommended for dynamic
-msgid "config.profile.tt.notes"
-msgstr ""
-"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 140–150° entspricht 30–40° Kniebeugung, empfohlen für die dynamische Messung beim Treten [1] (statische Holmes-Methode: 25–35° [2]). Oberkörper 10–25°: untersucht wurden 0–24°; der optimale Winkel hängt vom Tempo ab, unter etwa 30 km/h ist eine aufrechtere Position günstiger, ganz flach ist nie optimal [4]. Hüfte geschlossen 45–58°: Richtwert – durch Sattel weiter vorn wird die Hüfte trotz flachem Oberkörper nicht zu stark geschlossen. Schulter 80–100° (Oberarm etwa senkrecht unter der Schulter) und Ellenbogen 85–110° (Unterarme auf den Auflagen): Richtwerte aus der Fitting-Praxis. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
-"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007. [4] Fintelman DM, Sterling M, Hemida H, Li F-X (2014): Optimal cycling time trial position models: aerodynamics versus power output and metabolic energy. J Biomech 47(8):1894–1898."
 
 #. Mountain bike
 msgid "config.profile.mtb"
 msgstr "Mountainbike"
 
-#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
-#. from the side. Knee extended 137–148°: slightly more flexion than on a road bike (saddle ofte
-msgid "config.profile.mtb.notes"
-msgstr ""
-"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 137–148°: etwas mehr Beugung als beim Rennrad (Sattel oft minimal tiefer für Kontrolle im Gelände; Basis 30–40° Beugung dynamisch [1]). Hüfte 55–70°, Oberkörper 40–55°, Schulter 75–100°, Ellenbogen 145–165°: Richtwerte aus der Fitting-Praxis – zur MTB-Sitzposition gibt es kaum Studien, viel Fahrzeit findet außerdem im Stehen statt. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
-"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
-
 #. Trekking / city
 msgid "config.profile.trekking"
 msgstr "Trekking / City"
 
-#. Starting values from BikeFit Assist (Dec 2026) – adapt them to your own fitting philosophy. Measured in 2D
-#. from the side. Knee extended 137–148°: slightly more flexion for comfort and easy stopping (b
-msgid "config.profile.trekking.notes"
+#. Consent to data processing for bike fitting
+msgid "consent.title"
+msgstr "Einwilligung zur Datenverarbeitung beim Bike-Fitting"
+
+#. {shop} needs your consent to store and use data for your bike fitting. Please choose separately for each
+#. point.
+msgid "consent.intro"
 msgstr ""
-"Startwerte von BikeFit Assist (Dez. 2026) – bitte an die eigene Fitting-Philosophie anpassen. Gemessen wird 2D in der Seitenansicht. Knie gestreckt 137–148°: etwas mehr Beugung zugunsten von Komfort und sicherem Absteigen (Basis 30–40° Beugung dynamisch [1]). Oberkörper 50–70°: Freizeit-Richtwert etwa 50–60°, City-Räder aufrechter. Hüfte 65–85°, Schulter 60–90°, Ellenbogen 150–175°: Richtwerte aus der Fitting-Praxis für aufrechte Positionen, keine Studienwerte. Sprunggelenk und Fußwinkel: allgemeine Richtwerte, für alle Radtypen gleich.\n"
-"Quellen: [1] Ferrer-Roca V, Roig A, Galilea P, García-López J (2012): Influence of saddle height on lower limb kinematics in well-trained cyclists: static vs. dynamic evaluation in bike fitting. J Strength Cond Res 26(11):3025–3029. [2] Holmes JC, Pruitt AL, Whalen NJ (1994): Lower extremity overuse in bicycling. Clin Sports Med 13(1):187–205. [3] Holliday W, Swart J (2021): Anthropometrics, flexibility and training history as determinants for bicycle configuration. Sports Med Health Sci, doi:10.1016/j.smhs.2021.02.007."
+"{shop} benötigt Ihre Einwilligung, um Daten für Ihr Bike-Fitting zu speichern und zu nutzen. Bitte "
+"entscheiden Sie für jeden Punkt einzeln."
+
+#. Personal data
+msgid "consent.item.base"
+msgstr "Persönliche Daten"
+
+#. I consent to {shop} storing my contact details (name, email, phone), year of birth, body dimensions and
+#. weight, details of my bike and goals and – if I provide them – information about complaints and
+msgid "consent.item.base.text"
+msgstr ""
+"Ich willige ein, dass {shop} meine Kontaktdaten (Name, E-Mail, Telefon), mein Geburtsjahr, meine Körpermaße "
+"und mein Gewicht, Angaben zu meinem Fahrrad und meinen Zielen sowie – soweit ich sie mitteile – Angaben zu "
+"Beschwerden und Verletzungen (Gesundheitsdaten) speichert und zur Durchführung und Dokumentation meiner "
+"Bike-Fittings verwendet."
+
+#. SMARTfit measurements
+msgid "consent.item.smartfit"
+msgstr "Vermessung mit SMARTfit"
+
+#. I consent to my body and my bike being measured with the SMARTfit Q4 system, and to the measurements being
+#. stored and used for this and later fittings.
+msgid "consent.item.smartfit.text"
+msgstr ""
+"Ich willige ein, dass mein Körper und mein Fahrrad mit dem Messsystem SMARTfit Q4 vermessen und die "
+"Messwerte für dieses und spätere Fittings gespeichert und verwendet werden."
+
+#. Video recordings
+msgid "consent.item.video"
+msgstr "Videoaufnahmen"
+
+#. I consent to being filmed from the side and from behind while cycling, to the videos being evaluated with
+#. automatic detection of my posture, and to videos and results being stored and used for this an
+msgid "consent.item.video.text"
+msgstr ""
+"Ich willige ein, dass ich beim Fahren von der Seite und von hinten gefilmt werde, dass die Videos mit einer "
+"automatischen Erkennung meiner Körperhaltung ausgewertet werden und dass Videos und Ergebnisse für dieses "
+"und spätere Fittings gespeichert und verwendet werden."
+
+#. Training of staff
+msgid "consent.item.training"
+msgstr "Training und Ausbildung des Personals"
+
+#. I consent to my measurements and videos also being used internally to train the staff of {shop}. I may be
+#. recognisable in them. They are not published or passed on.
+msgid "consent.item.training.text"
+msgstr ""
+"Ich willige ein, dass meine Vermessungen und Videos zusätzlich intern für Training und Ausbildung des "
+"Personals von {shop} verwendet werden. Ich kann darauf erkennbar sein. Eine Veröffentlichung oder Weitergabe"
+" findet nicht statt."
+
+#. Voluntary
+msgid "consent.info.voluntary"
+msgstr "Freiwilligkeit"
+
+#. Your consent is voluntary. Without consent to personal data we cannot document a fitting. If you decline
+#. measurements or videos, only that part of the fitting is omitted. Declining the training of sta
+msgid "consent.info.voluntary.text"
+msgstr ""
+"Ihre Einwilligung ist freiwillig. Ohne die Einwilligung zu den persönlichen Daten können wir kein Fitting "
+"dokumentieren. Lehnen Sie Vermessung oder Videos ab, entfällt nur dieser Teil des Fittings. Eine Ablehnung "
+"bei Training und Ausbildung hat keine Auswirkungen auf Ihr Fitting."
+
+#. Withdrawal
+msgid "consent.info.withdrawal"
+msgstr "Widerruf"
+
+#. You can withdraw your consent at any time with effect for the future, in whole or for individual points –
+#. via your personal link or informally to: {contact}. Processing carried out before the withdraw
+msgid "consent.info.withdrawal.text"
+msgstr ""
+"Sie können Ihre Einwilligung jederzeit ganz oder für einzelne Punkte mit Wirkung für die Zukunft widerrufen "
+"– über Ihren persönlichen Link oder formlos an: {contact}. Die bis dahin erfolgte Verarbeitung bleibt "
+"rechtmäßig."
+
+#. Controller
+msgid "consent.info.controller"
+msgstr "Verantwortlich"
+
+#. {shop}, {address}. Contact for data protection: {contact}. Legal basis is your consent (Art. 6 (1) (a) and,
+#. for health data, Art. 9 (2) (a) GDPR).
+msgid "consent.info.controller.text"
+msgstr ""
+"{shop}, {address}. Kontakt zum Datenschutz: {contact}. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 "
+"lit. a und für Gesundheitsdaten Art. 9 Abs. 2 lit. a DSGVO)."
+
+#. Storage
+msgid "consent.info.storage"
+msgstr "Speicherung"
+
+#. The data is stored on a server operated by {shop} and is not passed on to third parties. Retention period:
+#. {retention}
+msgid "consent.info.storage.text"
+msgstr ""
+"Die Daten werden auf einem von {shop} betriebenen Server gespeichert und nicht an Dritte weitergegeben. "
+"Speicherdauer: {retention}"
+
+#. Your rights
+msgid "consent.info.rights"
+msgstr "Ihre Rechte"
+
+#. You have the right to access, rectification, erasure, restriction of processing and data portability, and
+#. the right to lodge a complaint with a supervisory authority ({authority}).
+msgid "consent.info.rights.text"
+msgstr ""
+"Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und "
+"Datenübertragbarkeit sowie das Recht, sich bei einer Aufsichtsbehörde zu beschweren ({authority})."
+
+#. until you withdraw your consent or request erasure.
+msgid "consent.retentionDefault"
+msgstr "bis zum Widerruf Ihrer Einwilligung oder bis Sie die Löschung verlangen."
+
+#. e.g. at your place of residence
+msgid "consent.authorityDefault"
+msgstr "z. B. an Ihrem Wohnort"
+
+#. required for a fitting
+msgid "consent.required"
+msgstr "für ein Fitting erforderlich"
+
+#. Privacy policy
+msgid "consent.policy"
+msgstr "Datenschutzerklärung"
+
+#. For: {name}
+msgid "consent.greeting"
+msgstr "Für: {name}"
+
+#. Name of the person giving consent (for minors: parent or guardian)
+msgid "consent.signedBy"
+msgstr "Name der einwilligenden Person (bei Minderjährigen: Sorgeberechtigte)"
+
+#. Save decision
+msgid "consent.submit"
+msgstr "Entscheidung speichern"
+
+#. Withdraw all consents
+msgid "consent.withdrawAll"
+msgstr "Alle Einwilligungen widerrufen"
+
+#. Withdraw all consents? The shop will be shown that your data must be deleted.
+msgid "consent.confirmWithdrawAll"
+msgstr "Alle Einwilligungen widerrufen? Dem Geschäft wird angezeigt, dass Ihre Daten zu löschen sind."
+
+#. Thank you, your decision has been saved. You can change it here at any time with your personal link.
+msgid "consent.thanks"
+msgstr ""
+"Vielen Dank, Ihre Entscheidung ist gespeichert. Sie können sie mit Ihrem persönlichen Link jederzeit hier "
+"ändern."
+
+#. Thank you, your decision has been saved. You can hand the device back.
+msgid "consent.thanksSite"
+msgstr "Vielen Dank, Ihre Entscheidung ist gespeichert. Sie können das Gerät zurückgeben."
+
+#. Last decision: {date}
+msgid "consent.lastDecision"
+msgstr "Letzte Entscheidung: {date}"
+
+#. Please open the complete link from the email.
+msgid "consent.linkMissing"
+msgstr "Bitte öffnen Sie den vollständigen Link aus der E-Mail."
+
+#. Yes
+msgid "consent.yes"
+msgstr "Ja"
+
+#. No
+msgid "consent.no"
+msgstr "Nein"
+
+#. Place, date, signature
+msgid "consent.signature"
+msgstr "Ort, Datum, Unterschrift"
+
+#. Your consent for the bike fitting at {shop}
+msgid "consent.mail.subject"
+msgstr "Ihre Einwilligung zum Bike-Fitting bei {shop}"
+
+#. Hello {name},
+msgid "consent.mail.body"
+msgstr ""
+"Guten Tag {name},\n"
+"\n"
+"für Ihr Bike-Fitting bei {shop} benötigen wir Ihre Entscheidung, wie wir Ihre Daten nutzen dürfen. Bitte öffnen Sie Ihren persönlichen Link:\n"
+"\n"
+"{link}\n"
+"\n"
+"Der Link ist {days} Tage gültig. Nach Ihrer Entscheidung können Sie Ihre Einwilligung darüber jederzeit ändern oder widerrufen. Bitte leiten Sie ihn nicht weiter.\n"
+"\n"
+"Freundliche Grüße\n"
+"{shop}"
+
+#. Data protection & consent
+msgid "consent.heading"
+msgstr "Datenschutz & Einwilligung"
+
+#. No consent recorded yet
+msgid "consent.missing"
+msgstr "Noch keine Einwilligung erfasst"
+
+#. Consent withdrawn
+msgid "consent.withdrawn"
+msgstr "Einwilligung widerrufen"
+
+#. Decision of {date} ({method}, {name})
+msgid "consent.status"
+msgstr "Entscheidung vom {date} ({method}, {name})"
+
+#. personal link
+msgid "consent.method.link"
+msgstr "persönlicher Link"
+
+#. on site
+msgid "consent.method.on_site"
+msgstr "vor Ort"
+
+#. entered by staff
+msgid "consent.method.paper"
+msgstr "vom Personal erfasst"
+
+#. Send link by email
+msgid "consent.sendMail"
+msgstr "Link per E-Mail senden"
+
+#. Email in mail program
+msgid "consent.openMail"
+msgstr "E-Mail im Mailprogramm"
+
+#. Copy link
+msgid "consent.copyLink"
+msgstr "Link kopieren"
+
+#. Fill in here
+msgid "consent.fillIn"
+msgstr "Hier ausfüllen"
+
+#. Print
+msgid "consent.printForm"
+msgstr "Drucken"
+
+#. Enter paper form / withdrawal
+msgid "consent.recordPaper"
+msgstr "Papierformular / Widerruf eintragen"
+
+#. Transfer the decisions exactly as on the signed form and keep the original. For a withdrawal, clear the
+#. boxes concerned.
+msgid "consent.recordHint"
+msgstr ""
+"Entscheidungen genau wie auf dem unterschriebenen Formular übertragen und das Original aufbewahren. Bei "
+"einem Widerruf die betroffenen Häkchen entfernen."
+
+#. Date of signature or withdrawal
+msgid "consent.signedOn"
+msgstr "Datum der Unterschrift bzw. des Widerrufs"
+
+#. Consent saved
+msgid "consent.saved"
+msgstr "Einwilligung gespeichert"
+
+#. Link sent to {email}
+msgid "consent.mailSent"
+msgstr "Link an {email} gesendet"
+
+#. Link sent to {email} on {date}, not answered yet
+msgid "consent.linkSent"
+msgstr "Link am {date} an {email} gesendet, noch nicht beantwortet"
+
+#. Link created on {date}, not answered yet
+msgid "consent.linkOpen"
+msgstr "Link am {date} erstellt, noch nicht beantwortet"
+
+#. To send links, enter the address of the app under Settings → Data protection.
+msgid "consent.setupHint"
+msgstr "Für den Versand von Links die Adresse der App unter Einstellungen → Datenschutz eintragen."
+
+#. Earlier decisions
+msgid "consent.history"
+msgstr "Frühere Entscheidungen"
+
+#. Videos may no longer be stored. {n} videos still exist.
+msgid "consent.deleteVideos"
+msgstr "Videos dürfen nicht mehr gespeichert werden. Es sind noch {n} Videos vorhanden."
+
+#. Permanently delete all videos
+msgid "consent.deleteVideosBtn"
+msgstr "Alle Videos endgültig löschen"
+
+#. Measurements may no longer be stored. There are still values in {n} fittings.
+msgid "consent.deleteMeasurements"
+msgstr "Vermessungen dürfen nicht mehr gespeichert werden. In {n} Fittings sind noch Werte vorhanden."
+
+#. Permanently delete all measurements
+msgid "consent.deleteMeasurementsBtn"
+msgstr "Alle Vermessungen endgültig löschen"
+
+#. The customer has withdrawn all consents or declined storage. Unless you are legally required to keep the
+#. data, delete the customer.
+msgid "consent.deleteCustomer"
+msgstr ""
+"Alle Einwilligungen wurden widerrufen oder die Speicherung abgelehnt. Sofern keine gesetzliche "
+"Aufbewahrungspflicht besteht, bitte den Kunden löschen."
+
+#. This cannot be undone. Delete now?
+msgid "consent.confirmErase"
+msgstr "Das kann nicht rückgängig gemacht werden. Jetzt löschen?"
+
+#. There is no consent from this customer yet. Please obtain it before measuring or filming.
+msgid "consent.fittingMissing"
+msgstr "Von diesem Kunden liegt noch keine Einwilligung vor. Bitte vor Vermessung und Videoaufnahme einholen."
+
+#. To the consent
+msgid "consent.toCustomer"
+msgstr "Zur Einwilligung"
+
+#. The customer has not consented to measurements. New values cannot be saved.
+msgid "consent.noSmartfit"
+msgstr "Keine Einwilligung zur Vermessung. Neue Werte können nicht gespeichert werden."
+
+#. The customer has not consented to video recordings.
+msgid "consent.noVideo"
+msgstr "Keine Einwilligung zu Videoaufnahmen."
+
+#. Blank form
+msgid "consent.blankForm"
+msgstr "Leeres Formular"
+
+#. Recorded decision
+msgid "consent.givenForm"
+msgstr "Erfasste Entscheidung"
+
+#. Only with consent for training
+msgid "customers.filterTraining"
+msgstr "Nur mit Einwilligung für Training"
+
+#. Consent missing
+msgid "customers.noConsent"
+msgstr "Einwilligung fehlt"
+
+#. Training
+msgid "customers.training"
+msgstr "Training"
+
+#. Data export (GDPR)
+msgid "customer.export"
+msgstr "Datenauszug (DSGVO)"
+
+#. ZIP file with all stored data, videos and consents for the customer, including internal notes. Check the
+#. identity of the person before handing it over.
+msgid "customer.exportHint"
+msgstr ""
+"ZIP-Datei mit allen gespeicherten Daten, Videos und Einwilligungen für den Kunden, einschließlich interner "
+"Notizen. Vor der Herausgabe die Identität der Person prüfen."
+
+#. Customer permanently deleted
+msgid "customer.deleted"
+msgstr "Kunde endgültig gelöscht"
+
+#. To confirm, type: {name}
+msgid "customer.deleteType"
+msgstr "Zur Bestätigung eingeben: {name}"
+
+#. Data export – bike fitting
+msgid "export.title"
+msgstr "Datenauszug – Bike-Fitting"
+
+#. This export contains all personal data stored about you in the bike fitting app. The file data.json
+#. contains the same data in machine-readable form, the folder “videos” the recordings and their evalua
+msgid "export.intro"
+msgstr ""
+"Dieser Auszug enthält alle personenbezogenen Daten, die in der Bike-Fitting-App über Sie gespeichert sind. "
+"Die Datei data.json enthält dieselben Daten maschinenlesbar, der Ordner „videos“ die Aufnahmen und deren "
+"Auswertung."
+
+#. Information on the processing
+msgid "export.info"
+msgstr "Informationen zur Verarbeitung"
+
+#. Purposes and origin
+msgid "export.purposes"
+msgstr "Zwecke und Herkunft"
+
+#. Carrying out and documenting bike fittings and, if you agreed, training of staff. The data comes from you
+#. and from the measurements and recordings made during the fitting. There is no automated decisi
+msgid "export.purposes.text"
+msgstr ""
+"Durchführung und Dokumentation von Bike-Fittings sowie, falls Sie zugestimmt haben, Training und Ausbildung "
+"des Personals. Die Daten stammen von Ihnen sowie aus den Vermessungen und Aufnahmen beim Fitting. Eine "
+"automatisierte Entscheidungsfindung findet nicht statt."
+
+#. Created
+msgid "export.created"
+msgstr "Angelegt"
+
+#. Recommendations
+msgid "export.recommendations"
+msgstr "Empfehlungen"
+
+#. Notes of the shop
+msgid "export.notes"
+msgstr "Notizen des Geschäfts"
+
+#. Data protection
+msgid "settings.privacy"
+msgstr "Datenschutz"
+
+#. Address of the app
+msgid "privacy.link"
+msgstr "Adresse der App"
+
+#. Used for the consent links sent to customers. The address must be reachable from the internet, otherwise
+#. customers cannot open the link at home.
+msgid "privacy.linkHint"
+msgstr ""
+"Wird für die Einwilligungs-Links an Kunden verwendet. Die Adresse muss aus dem Internet erreichbar sein, "
+"sonst können Kunden den Link zu Hause nicht öffnen."
+
+#. Domain (FQDN)
+msgid "privacy.publicUrl"
+msgstr "Domain (FQDN)"
+
+#. e.g. bikefit.example.com
+msgid "privacy.publicUrlHint"
+msgstr "z. B. bikefit.example.com"
+
+#. Details in the consent form
+msgid "privacy.form"
+msgstr "Angaben im Einwilligungsformular"
+
+#. Shop name, address and contact come from Settings → General. All wording can be edited under Localisation
+#. (section “Data protection”). Have the wording checked by your data protection officer or a law
+msgid "privacy.formHint"
+msgstr ""
+"Name, Adresse und Kontakt kommen aus Einstellungen → Allgemein. Alle Formulierungen kannst du unter "
+"Lokalisierung ändern (Abschnitt „Datenschutz“). Lass den Wortlaut von eurem Datenschutzbeauftragten oder "
+"einer Anwaltskanzlei prüfen."
+
+#. Contact for data protection (empty = email and phone of the shop)
+msgid "privacy.contact"
+msgstr "Kontakt zum Datenschutz (leer = E-Mail und Telefon des Shops)"
+
+#. Link to your privacy policy
+msgid "privacy.policyUrl"
+msgstr "Link zu eurer Datenschutzerklärung"
+
+#. Retention period (empty = until withdrawal)
+msgid "privacy.retention"
+msgstr "Speicherdauer (leer = bis zum Widerruf)"
+
+#. Supervisory authority
+msgid "privacy.authority"
+msgstr "Aufsichtsbehörde"
+
+#. Sending e-mails
+msgid "privacy.mail"
+msgstr "E-Mail-Versand"
+
+#. With the details of your mail server, the app sends the links itself. Without them, the e-mail opens in
+#. your mail program.
+msgid "privacy.mailHint"
+msgstr ""
+"Mit den Daten eures Mailservers verschickt die App die Links selbst. Ohne diese Angaben öffnet sich die "
+"E-Mail in deinem Mailprogramm."
+
+#. SMTP server
+msgid "privacy.host"
+msgstr "SMTP-Server"
+
+#. Port
+msgid "privacy.port"
+msgstr "Port"
+
+#. Encryption
+msgid "privacy.security"
+msgstr "Verschlüsselung"
+
+#. STARTTLS (usually port 587)
+msgid "privacy.security.starttls"
+msgstr "STARTTLS (meist Port 587)"
+
+#. SSL/TLS (usually port 465)
+msgid "privacy.security.ssl"
+msgstr "SSL/TLS (meist Port 465)"
+
+#. None (only in your own network)
+msgid "privacy.security.none"
+msgstr "Keine (nur im eigenen Netz)"
+
+#. User name
+msgid "privacy.username"
+msgstr "Benutzername"
+
+#. Password
+msgid "privacy.password"
+msgstr "Passwort"
+
+#. saved – leave empty to keep it
+msgid "privacy.passwordSet"
+msgstr "gespeichert – leer lassen = unverändert"
+
+#. Sender address
+msgid "privacy.sender"
+msgstr "Absenderadresse"
+
+#. Send test e-mail
+msgid "privacy.test"
+msgstr "Test-E-Mail senden"
+
+#. Recipient of the test e-mail
+msgid "privacy.testTo"
+msgstr "Empfänger der Test-E-Mail"
+
+#. BikeFit Assist: test
+msgid "privacy.testSubject"
+msgstr "BikeFit Assist: Test"
+
+#. Sending e-mails works.
+msgid "privacy.testBody"
+msgstr "Der E-Mail-Versand funktioniert."
+
+#. Test e-mail sent
+msgid "privacy.testSent"
+msgstr "Test-E-Mail gesendet"
+
+#. Data protection
+msgid "l10n.group.privacy"
+msgstr "Datenschutz"
+
+#. Camera view
+msgid "view.label"
+msgstr "Kameraperspektive"
+
+#. From the side
+msgid "view.side"
+msgstr "Von der Seite"
+
+#. From behind
+msgid "view.rear"
+msgstr "Von hinten"
+
+#. Camera view changed – video evaluated again
+msgid "view.changed"
+msgstr "Perspektive geändert – Video neu ausgewertet"
+
+#. Tip: camera exactly behind the bike in line with the saddle, at saddle height, on a tripod, both legs and
+#. the shoulders in the picture. Close-fitting clothing, 10–20 seconds at a steady cadence, 60 fp
+msgid "videos.tipRear"
+msgstr ""
+"Tipp: Kamera genau hinter dem Rad in einer Linie mit dem Sattel, auf Sattelhöhe, auf einem Stativ, beide "
+"Beine und die Schultern im Bild. Eng anliegende Kleidung, 10–20 Sekunden bei gleichmäßiger Trittfrequenz, 60"
+" fps."
+
+#. Please only compare videos with the same camera view
+msgid "videos.sameView"
+msgstr "Bitte nur Videos mit derselben Perspektive vergleichen"
+
+#. Report image: frame {f} (automatic, strongest pelvic tilt)
+msgid "video.reportFrameAutoRear"
+msgstr "Berichtsbild: Bild {f} (automatisch, größte Beckenneigung)"
+
+#. Positive = right side lower or shifted to the right. The hip points are estimated by the pose model, so use
+#. the values mainly for before/after comparisons with an unchanged camera position.
+msgid "video.rearHint"
+msgstr ""
+"Positiv = rechte Seite tiefer bzw. nach rechts verschoben. Die Hüftpunkte schätzt das Posen-Modell. Nutze "
+"die Werte daher vor allem für Vorher/Nachher-Vergleiche bei unveränderter Kameraposition."
+
+#. Pelvis
+msgid "angle.pelvis"
+msgstr "Becken"
+
+#. Shoulders
+msgid "angle.shoulders"
+msgstr "Schultern"
+
+#. Hip shift
+msgid "angle.sway"
+msgstr "Hüftverschiebung"
+
+#. % of hip width
+msgid "unit.hipWidth"
+msgstr "% der Hüftbreite"
+
+#. 0 % = right leg at the bottom. Mean of all pedal strokes.
+msgid "compare.profileHintRear"
+msgstr "0 % = rechtes Bein unten. Mittelwert aller Umdrehungen."
+
+#. Hip movement (view from behind)
+msgid "report.rear"
+msgstr "Hüftbewegung (Ansicht von hinten)"
+
+#. Mean values over all recorded pedal strokes, measured by video analysis from behind. They show the change
+#. between two recordings and are not a medical diagnosis.
+msgid "report.rearNote"
+msgstr ""
+"Mittelwerte über alle erfassten Kurbelumdrehungen, gemessen per Videoanalyse von hinten. Sie zeigen die "
+"Veränderung zwischen zwei Aufnahmen und sind keine medizinische Diagnose."
+
+#. Pelvic tilt
+msgid "report.pelvisTilt"
+msgstr "Beckenneigung"
+
+#. Pelvic tilt range
+msgid "config.metric.pelvis_range"
+msgstr "Beckenkippung gesamt"
+
+#. Difference between the largest tilt to the left and to the right per pedal stroke
+msgid "config.metric.pelvis_range.help"
+msgstr "Unterschied zwischen größter Neigung nach links und rechts je Kurbelumdrehung"
+
+#. Pelvic obliquity (mean)
+msgid "config.metric.pelvis_mean"
+msgstr "Beckenschiefstand (Mittel)"
+
+#. Mean tilt of the hip line; positive = right side lower
+msgid "config.metric.pelvis_mean.help"
+msgstr "Mittlere Neigung der Hüftlinie; positiv = rechte Seite tiefer"
+
+#. Pelvic drop left
+msgid "config.metric.pelvis_drop_left"
+msgstr "Becken-Absinken links"
+
+#. Largest tilt to the left per pedal stroke
+msgid "config.metric.pelvis_drop_left.help"
+msgstr "Größte Neigung nach links je Kurbelumdrehung"
+
+#. Pelvic drop right
+msgid "config.metric.pelvis_drop_right"
+msgstr "Becken-Absinken rechts"
+
+#. Largest tilt to the right per pedal stroke
+msgid "config.metric.pelvis_drop_right.help"
+msgstr "Größte Neigung nach rechts je Kurbelumdrehung"
+
+#. Sideways hip movement
+msgid "config.metric.pelvis_sway"
+msgstr "Seitliche Hüftbewegung"
+
+#. Sideways movement of the hip centre per pedal stroke, in % of the hip width
+msgid "config.metric.pelvis_sway.help"
+msgstr "Seitliche Bewegung der Hüftmitte je Kurbelumdrehung, in % der Hüftbreite"
+
+#. Shoulder tilt range
+msgid "config.metric.shoulders_range"
+msgstr "Schulterkippung gesamt"
+
+#. Difference between the largest shoulder tilt to the left and to the right
+msgid "config.metric.shoulders_range.help"
+msgstr "Unterschied zwischen größter Schulterneigung nach links und rechts"
+
+#. The customer has declined or withdrawn the storage of personal data
+msgid "error.consent_base_declined"
+msgstr "Die Speicherung persönlicher Daten wurde abgelehnt oder widerrufen"
+
+#. The customer has not consented to measurements
+msgid "error.consent_smartfit_declined"
+msgstr "Es liegt keine Einwilligung zur Vermessung vor"
+
+#. The customer has not consented to video recordings
+msgid "error.consent_video_declined"
+msgstr "Es liegt keine Einwilligung zu Videoaufnahmen vor"
+
+#. The other points require consent to personal data
+msgid "error.consent_base"
+msgstr "Die weiteren Punkte setzen die Einwilligung zu den persönlichen Daten voraus"
+
+#. Please enter the name of the person giving consent
+msgid "error.consent_name"
+msgstr "Bitte den Namen der einwilligenden Person angeben"
+
+#. This link is invalid or has expired. Please ask for a new one.
+msgid "error.consent_link"
+msgstr "Dieser Link ist ungültig oder abgelaufen. Bitte lassen Sie sich einen neuen senden."
+
+#. The wording has been changed in the meantime. Please reload the page and read it again.
+msgid "error.consent_changed"
+msgstr ""
+"Der Text wurde zwischenzeitlich geändert. Bitte laden Sie die Seite neu und lesen Sie ihn noch einmal."
+
+#. Please enter shop name, address and a contact in the settings first – the consent form must name them
+msgid "error.privacy_incomplete"
+msgstr ""
+"Bitte zuerst Shop-Name, Adresse und einen Kontakt in den Einstellungen eintragen – das Einwilligungsformular"
+" muss sie nennen"
+
+#. Please enter the address of the app under Settings → Data protection first
+msgid "error.public_url_missing"
+msgstr "Bitte zuerst die Adresse der App unter Einstellungen → Datenschutz eintragen"
+
+#. The customer has no email address
+msgid "error.customer_email_missing"
+msgstr "Beim Kunden ist keine E-Mail-Adresse hinterlegt"
+
+#. E-mail sending is not set up
+msgid "error.mail_not_configured"
+msgstr "Der E-Mail-Versand ist nicht eingerichtet"
+
+#. The e-mail could not be sent: {detail}
+msgid "error.mail_failed"
+msgstr "Die E-Mail konnte nicht gesendet werden: {detail}"
+
+#. Invalid address (e.g. bikefit.example.com)
+msgid "error.url_invalid"
+msgstr "Ungültige Adresse (z. B. bikefit.example.com)"
+
+#. Not all files could be deleted. Please try again.
+msgid "error.delete_incomplete"
+msgstr "Es konnten nicht alle Dateien gelöscht werden. Bitte noch einmal versuchen."

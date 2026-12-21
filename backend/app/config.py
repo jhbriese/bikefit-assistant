@@ -70,6 +70,28 @@ def write_json(name: str, data: dict) -> None:
             _settings_cache = None
 
 
+def secret(name: str) -> str:
+    """Value from ``secrets.json`` (never returned by the API)."""
+    try:
+        return json.loads((CONFIG_DIR / "secrets.json").read_text(encoding="utf-8")).get(name, "")
+    except (OSError, ValueError):
+        return ""
+
+
+def write_secret(name: str, value: str) -> None:
+    path = CONFIG_DIR / "secrets.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    data[name] = value
+    tmp = path.with_suffix(".tmp")
+    tmp.unlink(missing_ok=True)
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as fh:
+        json.dump(data, fh)
+    tmp.replace(path)
+
+
 def settings() -> dict:
     global _settings_cache
     with _lock:
@@ -99,6 +121,9 @@ def metrics_config(default: bool = False) -> dict:
     data = _load_json("metrics.json", default)
     if not data.get("profiles"):
         data["profiles"] = _load_json("metrics.json", default=True)["profiles"]
-    for m in data.get("metrics", []):
+    for m in data.setdefault("metrics", []):
         m.pop("target", None)
+    # metrics added by newer versions
+    known = {m["key"] for m in data["metrics"]}
+    data["metrics"] += [m for m in _load_json("metrics.json", default=True)["metrics"] if m["key"] not in known]
     return data

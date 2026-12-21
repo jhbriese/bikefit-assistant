@@ -13,6 +13,8 @@ from . import auth, config, db, i18n, migrations, worker
 from .api.admin_routes import CSS_FILES
 from .api.admin_routes import router as admin_router
 from .api.i18n_routes import router as i18n_router
+from .api import privacy_routes
+from .privacy import erase
 from .api.auth_routes import router as auth_router
 from .api import display_routes
 from .api.routes import router as data_router
@@ -36,6 +38,7 @@ logging.getLogger("uvicorn.access").addFilter(_SkipHealthz())
 async def lifespan(_app: FastAPI):
     db.init()
     migrations.run()
+    erase.purge_trash()
     auth.bootstrap_admin()
     worker.start()
     yield
@@ -46,6 +49,9 @@ app.middleware("http")(i18n.lang_middleware)
 app.include_router(auth_router)
 app.include_router(admin_router)   # administrators only
 app.include_router(i18n_router)
+app.include_router(privacy_routes.public_router)   # customers with their personal consent link
+app.include_router(privacy_routes.router)
+app.include_router(privacy_routes.admin_router)
 app.include_router(display_routes.display_router)   # display PC (API key)
 app.include_router(display_routes.control_router)
 app.include_router(display_routes.admin_router)

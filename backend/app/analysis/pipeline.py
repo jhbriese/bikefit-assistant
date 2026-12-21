@@ -19,8 +19,8 @@ import numpy as np
 from .. import config, db
 from ..pose.base import KEYPOINTS
 from . import angles as A
-from . import corrections, media
-from .render import draw_overlay
+from . import corrections, media, rear
+from .render import draw_overlay, draw_rear_overlay
 
 log = logging.getLogger(__name__)
 
@@ -105,16 +105,27 @@ def analyze(video_id: int) -> dict:
     fps, w, h = row["fps"], row["width"], row["height"]
     min_vis = float(config.settings().get("pose", {}).get("min_visibility", 0.5))
 
-    auto_side = A.detect_side(raw)
-    side = row.get("side_override") or auto_side
-    lm = A.smooth_landmarks(raw.astype(np.float64), fps, min_vis)
     corr = corrections.load(d)
-    lm = corrections.apply(lm, corr)
-    ang = A.compute_angles(lm, w, h, side)
-    cycles = A.detect_cycles(ang["knee"], fps)
-    summary = A.summarize(ang, cycles, fps)
-    profiles = A.cycle_profiles(ang, cycles)
-    rep = A.representative_frame(ang, cycles)
+    extra = {}
+    if row["view"] == "rear":
+        auto_side = side = None   # both sides are visible
+        lm = corrections.apply(A.smooth_landmarks(rear.fix_sides(raw).astype(np.float64), fps, min_vis), corr)
+        ref = rear.reference(lm, w)
+        ang = rear.compute_curves(lm, w, h, ref)
+        cycles = rear.cycles(lm, h, ref, fps)
+        summary = rear.summarize(ang, cycles, fps)
+        profiles = A.cycle_profiles(ang, cycles, keys=rear.CURVES)
+        rep = rear.representative_frame(ang, cycles)
+        extra["reference"] = ref
+    else:
+        auto_side = A.detect_side(raw)
+        side = row.get("side_override") or auto_side
+        lm = corrections.apply(A.smooth_landmarks(raw.astype(np.float64), fps, min_vis), corr)
+        ang = A.compute_angles(lm, w, h, side)
+        cycles = A.detect_cycles(ang["knee"], fps)
+        summary = A.summarize(ang, cycles, fps)
+        profiles = A.cycle_profiles(ang, cycles)
+        rep = A.representative_frame(ang, cycles)
     detected = float(np.mean(~np.isnan(raw[:, 0, 0]))) if len(raw) else 0.0
 
     pose_json = {
@@ -123,7 +134,7 @@ def analyze(video_id: int) -> dict:
         "frames": [_flat(f) for f in lm],
     }
     analysis = {
-        "side": side, "auto_side": auto_side, "fps": fps, "frame_count": int(len(lm)),
+        "view": row["view"], "side": side, "auto_side": auto_side, **extra, "fps": fps, "frame_count": int(len(lm)),
         "detection_rate": round(detected, 3),
         "angles": {k: A.to_json_series(v) for k, v in ang.items()},
         "cycles": cycles, "summary": summary, "profiles": profiles,
@@ -173,7 +184,8 @@ def render_frame(video_id: int, index: int, overlay: bool = True) -> Path:
         pose = json.loads((d / "pose.json").read_text(encoding="utf-8"))
         ana = json.loads((d / "analysis.json").read_text(encoding="utf-8"))
         idx = min(index, len(pose["frames"]) - 1)
-        angles = {k: ana["angles"][k][idx] for k in ("knee", "hip", "shoulder", "elbow", "ankle")}
-        bgr = draw_overlay(bgr, pose["frames"][idx], ana["side"], angles)
+        angles = {k: v[idx] for k, v in ana["angles"].items()}
+        draw = draw_rear_overlay if ana.get("view") == "rear" else draw_overlay
+        bgr = draw(bgr, pose["frames"][idx], ana["side"], angles)
     cv2.imwrite(str(out), bgr, [cv2.IMWRITE_JPEG_QUALITY, 88])
     return out

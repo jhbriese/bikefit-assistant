@@ -32,6 +32,7 @@ def slug(text: str, taken: set[str], fallback: str) -> str:
 
 def run() -> None:
     migrate_config()
+    migrate_notes()
     migrate_bike_types()
 
 
@@ -92,8 +93,8 @@ def migrate_config() -> None:
             if "label" not in p:
                 continue
             take(labels.profile_key(p["key"]), p.pop("label"))
-            if not take(labels.notes_key(p["key"]), p.pop("notes", None)) and labels.notes_key(p["key"]) in supplied:
-                p["no_notes"] = True
+            notes = _v1_text(p.get("notes"))
+            p["notes"] = notes.get("en") or notes.get("de") or ""
 
     # texts first: if something fails, the old files are still complete
     for lang, entries in texts.items():
@@ -102,6 +103,26 @@ def migrate_config() -> None:
     config.write_json("measurements.json", measurements)
     config.write_json("metrics.json", metrics)
     log.info("Names from the config files moved to the language packs (old files: %s)", backup)
+
+
+def migrate_notes() -> None:
+    """Version 1.1 kept the remarks of bike types in the language packs. They are one text per
+    bike type now: the customised one if there is any, otherwise the supplied one."""
+    metrics = config.metrics_config()
+    if all("notes" in p for p in metrics["profiles"]):
+        return
+    supplied = {p["key"]: p.get("notes", "") for p in config.metrics_config(default=True)["profiles"]}
+    codes = list(dict.fromkeys(["en", i18n.default_lang(), *(x["code"] for x in i18n.languages())]))
+    for p in metrics["profiles"]:
+        key = f"config.profile.{p['key']}.notes"
+        own = next((i18n.custom(c)[key] for c in codes if key in i18n.custom(c)), None)
+        text = "" if p.pop("no_notes", False) else own or supplied.get(p["key"], "")
+        p.setdefault("notes", text)
+    config.write_json("metrics.json", metrics)
+    for code in codes:
+        old = [k for k in i18n.custom(code) if k.startswith("config.profile.") and k.endswith(".notes")]
+        if old:
+            i18n.set_texts(code, dict.fromkeys(old, ""))
 
 
 def migrate_bike_types() -> None:

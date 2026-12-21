@@ -1,10 +1,29 @@
 // Building blocks shared by the single, comparison and report views.
 import { t } from "../i18n.js";
 import { profileFor } from "../bike.js";
-import { fmt, h, rate } from "../ui.js";
+import { formatAngle } from "../overlay.js";
+import { clear, fmt, h, rate } from "../ui.js";
 
-/** Angles shown live during playback. */
-export const LIVE_ANGLES = ["knee", "hip", "shoulder", "elbow", "ankle", "torso"];
+/** Angles shown live during playback, depending on the camera view. */
+export const liveAngles = (analysis) => (analysis.view === "rear"
+  ? ["pelvis", "shoulders", "sway"] : ["knee", "hip", "shoulder", "elbow", "ankle", "torso"]);
+
+/** Compact list of the live angles of a player. */
+export function miniAngles(player, colors) {
+  const el = h("div.mini-angles");
+  player.onFrame((f) => {
+    const a = player.anglesAt(f);
+    clear(el, liveAngles(player.analysis).map((k) => h("span", { style: { "--c": colors[k] }, title: angleHint(k) },
+      `${t(`angle.${k}`)} `, h("b", formatAngle(k, a[k])))));
+  });
+  return el;
+}
+
+/** Explanation of an angle (tooltip) */
+export const angleHint = (key) => (key === "sway" ? t("unit.hipWidth") : null);
+
+/** Curves of the rear view are small, "sway" is a percentage. */
+export const chartOptions = (key) => ({ fine: ["pelvis", "shoulders", "sway"].includes(key), unit: key === "sway" ? " %" : "°" });
 
 /** Visible metrics with the target ranges of a fitting's bike type (profile). */
 export function visibleMetrics(cfg, bikeType) {
@@ -18,7 +37,7 @@ export function profileNote(cfg, bikeType) {
   return p ? h("p.muted.small.profile-note", t("metrics.profile", { name: p.label })) : null;
 }
 
-export const metricUnit = (m) => (m.key === "cadence" ? ` ${t("unit.rpm")}` : "°");
+export const metricUnit = (m) => (m.key === "cadence" ? ` ${t("unit.rpm")}` : m.key === "pelvis_sway" ? " %" : "°");
 
 /** Control bar for one or more players (in sync). */
 export function controlBar(players, { extra = [], onSync } = {}) {
