@@ -453,6 +453,15 @@ msgstr ""
 msgid "measure.confirmOverwrite"
 msgstr "Overwrite existing “after” values?"
 
+msgid "geo.title"
+msgstr "Measuring points of the seat position"
+
+msgid "geo.hint"
+msgstr "Drawn to scale from the SMARTfit values (after, otherwise before); missing values are replaced by typical ones."
+
+msgid "geo.before"
+msgstr "Dashed: position before the fitting"
+
 msgid "videos.label"
 msgstr "Label"
 

@@ -26,6 +26,7 @@
 .report .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .report .steps { padding-left: 1.3rem; }
 .report .steps li { margin-bottom: .3rem; }
+.report-geo { --text: #1b1f27; --surface: #fff; margin-top: .8rem; }
 .report-foot { margin-top: 2rem; padding-top: .8rem; border-top: 1px solid var(--border); font-size: .8rem; color: var(--muted); text-align: center; }
 
 @media (max-width: 700px) {

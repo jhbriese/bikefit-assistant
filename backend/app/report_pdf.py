@@ -10,7 +10,7 @@ import re
 from fpdf import FPDF
 from PIL import Image
 
-from . import config, i18n
+from . import config, geometry, i18n
 from .analysis import pipeline
 from .privacy.document import FONTS, _logo, day
 
@@ -18,8 +18,17 @@ log = logging.getLogger(__name__)
 
 MARGIN = 14
 WIDTH = 210 - 2 * MARGIN
-COLORS = {"accent": "#0f9d8f", "accent-soft": "#e3f4f2", "ok": "#16a34a", "low": "#d97706", "high": "#dc2626",
+COLORS = {"accent-ink": "#ffffff", "accent": "#0f9d8f", "accent-soft": "#e3f4f2", "ok": "#16a34a", "low": "#d97706", "high": "#dc2626",
           "v1": "#8a94a6", "v2": "#0f9d8f", "muted": "#6b7280", "border": "#e2e5ea", "surface-2": "#f8f9fb"}
+
+
+INK = (27, 31, 39)
+GEO_W = 92   # width of the drawing in the report (mm)
+# geometry drawing: class → (colour, line width in mm of the bike, opacity, dashes); as .geo in app.css
+GEO_STYLE = {"wheel": ("muted", 7, .45, None), "rim": ("muted", 3, .35, None), "hub": ("muted", 3, .35, None),
+             "frame": ("muted", 14, .55, None), "fork": ("muted", 14, .55, None), "post": ("muted", 11, .55, None),
+             "part": ("text", 13, .8, None), "ghost": ("v1", 6, 1, (14, 12)), "dim": ("accent", 6, 1, None),
+             "guide": ("accent", 3, .8, (3, 10))}
 
 
 def colors() -> dict[str, tuple[int, int, int]]:
@@ -34,6 +43,59 @@ def colors() -> dict[str, tuple[int, int, int]]:
             if name in out:
                 out[name] = value
     return {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in out.items()}
+
+
+def drawing(pdf: FPDF, sc: dict, x: float, y: float, w: float, col: dict) -> float:
+    """Draw a geometry scene (geometry.scene) with its top left corner at x, y; returns the height."""
+    bx, by, bw, bh = sc["box"]
+    k = w / bw
+    pos = lambda p: (x + (p[0] - bx) * k, y + (by + bh - p[1]) * k)   # noqa: E731
+    # on white paper: transparency mixed with white; dark lines regardless of the theme's text colour
+    mix = lambda c, a: tuple(round(v * a + 255 * (1 - a)) for v in (INK if c == "text" else col[c]))   # noqa: E731
+
+    def stroke(cls):
+        c, width, alpha, dash = GEO_STYLE[cls]
+        pdf.set_draw_color(*mix(c, alpha))
+        pdf.set_line_width(width * k)
+        pdf.set_dash_pattern(*(d * k for d in dash) if dash else ())
+
+    def circle(c, r, style):
+        cx, cy = pos(c)
+        pdf.ellipse(cx - r * k, cy - r * k, 2 * r * k, 2 * r * k, style=style)
+
+    for it in sc["items"]:
+        cls = it.get("cls")
+        if it["t"] == "line":
+            stroke(cls)
+            pdf.line(*pos(it["a"]), *pos(it["b"]))
+        elif it["t"] == "poly":
+            stroke(cls)
+            pdf.polyline([pos(p) for p in it["pts"]])
+        elif cls == "grip":
+            pdf.set_fill_color(*mix("text", .8))
+            circle(it["c"], it["r"], "F")
+        elif cls == "point":
+            pdf.set_dash_pattern()
+            pdf.set_fill_color(*col["accent"])
+            pdf.set_draw_color(255)
+            pdf.set_line_width(4 * k)
+            circle(it["c"], it["r"], "DF")
+        elif it["t"] == "badge":
+            pdf.set_dash_pattern()
+            pdf.set_fill_color(*col["accent"])
+            pdf.set_draw_color(255)
+            pdf.set_line_width(5 * k)
+            circle(it["c"], it["r"], "DF")
+            cx, cy = pos(it["c"])
+            pdf.set_font("D", "B", 34 * k * 72 / 25.4)
+            pdf.set_text_color(*col["accent-ink"])
+            pdf.set_xy(cx - it["r"] * k, cy - it["r"] * k)
+            pdf.cell(2 * it["r"] * k, 2 * it["r"] * k, str(it["n"]), align="C")
+        else:
+            stroke(cls)
+            circle(it["c"], it["r"], "D")
+    pdf.set_dash_pattern()
+    return bh * k
 
 
 class Report(FPDF):
@@ -353,6 +415,48 @@ def create(data: dict, lang: str) -> bytes:
         n = parse(v)
         return str(v) if n is None else f"{num(n, 0 if n == int(n) else 1)} {unit}".strip()
 
+    def geo(sc, dashed):
+        """Drawing of the seat position with the explanation of the measuring points (like SMARTfit)."""
+        w = GEO_W
+        hgt = sc["box"][3] * w / sc["box"][2]
+        top = pdf.get_y() + 1
+        drawing(pdf, sc, MARGIN, top, w, col)
+        fields = {fl["key"]: fl for g in cfg["measurements"]["groups"] for fl in g["fields"]}
+        x, lw = MARGIN + w + 8, WIDTH - w - 8
+        pdf.set_xy(x, top + 2)
+        pdf.set_font("D", "B", 9.5)
+        color(30)
+        pdf.cell(lw, 6, tr("geo.title"), new_x="LEFT", new_y="NEXT")
+        pdf.ln(1)
+        for n, key in enumerate(geometry.FIELDS, 1):
+            if key not in fields:
+                continue
+            m = re.match(r"^(.*?)\s*\((.*)\)\s*$", fields[key]["label"])
+            name, expl = (m[1], m[2]) if m else (fields[key]["label"], "")
+            y = pdf.get_y()
+            pdf.set_fill_color(*col["accent"])
+            pdf.ellipse(x, y + 0.4, 4.2, 4.2, style="F")
+            pdf.set_font("D", "B", 7)
+            color("accent-ink")
+            pdf.set_xy(x, y + 0.4)
+            pdf.cell(4.2, 4.2, str(n), align="C")
+            pdf.set_xy(x + 6.5, y)
+            pdf.set_font("D", "B", 8.5)
+            color(30)
+            pdf.cell(lw - 6.5, 5, name, new_x="LEFT", new_y="NEXT")
+            if expl:
+                pdf.set_font("D", "", 7.5)
+                color("muted")
+                pdf.multi_cell(lw - 6.5, 3.6, expl, new_x="LEFT", new_y="NEXT")
+            pdf.set_x(x)
+            pdf.ln(1.8)
+        if dashed:
+            pdf.set_x(x)
+            pdf.set_font("D", "", 7.5)
+            color("muted")
+            pdf.multi_cell(lw, 3.6, tr("geo.before"), new_x="LEFT", new_y="NEXT")
+        pdf.set_y(max(pdf.get_y(), top + hgt) + 3)
+
     rows = []
     for g in cfg["measurements"]["groups"]:
         for fl in g["fields"]:
@@ -361,10 +465,14 @@ def create(data: dict, lang: str) -> bytes:
             a, b = parse(mb.get(fl["key"])), parse(ma.get(fl["key"]))
             d = b - a if a is not None and b is not None else None
             delta = "" if d is None else "–" if d == 0 else f"{'+' if d > 0 else ''}{num(d, 0 if d == int(d) else 1)} {fl['unit']}".strip()
-            rows.append([fl["label"], fmt_m(mb.get(fl["key"]), fl["unit"]), fmt_m(ma.get(fl["key"]), fl["unit"]),
+            n = geometry.FIELDS.index(fl["key"]) + 1 if fl["key"] in geometry.FIELDS else 0
+            rows.append([f"{'①②③④'[n - 1]} {fl['label']}" if n else fl["label"], fmt_m(mb.get(fl["key"]), fl["unit"]), fmt_m(ma.get(fl["key"]), fl["unit"]),
                          (delta, "accent" if d else 30, bool(d))])
     if rows:
-        heading(tr("report.measurements"), 30)
+        sc = geometry.scene(mb, ma) if geometry.values(mb) or geometry.values(ma) else None
+        heading(tr("report.measurements"), 30 + (GEO_W * sc["box"][3] / sc["box"][2] if sc else 0))
+        if sc:
+            geo(sc, bool(geometry.values(mb) and geometry.values(ma)))
         table([tr("measure.field"), tr("common.before"), tr("common.after"), tr("report.change")], rows, [WIDTH - 3 * 30, 30, 30, 30])
 
     # the same adjustment filmed from both sides is listed once

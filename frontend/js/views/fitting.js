@@ -2,6 +2,7 @@
 import { api } from "../api.js";
 import { t } from "../i18n.js";
 import { bikeProfiles, bikeTypeLabel } from "../bike.js";
+import { GEO_KEYS, geoLegend, geoNum, geoPicture } from "../geometry.js";
 import { clear, confirmDialog, debounce, fmt, formFields, h, parseNum, statusText, toast } from "../ui.js";
 
 const PAYLOAD_KEYS = ["date", "fitter", "bike_brand", "bike_model", "bike_size", "bike_type",
@@ -62,6 +63,7 @@ export async function fittingView(app, id) {
         state[which] = { ...state[which], [field.key]: e.target.value };
         deltas[field.key].textContent = delta(field.key);
         set(which, state[which]);
+        if (GEO_KEYS.includes(field.key)) drawGeometry();
       },
     });
     return h("table.measure",
@@ -69,7 +71,7 @@ export async function fittingView(app, id) {
       cfg.measurements.groups.map((g) => h("tbody",
         h("tr.group", h("th", { colSpan: 4 }, g.label)),
         g.fields.map((fl) => h("tr",
-          h("td", fl.label, fl.unit ? h("small", ` (${fl.unit})`) : ""),
+          h("td", geoNum(fl.key), fl.label, fl.unit ? h("small", ` (${fl.unit})`) : ""),
           h("td", input("measurements_before", fl)),
           h("td", input("measurements_after", fl)),
           h("td.delta", (deltas[fl.key] = h("span", fl.type === "text" ? "" : delta(fl.key)))))))));
@@ -80,7 +82,19 @@ export async function fittingView(app, id) {
     if (hasAfter && !(await confirmDialog(t("measure.confirmOverwrite"), t("common.overwrite")))) return;
     set("measurements_after", { ...state.measurements_before });
     clear(measureBox, measurementTable());
+    drawGeometry();
   };
+
+  // drawing of the seat position, updated while typing
+  const geoPic = geoPicture("");
+  const drawGeometry = debounce(async () => {
+    try {
+      const r = await api.post("/api/geometry", { before: state.measurements_before, after: state.measurements_after });
+      geoPic.innerHTML = r.svg;
+    } catch { /* the drawing is only an aid */ }
+  }, 300);
+  drawGeometry();
+  drawGeometry.flush();
 
   // ------------------------------------------------------------ videos
   const grid = h("div.video-grid");
@@ -226,6 +240,9 @@ export async function fittingView(app, id) {
         h("h2", h("span.sec-num", "2"), t("fitting.secMeasure")),
         h("button.btn.small", { onclick: copyBefore, disabled: !allowed("smartfit") }, t("measure.copy"))),
       !allowed("smartfit") && h("div.notice", t("consent.noSmartfit")),
+      h("div.geo-box",
+        geoPic,
+        h("div", h("h3", t("geo.title")), geoLegend(cfg, true), h("p.small.muted", t("geo.hint")))),
       h("p.muted", t("measure.hint")),
       measureBox),
 

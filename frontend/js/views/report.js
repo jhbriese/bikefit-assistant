@@ -3,6 +3,7 @@ import { api } from "../api.js";
 import { lineChart } from "../chart.js";
 import { getLang, t } from "../i18n.js";
 import { bikeTypeLabel } from "../bike.js";
+import { GEO_KEYS, geoLegend, geoNum, geoPicture } from "../geometry.js";
 import { clear, dialog, fmt, h, parseNum, rate, toast } from "../ui.js";
 import { fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
 import { chartOptions, metricUnit, visibleMetrics } from "./shared.js";
@@ -24,7 +25,7 @@ export async function reportView(app, id) {
       const a = parseNum(mb[fl.key]), b = parseNum(ma[fl.key]);
       const d = a != null && b != null ? b - a : null;
       return h("tr",
-        h("td", fl.label),
+        h("td", geoNum(fl.key), fl.label),
         h("td.num", fmtM(mb[fl.key], fl.unit)),
         h("td.num", fmtM(ma[fl.key], fl.unit)),
         h(`td.num.delta${d ? ".changed" : ""}`, d == null ? "" : d === 0 ? "–" : `${d > 0 ? "+" : ""}${fmt.num(d, Number.isInteger(d) ? 0 : 1)} ${fl.unit}`));
@@ -116,6 +117,8 @@ export async function reportView(app, id) {
 
     measureRows.length > 0 && h("section",
       h("h2", t("report.measurements")),
+      r.geometry && h("div.geo-box.report-geo", geoPicture(r.geometry),
+        h("div", h("h3", t("geo.title")), geoLegend(cfg, GEO_KEYS.some((k) => mb[k]) && GEO_KEYS.some((k) => ma[k])))),
       h("table.report-table",
         h("thead", h("tr", h("th", t("measure.field")), h("th.num", t("common.before")), h("th.num", t("common.after")), h("th.num", t("report.change")))),
         h("tbody", measureRows))),

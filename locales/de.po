@@ -602,6 +602,18 @@ msgstr "Vorher: Vermessung zu Beginn. Nachher: Vermessung nach dem Fitting. Δ w
 msgid "measure.confirmOverwrite"
 msgstr "Vorhandene Nachher-Werte überschreiben?"
 
+#. Measuring points of the seat position
+msgid "geo.title"
+msgstr "Messpunkte der Sitzposition"
+
+#. Drawn to scale from the SMARTfit values (after, otherwise before); missing values are replaced by typical ones.
+msgid "geo.hint"
+msgstr "Maßstäblich aus den SMARTfit-Werten (Nachher, sonst Vorher); fehlende Werte werden durch typische ersetzt."
+
+#. Dashed: position before the fitting
+msgid "geo.before"
+msgstr "Gestrichelt: Position vor dem Fitting"
+
 #. Label
 msgid "videos.label"
 msgstr "Bezeichnung"

@@ -83,9 +83,17 @@ class ReportTests(unittest.TestCase):
         self.assertIn("bike_fitting_bericht_erika_mustermann_", res.headers["content-disposition"])
         text = self.text_of(res.content)
         for part in ("Bike-Fitting Bericht", "Rennrad (Endurance) · Roadster 7", "Erika Mustermann", "Roadster 7", "Knieschmerzen vorne", "168 cm", "79,5 cm",
-                     "142°", "147°", "+5°", "4,2°", "Sitzhöhe", "+8 mm", "Prolog", "Sattel +5 mm", "Sattel 5 mm höher."):
+                     "142°", "147°", "+5°", "4,2°", "Sitzhöhe", "+8 mm", "Prolog", "Sattel +5 mm", "Sattel 5 mm höher.",
+                     "Messpunkte der Sitzposition", "Tretlager – Sattelmitte horizontal"):
             self.assertIn(part, text)
-        self.assertFalse(self.ok(self.api.get(f"/api/fittings/{self.fid}/report"))["mail"])
+        r = self.ok(self.api.get(f"/api/fittings/{self.fid}/report"))
+        self.assertFalse(r["mail"])
+        self.assertTrue(r["geometry"].startswith("<svg"))
+
+    def test_no_drawing_without_smartfit_values(self):
+        self.ok(self.api.put(f"/api/fittings/{self.fid}", json={"measurements_before": {"saddle_model": "Prolog"}, "measurements_after": {}}))
+        self.assertIsNone(self.ok(self.api.get(f"/api/fittings/{self.fid}/report"))["geometry"])
+        self.assertNotIn("Messpunkte", self.text_of(self.api.get(f"/api/fittings/{self.fid}/report.pdf").content))
 
     def test_pdf_english(self):
         text = self.text_of(self.api.get(f"/api/fittings/{self.fid}/report.pdf", headers={"X-Lang": "en"}).content)
