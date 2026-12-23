@@ -22,7 +22,7 @@ CUSTOMER_FIELDS = {
     "first_name": "customer.firstName", "last_name": "customer.lastName", "email": "customer.email",
     "phone": "customer.phone", "birth_year": "customer.birthYear", "height_cm": "customer.height",
     "inseam_cm": "customer.inseam", "weight_kg": "customer.weight",
-    "sternum_height_cm": "customer.sternum", "arm_length_cm": "customer.arm", "hip_height_cm": "customer.hip", "knee_height_cm": "customer.knee", "ankle_height_cm": "customer.ankle",
+    "sternum_height_cm": "customer.sternum", "arm_length_cm": "customer.arm", "lower_leg_cm": "customer.lowerLeg", "hip_height_cm": "customer.hip", "knee_height_cm": "customer.knee", "ankle_height_cm": "customer.ankle",
     "upper_arm_cm": "customer.upperArm", "forearm_cm": "customer.forearm", "shoulder_width_cm": "customer.shoulderWidth", "sit_bone_mm": "customer.sitBone",
     "notes": "customer.notes", "created_at": "export.created",
 }

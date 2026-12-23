@@ -123,7 +123,7 @@ CREATE TABLE IF NOT EXISTS displays (
 """
 
 # Body measurements taken with SMARTfit (body height, inseam and weight are part of the personal data)
-BODY_FIELDS = ("sternum_height_cm", "arm_length_cm", "hip_height_cm", "knee_height_cm", "ankle_height_cm",
+BODY_FIELDS = ("sternum_height_cm", "arm_length_cm", "lower_leg_cm", "hip_height_cm", "knee_height_cm", "ankle_height_cm",
                "upper_arm_cm", "forearm_cm", "shoulder_width_cm", "sit_bone_mm")
 # Columns added after version 1.0: (table, column, definition)
 NEW_COLUMNS = [("videos", "view", "TEXT NOT NULL DEFAULT 'side'"), ("consents", "mailed_to", "TEXT NOT NULL DEFAULT ''"),

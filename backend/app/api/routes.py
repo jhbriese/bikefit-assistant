@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from .. import auth, config, db, i18n, labels, worker
+from .. import auth, config, db, i18n, labels, smartfit, worker
 from ..analysis import corrections, pipeline
 from ..privacy import consent, erase
 
@@ -35,6 +35,7 @@ def get_config():
         "shop": s.get("shop", {}),
         "language": i18n.default_lang(),
         "pose_model": s.get("pose", {}).get("model", "full"),
+        "extended_body": bool(s.get("fitting", {}).get("extended_body")),
         "measurements": labels.measurements(),
         "metrics": labels.metrics(),
     }
@@ -53,6 +54,7 @@ class CustomerIn(BaseModel):
     weight_kg: Optional[float] = None
     sternum_height_cm: Optional[float] = None
     arm_length_cm: Optional[float] = None
+    lower_leg_cm: Optional[float] = None
     hip_height_cm: Optional[float] = None
     knee_height_cm: Optional[float] = None
     ankle_height_cm: Optional[float] = None
@@ -168,6 +170,83 @@ def delete_fitting(fid: int):
     _get("fittings", fid)
     erase.fitting(fid)
     return {"ok": True}
+
+
+# --------------------------------------------------------------------------- SMARTfit report import
+
+IMPORT_FIELDS = ("first_name", "last_name", "birth_year", "height_cm", "weight_kg", "inseam_cm", *db.BODY_FIELDS)
+
+
+@router.post("/smartfit/parse")
+def parse_smartfit(file: UploadFile = File(...)):
+    """Read the values of a SMARTfit report for the preview. Nothing is stored."""
+    pdf = file.file.read(smartfit.MAX_SIZE + 1)
+    if len(pdf) > smartfit.MAX_SIZE:
+        raise i18n.error(413, "error.smartfit_too_large")
+    try:
+        data = smartfit.parse(pdf, file.filename or "")
+    except smartfit.ReportError:
+        raise i18n.error(400, "error.smartfit_unreadable")
+    f, c = data["fitting"], data["customer"]
+    f["bike_type"] = _bike_type(f["bike_profile"])
+    f["notes"] = _import_notes(f)
+    data["matches"] = db.fetch_all(
+        """SELECT id, first_name, last_name, birth_year, email FROM customers
+           WHERE first_name = ? COLLATE NOCASE AND last_name = ? COLLATE NOCASE
+           ORDER BY (birth_year IS ?) DESC, id DESC""",
+        (c.get("first_name", ""), c.get("last_name", ""), c.get("birth_year"))) if c.get("last_name") else []
+    return data
+
+
+def _bike_type(profile: str) -> str:
+    """Bike type of the shop with the name of the SMARTfit profile (in any language), "" if none fits."""
+    wanted = profile.strip().casefold()
+    if not wanted:
+        return ""
+    names = [(p["key"], i18n.texts(lang["code"]).get(labels.profile_key(p["key"]), "").casefold())
+             for p in config.metrics_config()["profiles"] for lang in i18n.languages()]
+    for test in (lambda n: n == wanted, lambda n: n.startswith(wanted), lambda n: wanted in n):
+        if hit := next((k for k, n in names if n and test(n)), None):
+            return hit
+    return ""
+
+
+def _import_notes(f: dict) -> str:
+    fields = {fl["key"]: fl for g in labels.measurements()["groups"] for fl in g["fields"]}
+    short = lambda label: label.split(" (")[0]   # without the explanation in brackets
+    rec = " · ".join(f"{short(fields[k]['label'])} {v} {fields[k]['unit']}".strip()
+                     for k, v in f["recommended"].items() if k in fields)
+    text = i18n.tr("smartfit.notesReport", advisor=f["advisor"] or "–")
+    return f"{text}\n{i18n.tr('smartfit.notesRecommendation', values=rec)}" if rec else text
+
+
+class SmartfitImportIn(BaseModel):
+    customer_id: Optional[int] = None   # None: new customer
+    customer: CustomerIn
+    fitting: FittingIn
+
+
+@router.post("/smartfit/import")
+def import_smartfit(data: SmartfitImportIn, user=Depends(auth.require_user)):
+    """Create the fitting from a SMARTfit report, for a new or an existing customer.
+
+    For an existing customer only the supplied name/body values are changed (the interface
+    sends those the user chose to take over); contact data and remarks stay as they are."""
+    values = {k: v for k, v in data.customer.model_dump(exclude_unset=True).items() if k in IMPORT_FIELDS}
+    measured = any(values.get(k) is not None for k in db.BODY_FIELDS) or any(
+        v not in (None, "") for part in (data.fitting.measurements_before, data.fitting.measurements_after) for v in part.values())
+    cid = data.customer_id
+    if cid is not None:
+        _get("customers", cid)
+        consent.require(cid, "base")
+        if measured:
+            consent.require(cid, "smartfit")
+        db.update("customers", cid, values)
+    else:
+        if not (values.get("first_name", "") + values.get("last_name", "")).strip():
+            raise i18n.error(400, "error.smartfit_no_name")
+        cid = db.insert("customers", {**CustomerIn(**values).model_dump(), "created_at": db.now()})
+    return create_fitting(cid, data.fitting, user)
 
 
 # --------------------------------------------------------------------------- videos

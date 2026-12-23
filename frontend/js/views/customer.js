@@ -9,7 +9,10 @@ const body = (measured, keys) => Object.entries(keys).map(([key, k]) => ({
   key, label: t(`customer.${k}`), hint: t(`customer.${k}.hint`), type: "number", disabled: !measured,
 }));
 
-const fields = (measured) => [
+const EXTENDED = { hip_height_cm: "hip", knee_height_cm: "knee", ankle_height_cm: "ankle", upper_arm_cm: "upperArm", forearm_cm: "forearm" };
+
+/** Extended points only if switched on in the settings or if values have already been entered. */
+const fields = (measured, extended) => [
   { key: "first_name", label: t("customer.firstName") },
   { key: "last_name", label: t("customer.lastName") },
   { key: "email", label: t("customer.email"), type: "email" },
@@ -19,18 +22,17 @@ const fields = (measured) => [
   { key: "height_cm", label: t("customer.height"), type: "number", hint: t("customer.height.hint") },
   { key: "weight_kg", label: t("customer.weight"), type: "number" },
   { key: "inseam_cm", label: t("customer.inseam"), type: "number", hint: t("customer.inseam.hint") },
-  ...body(measured, { sternum_height_cm: "sternum", arm_length_cm: "arm" }),
-  { heading: t("customer.bodyExtended"), hint: t("customer.bodyExtendedHint") },
-  ...body(measured, { hip_height_cm: "hip", knee_height_cm: "knee", ankle_height_cm: "ankle", upper_arm_cm: "upperArm",
-    forearm_cm: "forearm", shoulder_width_cm: "shoulderWidth", sit_bone_mm: "sitBone" }),
+  ...body(measured, { sternum_height_cm: "sternum", arm_length_cm: "arm", lower_leg_cm: "lowerLeg",
+    shoulder_width_cm: "shoulderWidth", sit_bone_mm: "sitBone" }),
+  ...(extended ? [{ heading: t("customer.bodyExtended"), hint: t("customer.bodyExtendedHint") }, ...body(measured, EXTENDED)] : []),
   { heading: t("customer.remarks") },
   { key: "notes", label: t("customer.notes"), type: "textarea", wide: true },
 ];
 
 export async function customerView(app, id) {
   const isNew = id === "new";
-  const c = isNew ? {} : await api.get(`/api/customers/${id}`);
-  const FIELDS = fields(!c.consent || c.consent.smartfit);
+  const [c, cfg] = await Promise.all([isNew ? {} : api.get(`/api/customers/${id}`), api.config()]);
+  const FIELDS = fields(!c.consent || c.consent.smartfit, cfg.extended_body || Object.keys(EXTENDED).some((k) => c[k] != null));
   const data = Object.fromEntries(FIELDS.filter((f) => f.key).map((f) => [f.key, c[f.key] ?? (f.type === "number" ? null : "")]));
 
   async function save() {
@@ -72,7 +74,9 @@ export async function customerView(app, id) {
     h("nav.crumbs", h("a", { href: "#/" }, t("nav.customers")), h("span", isNew ? t("customer.newTitle") : fmt.name(c))),
     h("div.page-head",
       h("h1", isNew ? t("customer.newTitle") : fmt.name(c)),
-      !isNew && h("button.btn.primary", { onclick: newFitting }, t("customer.startFitting"))),
+      !isNew && h("div.actions",
+        h("a.btn", { href: `#/import/${id}` }, t("smartfit.import")),
+        h("button.btn.primary", { onclick: newFitting }, t("customer.startFitting")))),
     !isNew && h("section",
       h("h2", t("customer.fittings")),
       c.fittings.length

@@ -155,7 +155,7 @@ class SettingsTests(TempConfig):
         token = i18n.current_lang.set("en")
         try:
             groups = labels.measurements()["groups"]
-            self.assertEqual(groups[0]["fields"][0]["label"], "Saddle height (BB – top of saddle)")
+            self.assertEqual(groups[0]["fields"][0]["label"], "Seat height (BB – middle of saddle)")
             self.assertEqual(labels.metrics()["profiles"][-1]["label"], "Bahnrad")   # no translation yet
             self.save(self.fitting_payload())
             self.assertEqual(i18n.custom("en"), {})   # fallback texts do not become translations
@@ -206,7 +206,7 @@ class MigrationTests(TempConfig):
         self.assertEqual(out["metrics"][0], {"key": "knee_ext", "hidden": True, "no_help": True, "label": "Knie", "help": ""})
         self.assertEqual(out["profiles"][0]["targets"], {"torso": [5, 20]})
         self.assertEqual([p["notes"] for p in out["profiles"]], ["", "x"])
-        self.assertEqual([g["key"] for g in labels.measurements()["groups"]], ["saddle", "pedale"])
+        self.assertEqual([g["key"] for g in labels.measurements()["groups"]], ["smartfit", "saddle", "pedale"])   # import fields added
         backup = json.loads((config.CONFIG_DIR / "backup-v1/measurements.json").read_text(encoding="utf-8"))
         self.assertEqual(backup, old)
         before = (config.CONFIG_DIR / "metrics.json").read_bytes()

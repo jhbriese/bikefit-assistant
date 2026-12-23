@@ -171,6 +171,122 @@ msgstr "Kunden"
 msgid "customers.new"
 msgstr "+ Neuer Kunde"
 
+#. Import SMARTfit report
+msgid "smartfit.import"
+msgstr "SMARTfit-Bericht importieren"
+
+#. Choose the fitting report saved from SMARTfit as a PDF. The values are shown here first; nothing is saved before you import them. The PDF itself is not stored.
+msgid "smartfit.intro"
+msgstr "Wähle den aus SMARTfit gespeicherten Fitting-Bericht (PDF). Die Werte werden hier zuerst angezeigt und erst beim Importieren gespeichert. Die PDF-Datei selbst wird nicht gespeichert."
+
+#. Choose PDF
+msgid "smartfit.choose"
+msgstr "PDF auswählen"
+
+#. Other file
+msgid "smartfit.otherFile"
+msgstr "Andere Datei"
+
+#. Reading the report …
+msgid "smartfit.reading"
+msgstr "Bericht wird gelesen …"
+
+#. Report: {name}
+msgid "smartfit.file"
+msgstr "Bericht: {name}"
+
+#. Customer
+msgid "smartfit.target"
+msgstr "Kunde"
+
+#. Create a new customer
+msgid "smartfit.newCustomer"
+msgstr "Neuen Kunden anlegen"
+
+#. Add to {name}
+msgid "smartfit.match"
+msgstr "Zu {name} hinzufügen"
+
+#. born {year}
+msgid "smartfit.born"
+msgstr "Jg. {year}"
+
+#. Add to another customer
+msgid "smartfit.other"
+msgstr "Zu einem anderen Kunden hinzufügen"
+
+#. A customer with this name already exists. Check whether it is the same person.
+msgid "smartfit.matchHint"
+msgstr "Es gibt schon einen Kunden mit diesem Namen. Prüfe, ob es dieselbe Person ist."
+
+#. Customer data from the report
+msgid "smartfit.values"
+msgstr "Kundendaten aus dem Bericht"
+
+#. Ticked values are taken over. Contact data and remarks of the customer stay as they are.
+msgid "smartfit.valuesHint"
+msgstr "Angehakte Werte werden übernommen. Kontaktdaten und Bemerkungen des Kunden bleiben unverändert."
+
+#. Stored
+msgid "smartfit.stored"
+msgstr "Bisher"
+
+#. Report
+msgid "smartfit.report"
+msgstr "Bericht"
+
+#. Fitting
+msgid "smartfit.fitting"
+msgstr "Fitting"
+
+#. SMARTfit profile: {name}
+msgid "smartfit.profile"
+msgstr "SMARTfit-Radprofil: {name}"
+
+#. Seat position
+msgid "smartfit.seat"
+msgstr "Sitzposition"
+
+#. The initial measurement becomes the “before” values, the final measurement the “after” values. The recommendation is added to the internal notes.
+msgid "smartfit.seatHint"
+msgstr "Die Eingangsmessung wird zu den Vorher-Werten, die Endmessung zu den Nachher-Werten. Die Empfehlung kommt in die internen Notizen."
+
+#. Initial measurement
+msgid "smartfit.before"
+msgstr "Eingangsmessung"
+
+#. Recommendation
+msgid "smartfit.recommended"
+msgstr "Empfehlung"
+
+#. Final measurement
+msgid "smartfit.after"
+msgstr "Endmessung"
+
+#. The customer has declined the SMARTfit measurements – only the bike data is taken over.
+msgid "smartfit.declined"
+msgstr "Der Kunde hat die SMARTfit-Vermessung abgelehnt – es werden nur die Fahrraddaten übernommen."
+
+#. Import and start fitting
+msgid "smartfit.start"
+msgstr "Importieren und Fitting starten"
+
+#. Fitting created from the SMARTfit report
+msgid "smartfit.done"
+msgstr "Fitting aus dem SMARTfit-Bericht angelegt"
+
+#. Choose the customer
+msgid "smartfit.chooseCustomer"
+msgstr "Wähle den Kunden aus"
+
+#. Taken over from the SMARTfit report (advised by {advisor}).
+msgid "smartfit.notesReport"
+msgstr "Aus dem SMARTfit-Bericht übernommen (beraten von {advisor})."
+
+#. SMARTfit recommendation: {values}
+msgid "smartfit.notesRecommendation"
+msgstr "SMARTfit-Empfehlung: {values}"
+
 #. Search customers (name, email, phone) …
 msgid "customers.search"
 msgstr "Kunde suchen (Name, E-Mail, Telefon) …"
@@ -258,6 +374,14 @@ msgstr "Armlänge (cm)"
 #. Acromion to the centre of the closed fist, arm straight
 msgid "customer.arm.hint"
 msgstr "Schulterdach (Akromion) bis Mitte der Faust, Arm gestreckt"
+
+#. Lower leg length (cm)
+msgid "customer.lowerLeg"
+msgstr "Unterschenkellänge (cm)"
+
+#. From the SMARTfit BodyScan
+msgid "customer.lowerLeg.hint"
+msgstr "Aus dem BodyScan des SMARTfit"
 
 #. Body measurements – extended points
 msgid "customer.bodyExtended"
@@ -1065,6 +1189,18 @@ msgstr "Genau"
 msgid "settings.model.heavy.hint"
 msgstr "Größtes Modell – genauer bei schwierigen Aufnahmen, aber etwa 3× langsamer."
 
+#. Show extended body measurement points
+msgid "settings.extendedBody"
+msgstr "Erweiterte Körpermesspunkte anzeigen"
+
+#. Hip, knee and ankle height, upper arm and forearm length in the customer data. Values that have already been entered are always shown.
+msgid "settings.extendedBodyHint"
+msgstr "Hüft-, Knie- und Sprunggelenkhöhe, Ober- und Unterarmlänge in den Kundendaten. Bereits eingetragene Werte werden immer angezeigt."
+
+#. Needed for the SMARTfit report import – only the name can be changed
+msgid "settings.fixedField"
+msgstr "Wird für den Import von SMARTfit-Berichten gebraucht – nur der Name kann geändert werden"
+
 #. SMARTfit fields
 msgid "settings.measureFields"
 msgstr "SMARTfit-Felder"
@@ -1801,6 +1937,18 @@ msgstr "Datei noch nicht vorhanden"
 msgid "error.not_found"
 msgstr "Nicht gefunden"
 
+#. The file could not be read as a SMARTfit fitting report
+msgid "error.smartfit_unreadable"
+msgstr "Die Datei konnte nicht als SMARTfit-Fitting-Bericht gelesen werden"
+
+#. The file is too large for a SMARTfit report (max. 10 MB)
+msgid "error.smartfit_too_large"
+msgstr "Die Datei ist zu groß für einen SMARTfit-Bericht (max. 10 MB)"
+
+#. A new customer needs a name
+msgid "error.smartfit_no_name"
+msgstr "Ein neuer Kunde braucht einen Namen"
+
 #. Username is already taken
 msgid "error.username_taken"
 msgstr "Benutzername ist bereits vergeben"
@@ -1988,6 +2136,26 @@ msgstr "Spacer unter Vorbau"
 #. Handlebar width
 msgid "config.field.bar_width"
 msgstr "Lenkerbreite"
+
+#. SMARTfit seat position
+msgid "config.group.smartfit"
+msgstr "SMARTfit-Sitzposition"
+
+#. Seat height (BB – middle of saddle)
+msgid "config.field.sf_seat_height"
+msgstr "Sitzhöhe (Tretlager – Sattelmitte)"
+
+#. Saddle position (BB – middle of saddle, horizontal)
+msgid "config.field.sf_saddle_position"
+msgstr "Sattelposition (Tretlager – Sattelmitte horizontal)"
+
+#. Seat length (middle of saddle – grip centre, horizontal)
+msgid "config.field.sf_seat_length"
+msgstr "Sitzlänge (Sattelmitte – Griffmitte horizontal)"
+
+#. Handlebar height (grip centre – middle of saddle, vertical)
+msgid "config.field.sf_bar_height"
+msgstr "Lenkerhöhe (Griffmitte – Sattelmitte vertikal)"
 
 #. Drivetrain & shoes
 msgid "config.group.drivetrain_shoes"
