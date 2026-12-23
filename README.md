@@ -10,7 +10,7 @@ comparison of adjustments, SMARTfit measurements and a printable final report fo
 
 ## Workflow of a fitting
 
-1. Create or find a **customer** → **Start new fitting**
+1. Create or find a **customer** → **Start new fitting** – or start with a **SMARTfit report** (see below)
 2. Enter **bike & goals**
 3. Enter the **SMARTfit measurements “Before”**
 4. **Record a video** (baseline). The video is uploaded and analysed automatically
@@ -29,9 +29,25 @@ joint angles before/after, angle curves, SMARTfit values before/after, the list 
 
 ### Body measurements
 
-The customer data has fields for the points of the SMARTfit Q4: inseam, sternal notch height and arm length, plus optional
-ones (hip, knee and ankle height, upper arm, forearm, shoulder width, sit bone distance). Values are entered by hand. Except
-for inseam, which belongs to the personal data, they require the consent to SMARTfit measurements.
+The customer data has fields for the points of the SMARTfit Q4 BodyScan: inseam, sternal notch height, arm length, lower leg
+length, shoulder width and sit bone distance. Extended points (hip, knee and ankle height, upper arm, forearm) can be switched
+on under **Settings → Fitting**; values already entered are always shown. Except for body height, weight and inseam, which
+belong to the personal data, the values require the consent to SMARTfit measurements.
+
+### Starting from a SMARTfit report
+
+**Import SMARTfit report** (customer list or customer page) reads the fitting report saved from SMARTfit as a PDF
+(German reports). A preview shows what is taken over before anything is saved; the PDF itself is not stored.
+
+- **Customer:** new customer, the customer with the same name (suggested), or any other customer. For an existing
+  customer, the values to take over can be ticked; contact data and remarks stay as they are.
+- **Body measurements:** height, weight and the BodyScan points (sit bone width is converted from cm to mm).
+- **Fitting:** date of the report, bike type matching the SMARTfit bike profile, bike model from the file name
+  (`<Name>_<date>_<bike>.pdf`). The seat position goes into the group **SMARTfit seat position** (mm, measured the SMARTfit
+  way, e.g. to the middle of the saddle): initial measurement → *Before*, final measurement → *After*. The recommendation
+  and the advisor are added to the internal notes.
+
+The four seat position fields are needed by the import: they can be renamed and moved in the settings, but not deleted.
 
 ### Measured angles (side view, leg facing the camera)
 
@@ -358,6 +374,7 @@ backend/app/            Python server (FastAPI)
   api/admin_routes.py   settings (admins only)
   api/i18n_routes.py    localisation settings (admins only)
   api/privacy_routes.py consent, data export, data protection settings
+  smartfit.py           reading SMARTfit fitting reports (PDF)
   privacy/              consent, permanent deletion, export, e-mail
   api/display_routes.py display PC: sign-in by key, live connection, control
   display.py            keys and distribution of the state to the displays

@@ -165,6 +165,7 @@ function fittingTab(root, s) {
   const clone = (x) => JSON.parse(JSON.stringify(x));
   const state = {
     pose_model: s.pose_model,
+    extended_body: !!s.extended_body,
     groups: clone(s.measurements.groups),
     metrics: clone(s.metrics.metrics),
     profiles: clone(s.metrics.profiles || []),
@@ -201,22 +202,23 @@ function fittingTab(root, s) {
           textInput(g, "label", t("settings.groupName")),
           iconBtn("↑", t("settings.up"), () => move(state.groups, gi, -1)),
           iconBtn("↓", t("settings.down"), () => move(state.groups, gi, 1)),
-          h("button.btn.icon.small.danger.ghost", { type: "button", title: t("settings.removeGroup"), onclick: async () => {
+          !g.fields.some((f) => f.fixed) && h("button.btn.icon.small.danger.ghost", { type: "button", title: t("settings.removeGroup"), onclick: async () => {
             if (g.fields.length && !(await confirmDialog(t("settings.confirmRemoveGroup", { name: g.label }), t("common.delete")))) return;
             state.groups.splice(gi, 1); dirty(); renderAll();
           } }, "✕")),
         h("div.table-scroll", h("table.editor",
           h("thead", h("tr", h("th", t("settings.label")), h("th", t("settings.unit")), h("th", t("settings.type")), h("th"))),
           h("tbody", g.fields.map((f, fi) => h("tr",
-            h("td", { title: f.key ? t("settings.key", { key: f.key }) : t("settings.newField") }, textInput(f, "label")),
-            h("td", h("input.unit", { value: f.unit || "", oninput: (e) => { f.unit = e.target.value; dirty(); } })),
-            h("td", h("select", { onchange: (e) => { f.type = e.target.value; dirty(); } },
+            h("td", { title: f.fixed ? t("settings.fixedField") : f.key ? t("settings.key", { key: f.key }) : t("settings.newField") }, textInput(f, "label")),
+            h("td", h("input.unit", { value: f.unit || "", disabled: !!f.fixed, oninput: (e) => { f.unit = e.target.value; dirty(); } })),
+            h("td", h("select", { disabled: !!f.fixed, onchange: (e) => { f.type = e.target.value; dirty(); } },
               h("option", { value: "number", selected: f.type !== "text" }, t("settings.typeNumber")),
               h("option", { value: "text", selected: f.type === "text" }, t("settings.typeText")))),
             h("td.row-actions",
               iconBtn("↑", t("settings.up"), () => move(g.fields, fi, -1)),
               iconBtn("↓", t("settings.down"), () => move(g.fields, fi, 1)),
-              iconBtn("✕", t("settings.removeField"), () => g.fields.splice(fi, 1)))))))),
+              f.fixed ? h("span.btn.icon.small.ghost.placeholder", { title: t("settings.fixedField") })
+                : iconBtn("✕", t("settings.removeField"), () => g.fields.splice(fi, 1)))))))),
         h("button.btn.small", { type: "button", onclick: () => { g.fields.push({ label: "", unit: "mm" }); dirty(); renderAll(); } },
           t("settings.addField")))),
       h("button.btn", { type: "button", onclick: () => { state.groups.push({ label: "", fields: [] }); dirty(); renderAll(); } },
@@ -314,6 +316,7 @@ function fittingTab(root, s) {
     try {
       const res = await api.put("/api/admin/settings/fitting", {
         pose_model: state.pose_model,
+        extended_body: state.extended_body,
         measurements: state.groups,
         metrics: state.metrics.map(({ key, label, help, hidden }) => ({ key, label, help, hidden: !!hidden })),
         profiles: state.profiles,
@@ -344,6 +347,11 @@ function fittingTab(root, s) {
       h("h2", t("settings.analysis")),
       h("p.muted", t("settings.analysisHint")),
       modelBox),
+    h("section.card",
+      h("h2", t("customer.data")),
+      h("label.choice",
+        h("input", { type: "checkbox", checked: state.extended_body, onchange: (e) => { state.extended_body = e.target.checked; dirty(); } }),
+        h("span", h("strong", t("settings.extendedBody")), h("small", t("settings.extendedBodyHint"))))),
     h("section.card",
       h("h2", t("settings.measureFields")),
       h("p.muted", t("settings.measureHint")),

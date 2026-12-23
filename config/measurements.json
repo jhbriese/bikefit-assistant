@@ -1,6 +1,15 @@
 {
   "groups": [
     {
+      "key": "smartfit",
+      "fields": [
+        {"key": "sf_seat_height", "unit": "mm", "fixed": true},
+        {"key": "sf_saddle_position", "unit": "mm", "fixed": true},
+        {"key": "sf_seat_length", "unit": "mm", "fixed": true},
+        {"key": "sf_bar_height", "unit": "mm", "fixed": true}
+      ]
+    },
+    {
       "key": "saddle",
       "fields": [
         {"key": "saddle_height", "unit": "mm"},

@@ -12,6 +12,9 @@
     "model": "full",
     "min_visibility": 0.5
   },
+  "fitting": {
+    "extended_body": false
+  },
   "video": {
     "max_dimension": 1920,
     "crf": 20

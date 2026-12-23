@@ -16,11 +16,13 @@ import { loginView } from "./views/login.js";
 import { usersView } from "./views/users.js";
 import { accountView } from "./views/account.js";
 import { settingsView } from "./views/settings.js";
+import { smartfitView } from "./views/smartfit.js";
 
 const routes = [
   [/^#?\/?$/, customersView],
   [/^#\/customers\/(new|\d+)$/, customerView],
   [/^#\/consent\/(\d+)(?:\/(blank))?$/, consentPrintView],
+  [/^#\/import(?:\/(\d+))?$/, smartfitView],
   [/^#\/fittings\/(\d+)$/, fittingView],
   [/^#\/videos\/(\d+)$/, videoView],
   [/^#\/compare\/([\d,]+)$/, compareView],

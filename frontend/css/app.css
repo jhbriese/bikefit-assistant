@@ -69,6 +69,12 @@ section { margin-bottom: 1.4rem; }
 .crumbs { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .9rem; color: var(--muted); margin-bottom: .6rem; }
 .crumbs > * + *::before { content: "›"; margin-right: .4rem; color: var(--border); }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.page-head .actions { margin-top: 0; }
+.sf-other { margin-top: .8rem; }
+.sf-other summary { cursor: pointer; margin-bottom: .6rem; }
+.sf-other .search { margin-bottom: .6rem; }
+.sf-values td:first-child { width: 2.5rem; }
+.sf-seat { margin-top: 1.2rem; }
 .page-foot { justify-content: space-between; }
 
 /* ------------------------------------------------------------ Cards */
@@ -351,3 +357,4 @@ table.editor tr.is-hidden td:not(:first-child) { opacity: .45; }
 .l10n-ref code { font-size: .75rem; color: var(--muted); overflow-wrap: anywhere; margin-right: .4rem; }
 .l10n-ref p { margin: .2rem 0 0; white-space: pre-line; max-height: 14rem; overflow: auto; }
 @media (max-width: 700px) { .l10n-row { grid-template-columns: 1fr; gap: .4rem; } }
+.btn.placeholder { visibility: hidden; }

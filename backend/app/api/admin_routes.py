@@ -29,6 +29,7 @@ def get_settings():
     return {
         "shop": s.get("shop", {}),
         "pose_model": s.get("pose", {}).get("model", "full"),
+        "extended_body": bool(s.get("fitting", {}).get("extended_body")),
         "measurements": labels.measurements(),
         "metrics": labels.metrics(),
         "metric_keys": METRIC_KEYS,
@@ -166,6 +167,7 @@ class ProfileIn(BaseModel):
 
 class FittingIn(BaseModel):
     pose_model: Literal["lite", "full", "heavy"]
+    extended_body: bool = False
     measurements: list[MeasureGroupIn]
     metrics: list[MetricIn]
     profiles: list[ProfileIn] = Field(min_length=1, max_length=30)
@@ -204,12 +206,16 @@ def save_fitting(data: FittingIn):
     config.write_json("metrics.json", {"metrics": metrics, "profiles": profiles})
     labels.save(texts)
     i18n.prune_config_texts(labels.valid_keys())
-    return _save_settings(lambda s: s.setdefault("pose", {}).__setitem__("model", data.pose_model))
+    def update(s: dict) -> None:
+        s.setdefault("pose", {})["model"] = data.pose_model
+        s.setdefault("fitting", {})["extended_body"] = data.extended_body
+    return _save_settings(update)
 
 
 def _groups(items: list[MeasureGroupIn], texts: dict[str, str]) -> list[dict]:
     group_keys = _Keys("group", items, "group")
     field_keys = _Keys("field", [f for g in items for f in g.fields], "field")
+    fixed = config.fixed_fields()
     out = []
     for g in items:
         fields = []
@@ -221,7 +227,7 @@ def _groups(items: list[MeasureGroupIn], texts: dict[str, str]) -> list[dict]:
             field = {"key": key, "unit": f.unit.strip()}
             if f.type == "text":
                 field["type"] = "text"
-            fields.append(field)
+            fields.append(fixed.get(key, field))   # unit and type of import fields stay
         if g.label or fields:
             key = group_keys.assign(g.key, g.label)
             texts[labels.group_key(key)] = g.label

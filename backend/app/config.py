@@ -109,7 +109,27 @@ def settings() -> dict:
 
 
 def measurements_config(default: bool = False) -> dict:
-    return _load_json("measurements.json", default)
+    """SMARTfit fields. Fields marked ``fixed`` are needed by the SMARTfit report import: they
+    cannot be removed and are added to older files (with their group, if that is missing too)."""
+    data = _load_json("measurements.json", default)
+    if default or not all(g.get("key") for g in data["groups"]):   # files of version 1 are migrated first
+        return data
+    known = {f["key"] for g in data["groups"] for f in g["fields"]}
+    groups = {g["key"]: g for g in data["groups"]}
+    for dg in _load_json("measurements.json", default=True)["groups"]:
+        missing = [f for f in dg["fields"] if f.get("fixed") and f["key"] not in known]
+        if not missing:
+            continue
+        if dg["key"] in groups:
+            groups[dg["key"]]["fields"] += missing
+        else:
+            data["groups"].insert(0, {**dg, "fields": missing})
+    return data
+
+
+def fixed_fields() -> dict[str, dict]:
+    """Supplied fields that cannot be removed or changed except for their name {key: field}."""
+    return {f["key"]: f for g in measurements_config(default=True)["groups"] for f in g["fields"] if f.get("fixed")}
 
 
 def metrics_config(default: bool = False) -> dict:

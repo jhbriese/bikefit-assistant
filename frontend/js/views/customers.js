@@ -38,7 +38,9 @@ export async function customersView(app) {
   clear(app,
     h("div.page-head",
       h("h1", t("customers.title")),
-      h("a.btn.primary", { href: "#/customers/new" }, t("customers.new"))),
+      h("div.actions",
+        h("a.btn", { href: "#/import" }, t("smartfit.import")),
+        h("a.btn.primary", { href: "#/customers/new" }, t("customers.new")))),
     search,
     h("label.check.list-filter", training, t("customers.filterTraining")),
     list);
