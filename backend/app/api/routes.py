@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, File, Form, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, StringConstraints
 
-from .. import auth, config, db, i18n, labels, report_pdf, smartfit, worker
+from .. import auth, config, db, geometry, i18n, labels, report_pdf, smartfit, worker
 from ..analysis import corrections, pipeline
 from ..migrations import slug
 from ..privacy import consent, document, erase, mail
@@ -432,7 +432,22 @@ def video_frame(vid: int, index: int, overlay: bool = True):
 
 @router.get("/fittings/{fid}/report")
 def report(fid: int):
-    return {**_report_data(fid), "mail": mail.enabled()}
+    data = _report_data(fid)
+    f = data["fitting"]
+    measured = geometry.values(f["measurements_before"]) or geometry.values(f["measurements_after"])
+    drawing = geometry.svg(geometry.scene(f["measurements_before"], f["measurements_after"])) if measured else None
+    return {**data, "mail": mail.enabled(), "geometry": drawing}
+
+
+class GeometryIn(BaseModel):
+    before: dict = {}
+    after: dict = {}
+
+
+@router.post("/geometry")
+def geometry_drawing(data: GeometryIn):
+    """Drawing with the SMARTfit measuring points for the values being entered (SVG)."""
+    return {"svg": geometry.svg(geometry.scene(data.before, data.after))}
 
 
 def _report_data(fid: int) -> dict:

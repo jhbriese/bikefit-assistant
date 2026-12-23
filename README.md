@@ -25,7 +25,13 @@ comparison of adjustments, SMARTfit measurements and a printable final report fo
 
 The report contains customer data, bike, initial situation, **images with overlay from the first and last video**
 (automatically at maximum knee extension; any other frame can be chosen in the single video view),
-joint angles before/after, angle curves, SMARTfit values before/after, the list of adjustments and recommendations.
+joint angles before/after, angle curves, SMARTfit values before/after with the geometry drawing, the list of
+adjustments and recommendations.
+
+**Geometry drawing:** the fitting and the report show a side view of the bike with the four SMARTfit measuring
+points (1 seat height, 2 saddle position, 3 seat length, 4 bar height), numbered like the fields in the table. The
+saddle and grip position is drawn to scale from the values (*After*, otherwise *Before*; the frame is a generic one);
+if both exist, the initial position is drawn dashed. The drawing updates while the values are typed in.
 
 The PDF is created by the server (same content, colours of the theme). On the iPad/iPhone, the installed web app
 cannot print a page – there the button **“PDF: print / share”** opens the share sheet (print, save to Files, AirDrop …).
@@ -386,6 +392,7 @@ backend/app/            Python server (FastAPI)
   api/privacy_routes.py consent, data export, data protection settings
   smartfit.py           reading SMARTfit fitting reports (PDF)
   report_pdf.py         final report as a PDF (iPad, e-mail)
+  geometry.py           geometry drawing with the SMARTfit measuring points (SVG, PDF)
   privacy/              consent, permanent deletion, export, e-mail
   api/display_routes.py display PC: sign-in by key, live connection, control
   display.py            keys and distribution of the state to the displays
