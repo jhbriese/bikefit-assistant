@@ -21,11 +21,19 @@ comparison of adjustments, SMARTfit measurements and a printable final report fo
    maximum knee extension with “Synchronise”. Table of metrics with Δ and target ranges,
    angle curves over one pedal stroke.
 7. Enter the **SMARTfit measurements “After”** (copying “Before” to “After” saves typing)
-8. Write **recommendations** → **final report** → print or save as PDF
+8. Write **recommendations** → **final report** → print, save as PDF or send by e-mail
 
 The report contains customer data, bike, initial situation, **images with overlay from the first and last video**
 (automatically at maximum knee extension; any other frame can be chosen in the single video view),
 joint angles before/after, angle curves, SMARTfit values before/after, the list of adjustments and recommendations.
+
+The PDF is created by the server (same content, colours of the theme). On the iPad/iPhone, the installed web app
+cannot print a page – there the button **“PDF: print / share”** opens the share sheet (print, save to Files, AirDrop …).
+**“Send by e-mail”** appears once a mail server is set up under Settings → General; it sends the PDF, by default to the
+customer's address.
+
+Videos of the side view and from behind are listed separately in the fitting (tabs); comparisons always use
+one camera view.
 
 ### Body measurements
 
@@ -88,13 +96,15 @@ target ranges by default. Place the camera exactly behind the bike at saddle hei
 
 Automatic detection places some joints consistently a little off – above all the **hip** (the model estimates
 the hip joint, not the trochanter) and, with loose clothing, shoulder and elbow. In the single video view,
-**“Correct points”** lets you move the points with mouse or finger (a loupe magnifies the area under the finger):
+**“Correct points”** lets you move the points with mouse or finger (a loupe magnifies the area under the finger; on
+tablets it is larger and shows more of the picture):
 
 - **Whole video:** the point is moved by the same amount in all frames – all metrics are recalculated.
   Ideal for systematic deviations. Tip: correct at maximum knee extension.
 - **This frame only:** exact position in one frame, e.g. for the report image.
 
-Corrections survive switching sides and re-analysing, and can be reset at any time.
+Corrections survive switching sides and re-analysing, and can be reset at any time. Leaving the editing or the page
+with corrected points that have not been saved yet asks first.
 
 ### Display PC
 
@@ -375,6 +385,7 @@ backend/app/            Python server (FastAPI)
   api/i18n_routes.py    localisation settings (admins only)
   api/privacy_routes.py consent, data export, data protection settings
   smartfit.py           reading SMARTfit fitting reports (PDF)
+  report_pdf.py         final report as a PDF (iPad, e-mail)
   privacy/              consent, permanent deletion, export, e-mail
   api/display_routes.py display PC: sign-in by key, live connection, control
   display.py            keys and distribution of the state to the displays

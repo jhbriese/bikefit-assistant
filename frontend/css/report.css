@@ -45,3 +45,4 @@
   .figures img { max-height: 115mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.report-toolbar .actions { margin-top: 0; }

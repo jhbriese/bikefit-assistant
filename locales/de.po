@@ -661,6 +661,10 @@ msgstr "Upload fehlgeschlagen: {msg}"
 msgid "videos.none"
 msgstr "Noch keine Videos. Nehmen Sie zuerst die Ausgangssituation auf."
 
+#. No videos from behind yet.
+msgid "videos.noneRear"
+msgstr "Noch keine Videos von hinten."
+
 #. Start
 msgid "videos.start"
 msgstr "Start"
@@ -957,7 +961,47 @@ msgstr "Hinweis: Für den Vorher/Nachher-Vergleich werden mindestens zwei analys
 
 #. Print / save as PDF
 msgid "report.print"
-msgstr "Drucken / als PDF speichern"
+msgstr "Drucken"
+
+#. Save as PDF
+msgid "report.pdf"
+msgstr "Als PDF speichern"
+
+#. PDF: print / share
+msgid "report.sharePdf"
+msgstr "PDF drucken / teilen"
+
+#. The PDF is ready – please tap again
+msgid "report.pdfReady"
+msgstr "Das PDF ist fertig – bitte nochmal tippen"
+
+#. Send by e-mail
+msgid "report.mail"
+msgstr "Per E-Mail senden"
+
+#. The report is sent as a PDF attachment. The address of the customer is filled in.
+msgid "report.mailHint"
+msgstr "Der Bericht wird als PDF-Anhang verschickt. Die Adresse des Kunden ist vorausgefüllt."
+
+#. Send
+msgid "report.mailSend"
+msgstr "Senden"
+
+#. Sending …
+msgid "report.mailSending"
+msgstr "Wird gesendet …"
+
+#. Report sent to {email}
+msgid "report.mailSent"
+msgstr "Bericht an {email} gesendet"
+
+#. Your bike fitting report – {shop}
+msgid "report.mail.subject"
+msgstr "Ihr Bike-Fitting-Bericht – {shop}"
+
+#. Hello {name},
+msgid "report.mail.body"
+msgstr "Guten Tag {name},\n\nanbei erhalten Sie den Bericht Ihres Bike-Fittings vom {date}.\n\nFreundliche Grüße\n{shop}"
 
 #. Users
 msgid "users.title"
@@ -1371,6 +1415,14 @@ msgstr "{n} Punkt(e) speichern"
 
 #. Discard
 msgid "edit.discard"
+msgstr "Verwerfen"
+
+#. The corrected points have not been saved yet. Discard them?
+msgid "edit.confirmLeave"
+msgstr "Die korrigierten Punkte sind noch nicht gespeichert. Verwerfen?"
+
+#. Discard
+msgid "edit.leave"
 msgstr "Verwerfen"
 
 #. Done

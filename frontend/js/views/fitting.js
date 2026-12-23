@@ -96,17 +96,27 @@ export async function fittingView(app, id) {
   };
   const camInput = fileInput(true);
   const libInput = fileInput(false);
-  let view = "side";
-  const sameView = () => videos.filter((v) => v.view === view).length;
+  // side and rear view are separate lists; the chosen one is kept while working on the fitting
+  const viewKey = `bikefit.view.${id}`;
+  let view = sessionStorage.getItem(viewKey) === "rear" ? "rear" : "side";
+  const ofView = () => videos.filter((v) => v.view === view);
+  const sameView = () => ofView().length;
   const defaultLabel = () => (sameView() ? t("videos.adjustmentN", { n: sameView() }) : t("videos.baseline"));
   const tip = h("p.hint", t("videos.tip"));
-  const viewSel = h("div.segmented", ["side", "rear"].map((k) => h("button", {
+  tip.textContent = t(view === "rear" ? "videos.tipRear" : "videos.tip");
+  const viewSel = h("div.segmented.view-tabs", ["side", "rear"].map((k) => h("button", {
     type: "button", "data-view": k, class: k === view ? "active" : "", onclick: () => {
       view = k;
+      sessionStorage.setItem(viewKey, k);
       viewSel.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.view === k));
       tip.textContent = t(k === "rear" ? "videos.tipRear" : "videos.tip");
-      updateLabel();
-    } }, t(`view.${k}`))));
+      selected.clear();
+      renderVideos();
+    } })));
+  const updateTabs = () => viewSel.querySelectorAll("button").forEach((b) => {
+    const n = videos.filter((v) => v.view === b.dataset.view).length;
+    b.textContent = n ? `${t(`view.${b.dataset.view}`)} (${n})` : t(`view.${b.dataset.view}`);
+  });
 
   async function upload(inp) {
     const file = inp.files[0];
@@ -140,7 +150,6 @@ export async function fittingView(app, id) {
       h(done ? "a.thumb" : "div.thumb", done ? { href: `#/videos/${v.id}` } : {},
         v.has_thumb ? h("img", { src: `/api/videos/${v.id}/thumb.jpg?${v.progress}`, alt: "", loading: "lazy" }) : h("div.thumb-ph", "🎥"),
         h("span.step", v.step === 0 ? t("videos.start") : `#${v.step}`),
-        v.view === "rear" && h("span.step.view", t("view.rear")),
         v.status === "processing" || v.status === "queued"
           ? h("div.progress", h("div", { style: { width: `${(v.progress || 0) * 100}%` } })) : null),
       h("div.body",
@@ -153,7 +162,8 @@ export async function fittingView(app, id) {
   }
 
   function renderVideos() {
-    clear(grid, videos.length ? videos.map(videoCard) : h("div.empty", h("p", t("videos.none"))));
+    clear(grid, ofView().length ? ofView().map(videoCard) : h("div.empty", h("p", t(view === "rear" ? "videos.noneRear" : "videos.none"))));
+    updateTabs();
     updateCompare();
     updateLabel();
   }
@@ -171,9 +181,7 @@ export async function fittingView(app, id) {
     location.hash = `#/compare/${ids.join(",")}`;
   }
   const compareFirstLast = () => {
-    // the selected camera view; the other one if only that has enough videos
-    const other = view === "side" ? "rear" : "side";
-    const done = doneOf(view).length < 2 && doneOf(other).length >= 2 ? doneOf(other) : doneOf(view);
+    const done = doneOf(view);
     if (done.length < 2) return toast(t("videos.need2"), "error");
     compare([done[0].id, done.at(-1).id]);
   };
@@ -223,8 +231,8 @@ export async function fittingView(app, id) {
 
     h("section.card",
       h("h2", h("span.sec-num", "3"), t("fitting.secVideos")),
+      h("div.row.wrap.view-row", h("span.muted.small", t("view.label")), viewSel),
       allowed("video") ? h("div.recorder",
-        h("div.row.wrap.view-row", h("span.muted.small", t("view.label")), viewSel),
         h("div.form-grid.tight",
           h("label.field", h("span", t("videos.label")), labelIn),
           h("label.field", h("span", t("videos.change")), notesIn)),

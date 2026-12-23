@@ -9,6 +9,8 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
+import threading
 import time
 from pathlib import Path
 from typing import Callable
@@ -187,5 +189,8 @@ def render_frame(video_id: int, index: int, overlay: bool = True) -> Path:
         angles = {k: v[idx] for k, v in ana["angles"].items()}
         draw = draw_rear_overlay if ana.get("view") == "rear" else draw_overlay
         bgr = draw(bgr, pose["frames"][idx], ana["side"], angles)
-    cv2.imwrite(str(out), bgr, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    # written under a temporary name: a parallel request (report page and PDF) must never get half a file
+    tmp = out.with_name(f"{out.stem}.{os.getpid()}.{threading.get_ident()}.tmp.jpg")
+    cv2.imwrite(str(tmp), bgr, [cv2.IMWRITE_JPEG_QUALITY, 88])
+    tmp.replace(out)
     return out

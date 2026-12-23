@@ -6,7 +6,7 @@ import { PoseEditor } from "../editor.js";
 import { t } from "../i18n.js";
 import { formatAngle, themeColors } from "../overlay.js";
 import { AnalysisPlayer, loadVideoData } from "../player.js";
-import { clear, confirmDialog, fmt, h, toast } from "../ui.js";
+import { clear, confirmDialog, fmt, h, nav, toast } from "../ui.js";
 import { angleHint, chartOptions, controlBar, liveAngles, metricsTable, profileNote, visibleMetrics } from "./shared.js";
 
 export async function videoView(app, id) {
@@ -54,6 +54,7 @@ async function build(app, id, opts, rebuild) {
   // ------------------------------------------------------------ actions
   async function setView(view, side) {
     if (view === data.analysis.view && side === data.analysis.side) return;
+    if (!(await mayDiscard())) return;
     try {
       await api.put(`/api/videos/${id}`, side ? { view, side_override: side } : { view });
       toast(t(rear || !side ? "view.changed" : side === "left" ? "video.sideLeftSet" : "video.sideRightSet"));
@@ -71,11 +72,13 @@ async function build(app, id, opts, rebuild) {
   }
   async function reanalyze() {
     if (!(await confirmDialog(t("video.confirmReanalyze"), t("videos.reanalyze")))) return;
+    editor.discard();
     await api.post(`/api/videos/${id}/reanalyze`);
     location.hash = `#/fittings/${v.fitting_id}`;
   }
   async function remove() {
     if (!(await confirmDialog(t("video.confirmDelete", { name: v.label })))) return;
+    editor.discard();
     await api.del(`/api/videos/${id}`);
     location.hash = `#/fittings/${v.fitting_id}`;
   }
@@ -83,7 +86,9 @@ async function build(app, id, opts, rebuild) {
   // ------------------------------------------------------------ correct points
   const corr = data.analysis.corrections || { offsets: 0, frames: 0 };
   let scope = opts.editScope || "video";
-  const editor = new PoseEditor(player, () => updateEditBar());
+  const editor = new PoseEditor(player, () => updateEditBar(), () => mayDiscard());
+  /** Unsaved corrections are only dropped after asking. */
+  const mayDiscard = async () => !editor.pending || confirmDialog(t("edit.confirmLeave"), t("edit.leave"));
   const scopeSel = h("div.segmented",
     ["video", "frame"].map((s) => h("button", { type: "button", "data-scope": s, class: s === scope ? "active" : "", onclick: () => {
       scope = s;
@@ -106,7 +111,8 @@ async function build(app, id, opts, rebuild) {
     h("div.row.spread", corrInfo, resetBtn));
   const editBtn = h("button.btn", { type: "button", onclick: () => setEditing(!editor.active) }, t("edit.button"));
 
-  function setEditing(on) {
+  async function setEditing(on) {
+    if (!on && !(await mayDiscard())) return;
     if (on) editor.enable(); else editor.disable();
     editBar.hidden = !on;
     editBtn.classList.toggle("active", on);
@@ -115,6 +121,7 @@ async function build(app, id, opts, rebuild) {
   function updateEditBar() {
     const n = editor.pending ? Object.keys(editor.pending.points).length : 0;
     saveBtn.disabled = discardBtn.disabled = !n;
+    nav.guard = n ? mayDiscard : null;   // asks before leaving the page
     saveBtn.textContent = n ? t("edit.saveN", { n }) : t("edit.save");
   }
   async function saveEdits() {
@@ -124,11 +131,13 @@ async function build(app, id, opts, rebuild) {
     try {
       await api.put(`/api/videos/${id}/corrections`, { scope, frame: e.frame, points: e.points });
       toast(t(scope === "video" ? "edit.savedVideo" : "edit.savedFrame"));
+      editor.discard();   // saved
       await rebuild({ frame: e.frame, editScope: scope });
     } catch (ex) { toast(ex.message, "error"); updateEditBar(); }
   }
   async function resetEdits() {
     if (!(await confirmDialog(t("edit.confirmReset"), t("edit.reset")))) return;
+    editor.discard();
     try {
       await api.del(`/api/videos/${id}/corrections`);
       toast(t("edit.resetDone"));

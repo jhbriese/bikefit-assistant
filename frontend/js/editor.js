@@ -4,17 +4,24 @@
 import { keypointName } from "./overlay.js";
 import { h } from "./ui.js";
 
-const ZOOM = 3;
-const LOUPE = 150; // CSS pixels
+/** Loupe size (CSS pixels) and magnification. On tablets/phones it is larger and shows a bigger section,
+ *  because the finger covers the point. */
+function loupeSize(playerWidth) {
+  const touch = matchMedia("(pointer: coarse)").matches;
+  return touch
+    ? { size: Math.round(Math.min(260, Math.max(170, playerWidth * 0.36))), zoom: 2.2 }
+    : { size: 150, zoom: 3 };
+}
 
 export class PoseEditor {
   /**
    * @param player  AnalysisPlayer
    * @param onChange called after every change (e.g. to enable buttons)
    */
-  constructor(player, onChange = () => {}) {
+  constructor(player, onChange = () => {}, mayDiscard = async () => true) {
     this.player = player;
     this.onChange = onChange;
+    this.mayDiscard = mayDiscard;
     this.drag = null;
     this.loupe = h("canvas.loupe", { hidden: true });
     player.el.append(this.loupe);
@@ -77,7 +84,11 @@ export class PoseEditor {
     const name = p.jointAt(x, y, e.pointerType === "mouse" ? 20 : 40);
     if (!name) return;
     e.preventDefault();
-    // discard points of another frame: corrections always apply to one frame
+    // corrections always apply to one frame: unsaved points of another frame are only dropped after asking
+    if (this.pending && p.edits.frame !== p.frame) {
+      this.mayDiscard().then((ok) => ok && this.discard());
+      return;
+    }
     if (p.edits && p.edits.frame !== p.frame) p.edits = null;
     p.edits ??= { frame: p.frame, points: {} };
     const pos = p.rect;
@@ -131,7 +142,11 @@ export class PoseEditor {
     if (!v.videoWidth) return;
     const dpr = window.devicePixelRatio || 1;
     const lc = this.loupe;
-    if (lc.width !== LOUPE * dpr) { lc.width = lc.height = LOUPE * dpr; }
+    const { size: LOUPE, zoom: ZOOM } = loupeSize(p.el.clientWidth);
+    if (lc.width !== LOUPE * dpr) {
+      lc.width = lc.height = LOUPE * dpr;
+      lc.style.width = lc.style.height = `${LOUPE}px`;
+    }
     lc.style.left = fingerX > p.el.clientWidth / 2 ? "10px" : "";
     lc.style.right = fingerX > p.el.clientWidth / 2 ? "" : "10px";
     lc.hidden = false;

@@ -65,6 +65,9 @@ export function confirmDialog(text, okLabel = t("common.delete")) {
   });
 }
 
+/** A view with unsaved changes sets nav.guard = async () => may leave (true/false); see main.js. */
+export const nav = { guard: null };
+
 /** Dialog with own content; build(close) returns the elements, close(value) ends it. */
 export function dialog(build) {
   return new Promise((resolve) => {
