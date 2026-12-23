@@ -4,7 +4,7 @@ import { initLang, t } from "./i18n.js";
 import { registerServiceWorker } from "./pwa.js";
 import { session } from "./session.js";
 import { applyShop } from "./shell.js";
-import { clear, h, toast } from "./ui.js";
+import { clear, h, nav, toast } from "./ui.js";
 import { customersView } from "./views/customers.js";
 import { customerView } from "./views/customer.js";
 import { consentPrintView } from "./views/consent.js";
@@ -36,11 +36,24 @@ const app = document.getElementById("app");
 let cleanup = null;
 
 function runCleanup() {
+  nav.guard = null;
   if (cleanup) { try { cleanup(); } catch { /* ignore */ } cleanup = null; }
+}
+
+// leaving a view with unsaved changes has to be confirmed; otherwise the old address is restored
+let shown = location.hash;
+async function onHashChange() {
+  if (location.hash === shown) return;
+  if (nav.guard && !(await nav.guard())) {
+    location.hash = shown;
+    return;
+  }
+  render();
 }
 
 async function render() {
   runCleanup();
+  shown = location.hash;
   if (!session.user) return showLogin();
   const hash = location.hash || "#/";
   document.body.dataset.route = hash.split("/")[1] || "home";
@@ -119,7 +132,8 @@ async function init() {
   session.setupRequired = st.setup_required;
   applyShop(st.shop);
   renderUserMenu();
-  window.addEventListener("hashchange", render);
+  window.addEventListener("hashchange", onHashChange);
+  window.addEventListener("beforeunload", (e) => { if (nav.guard) e.preventDefault(); });
   render();
 }
 

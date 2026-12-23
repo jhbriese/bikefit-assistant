@@ -1,9 +1,9 @@
 // Final report for the customer (printable / can be saved as PDF).
 import { api } from "../api.js";
 import { lineChart } from "../chart.js";
-import { t } from "../i18n.js";
+import { getLang, t } from "../i18n.js";
 import { bikeTypeLabel } from "../bike.js";
-import { clear, fmt, h, parseNum, rate } from "../ui.js";
+import { clear, dialog, fmt, h, parseNum, rate, toast } from "../ui.js";
 import { fitLogo, isDefaultLogo, logoSrc } from "../shell.js";
 import { chartOptions, metricUnit, visibleMetrics } from "./shared.js";
 
@@ -130,13 +130,72 @@ export async function reportView(app, id) {
       [shop.name, shop.address, shop.phone, shop.email, shop.website].filter(Boolean).join(" · ")),
   );
 
+  // ------------------------------------------------------------ PDF, print, e-mail
+  // iPad/iPhone: printing does not work in the installed web app – the PDF is shared instead
+  // (share sheet: print, save to Files, AirDrop …). It is prepared in advance, because iOS only
+  // opens the share sheet directly after a tap.
+  const share = IOS && navigator.canShare;
+  let pdf = null;
+  const loadPdf = () => (pdf ??= fetch(`/api/fittings/${id}/report.pdf`, { headers: { "X-Lang": getLang() } }).then(async (res) => {
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText);
+    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "report.pdf";
+    return new File([await res.blob()], name, { type: "application/pdf" });
+  }).catch((e) => { pdf = null; throw e; }));
+  if (share) loadPdf().catch(() => {});
+
+  const pdfBtn = h("button.btn", { onclick: async () => {
+    pdfBtn.disabled = true;
+    try {
+      const file = await loadPdf();
+      if (share && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: file.name }); } catch (e) {
+          if (e.name === "NotAllowedError") toast(t("report.pdfReady"));   // took too long after the tap: tap again
+        }
+      } else {
+        const a = h("a", { href: URL.createObjectURL(file), download: file.name });
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+    } catch (e) { toast(e.message, "error"); }
+    pdfBtn.disabled = false;
+  } }, share ? t("report.sharePdf") : t("report.pdf"));
+
+  const sendMail = () => dialog((close) => {
+    const to = h("input", { type: "email", value: c.email || "", required: true, autocomplete: "off" });
+    const ok = h("button.btn.primary", { type: "submit" }, t("report.mailSend"));
+    return h("form", { onsubmit: async (e) => {
+      e.preventDefault();
+      ok.disabled = true;
+      ok.textContent = t("report.mailSending");
+      try {
+        const res = await api.post(`/api/fittings/${id}/report/mail`, { to: to.value.trim() });
+        toast(t("report.mailSent", { email: res.email }));
+        close(true);
+      } catch (ex) {
+        toast(ex.message, "error");
+        ok.disabled = false;
+        ok.textContent = t("report.mailSend");
+      }
+    } },
+      h("h2", t("report.mail")),
+      h("p.muted", t("report.mailHint")),
+      h("label.field", h("span", t("customer.email")), to),
+      h("div.actions", h("button.btn", { type: "button", onclick: () => close(false) }, t("common.cancel")), ok));
+  });
+
   clear(app,
     h("div.report-toolbar.no-print",
       h("a.btn", { href: `#/fittings/${id}` }, `← ${t("common.backToFitting")}`),
       !last && !rearLast && h("span.muted", t("report.need2")),
-      h("button.btn.primary", { onclick: () => window.print() }, t("report.print"))),
+      h("div.actions",
+        r.mail && h("button.btn", { onclick: sendMail }, t("report.mail")),
+        pdfBtn,
+        !(share && STANDALONE) && h("button.btn.primary", { onclick: () => window.print() }, t("report.print")))),
     doc);
 }
+
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const STANDALONE = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 
 function fact(label, value) {
   return h("div.fact", h("small", label), h("strong", value));

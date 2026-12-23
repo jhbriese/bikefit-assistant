@@ -6,15 +6,16 @@ import shutil
 import threading
 from datetime import date
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, File, Form, UploadFile
-from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, StringConstraints
 
-from .. import auth, config, db, i18n, labels, smartfit, worker
+from .. import auth, config, db, i18n, labels, report_pdf, smartfit, worker
 from ..analysis import corrections, pipeline
-from ..privacy import consent, erase
+from ..migrations import slug
+from ..privacy import consent, document, erase, mail
 
 router = APIRouter(prefix="/api")
 
@@ -431,6 +432,10 @@ def video_frame(vid: int, index: int, overlay: bool = True):
 
 @router.get("/fittings/{fid}/report")
 def report(fid: int):
+    return {**_report_data(fid), "mail": mail.enabled()}
+
+
+def _report_data(fid: int) -> dict:
     f = get_fitting(fid)
     done = [v for v in f["videos"] if v["status"] == "done" and v["view"] == "side"]
     rear = [v for v in f["videos"] if v["status"] == "done" and v["view"] == "rear"]
@@ -457,3 +462,39 @@ def report(fid: int):
         "steps": [{"label": v["label"], "notes": v["notes"], "step": v["step"]} for v in f["videos"]],
         "config": get_config(),
     }
+
+
+def _report_pdf(fid: int) -> tuple[str, bytes]:
+    data = _report_data(fid)
+    f, c = data["fitting"], data["fitting"]["customer"]
+    name = f"{slug(i18n.tr('report.title'), set(), 'report')}_{slug(_name(c), set(), 'customer')}_{f['date']}.pdf"
+    return name, report_pdf.create(data, i18n.get_lang())
+
+
+def _name(c: dict) -> str:
+    return " ".join(x for x in (c["first_name"], c["last_name"]) if x)
+
+
+@router.get("/fittings/{fid}/report.pdf")
+def report_as_pdf(fid: int):
+    name, content = _report_pdf(fid)
+    return Response(content, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{name}"', "Cache-Control": "no-store"})
+
+
+class ReportMailIn(BaseModel):
+    to: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200, pattern=r"^[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+$")]
+
+
+@router.post("/fittings/{fid}/report/mail")
+def report_mail(fid: int, data: ReportMailIn):
+    """Send the report as a PDF, by default to the customer's address (the dialog allows another one)."""
+    if not mail.enabled():
+        raise i18n.error(400, "error.mail_not_configured")
+    name, content = _report_pdf(fid)
+    f = _get("fittings", fid)
+    c = _get("customers", f["customer_id"])
+    values = {"name": _name(c), "shop": config.settings().get("shop", {}).get("name", ""),
+              "date": document.day(f["date"], i18n.get_lang())}
+    mail.send(data.to.strip(), i18n.tr("report.mail.subject", **values), i18n.tr("report.mail.body", **values), (name, content))
+    return {"email": data.to.strip()}

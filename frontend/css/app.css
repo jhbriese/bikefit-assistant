@@ -358,3 +358,5 @@ table.editor tr.is-hidden td:not(:first-child) { opacity: .45; }
 .l10n-ref p { margin: .2rem 0 0; white-space: pre-line; max-height: 14rem; overflow: auto; }
 @media (max-width: 700px) { .l10n-row { grid-template-columns: 1fr; gap: .4rem; } }
 .btn.placeholder { visibility: hidden; }
+.view-row { margin-bottom: .8rem; }
+.view-tabs button { min-width: 9rem; font-weight: 600; }

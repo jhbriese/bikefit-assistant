@@ -497,6 +497,9 @@ msgstr "Upload failed: {msg}"
 msgid "videos.none"
 msgstr "No videos yet. Start by recording the baseline."
 
+msgid "videos.noneRear"
+msgstr "No videos from behind yet."
+
 msgid "videos.start"
 msgstr "Start"
 
@@ -717,7 +720,37 @@ msgid "report.need2"
 msgstr "Note: the before/after comparison requires at least two analysed videos."
 
 msgid "report.print"
-msgstr "Print / save as PDF"
+msgstr "Print"
+
+msgid "report.pdf"
+msgstr "Save as PDF"
+
+msgid "report.sharePdf"
+msgstr "PDF: print / share"
+
+msgid "report.pdfReady"
+msgstr "The PDF is ready – please tap again"
+
+msgid "report.mail"
+msgstr "Send by e-mail"
+
+msgid "report.mailHint"
+msgstr "The report is sent as a PDF attachment. The address of the customer is filled in."
+
+msgid "report.mailSend"
+msgstr "Send"
+
+msgid "report.mailSending"
+msgstr "Sending …"
+
+msgid "report.mailSent"
+msgstr "Report sent to {email}"
+
+msgid "report.mail.subject"
+msgstr "Your bike fitting report – {shop}"
+
+msgid "report.mail.body"
+msgstr "Hello {name},\n\nattached you will find the report of your bike fitting of {date}.\n\nKind regards\n{shop}"
 
 msgid "users.title"
 msgstr "Users"
@@ -1024,6 +1057,12 @@ msgid "edit.saveN"
 msgstr "Save {n} point(s)"
 
 msgid "edit.discard"
+msgstr "Discard"
+
+msgid "edit.confirmLeave"
+msgstr "The corrected points have not been saved yet. Discard them?"
+
+msgid "edit.leave"
 msgstr "Discard"
 
 msgid "edit.done"
